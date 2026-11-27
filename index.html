@@ -63,7 +63,7 @@
             <span>履歴一覧</span>
             <span>左スライド / 長押しで削除</span>
         </div>
-        
+
         <div id="tabList" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5"></div>
 
         <div class="p-3 border-t border-gray-800 bg-gray-900/80 dark:bg-black/80 backdrop-blur-sm">
@@ -84,7 +84,7 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
             <h1 class="text-[17px] font-semibold tracking-tight mx-auto select-none dark:text-white">Topic Lounge</h1>
-            
+
             <button id="settingsBtn" title="テーマ設定" class="p-1.5 -mr-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ios-btn transition-colors">
                 <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -118,10 +118,10 @@
                             <span>⚙️ キャラ設定 / ピックアップ回数 / APIキー</span>
                         </button>
                     </div>
-                    
+
                     <!-- 展開式設定パネル -->
                     <div id="configArea" class="hidden flex-col gap-5 p-4 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800">
-                        
+
                         <!-- 1. API & モデル設定 -->
                         <div class="flex flex-col gap-3 pb-4 border-b border-gray-200 dark:border-gray-800">
                             <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">1. Gemini API & モデル設定</h3>
@@ -138,11 +138,11 @@
                                     <select id="modelSelect" class="w-full p-2 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none dark:text-white cursor-pointer">
                                         <option value="auto">自動選択（標準Flash-Lite系を優先）</option>
                                     </select>
-                                    <!-- 疎通確認コントロール＆結果表示 -->
+                                    <!-- 疎通確認コントロール＆結果表示（40秒タイムアウト対応） -->
                                     <div class="flex flex-col gap-1.5 pt-0.5">
                                         <button type="button" id="pingModelBtn" class="w-full py-1.5 px-2.5 text-[12px] font-medium rounded border border-gray-300 dark:border-gray-600 bg-gray-100/80 dark:bg-[#2C2C2E] hover:bg-gray-200/70 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 flex items-center justify-center gap-1.5 transition-colors ios-btn">
                                             <span id="pingBtnIcon">⚡</span>
-                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認</span>
+                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認（40秒制限）</span>
                                         </button>
                                         <div id="pingStatusBox" class="hidden text-[11.5px] leading-snug p-2 rounded border break-words"></div>
                                     </div>
@@ -169,7 +169,7 @@
                                 <label for="userInterestsInput" class="text-[12px] text-gray-600 dark:text-gray-400">興味・関心・バックグラウンド（フィット枠＆拡張枠の基準）</label>
                                 <textarea id="userInterestsInput" rows="3" class="w-full p-2.5 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-white" placeholder="例：AWSやクラウド技術、SF小説、風刺の効いた経済話、サブカル、個人開発など。いつでも書き換えて更新できます。"></textarea>
                             </div>
-                            
+
                             <!-- 👍履歴の管理 -->
                             <div class="flex flex-col gap-1.5 bg-gray-50 dark:bg-[#2C2C2E] p-3 rounded-lg border border-gray-200 dark:border-gray-700">
                                 <div class="flex justify-between items-center">
@@ -182,10 +182,10 @@
                             </div>
                         </div>
 
-                        <!-- 3. キャラクターファイル管理（仕分け・ピックアップ回数・インライン編集・復元） -->
+                        <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 -->
                         <div class="flex flex-col gap-4">
                             <div class="flex justify-between items-center">
-                                <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">3. キャラクター設定＆ピックアップ回数指定</h3>
+                                <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">3. キャラクター設定＆マルチモーダル参照管理</h3>
                                 <div class="flex gap-2">
                                     <button type="button" id="exportDataBtn" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON書出</button>
                                     <button type="button" id="importDataBtn" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON読込</button>
@@ -193,7 +193,7 @@
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
-                                各キャラクターの<strong>「ピックアップ回数（0〜3回）」</strong>を個別に指定できます。<code>0回</code>にするとそのキャラは登場しません。他キャラ枠は初期設定で<strong>「後日談・あくる日」</strong>として別日・新シチュエーションで展開します。
+                                <strong>テキスト直接書き込み（手入力作成）</strong>と<strong>複数ファイル参照（テキスト・画像イラスト・PDF等あらゆる形式に対応）</strong>の両方が可能です。他キャラ枠は初期設定で<strong>「スピンオフ（別場面）」</strong>として展開します。
                             </p>
 
                             <!-- A. メイン3人劇スロット -->
@@ -202,10 +202,15 @@
                                     <div>
                                         <span class="text-[13px] font-bold text-blue-700 dark:text-blue-400">【メイン枠】基本の3人対話劇（0〜3枠まで指定可）</span>
                                     </div>
-                                    <label class="cursor-pointer bg-blue-600 hover:bg-blue-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
-                                        ファイル選択 / 上書き
-                                        <input type="file" id="uploadMainCharInput" accept=".txt,.md,text/plain" class="hidden">
-                                    </label>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" id="createManualMainBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
+                                            ✏️ 手入力で作成
+                                        </button>
+                                        <label class="cursor-pointer bg-blue-600 hover:bg-blue-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
+                                            📁 ファイル選択（複数可）
+                                            <input type="file" id="uploadMainCharInput" multiple class="hidden">
+                                        </label>
+                                    </div>
                                 </div>
                                 <div id="mainCharContainer"></div>
                             </div>
@@ -216,10 +221,15 @@
                                     <div>
                                         <span class="text-[13px] font-bold text-purple-700 dark:text-purple-400">【キャスター枠】ニュースキャスターVTuber（単体番組はニュース3本以上＋天気・お出かけ案内）</span>
                                     </div>
-                                    <label class="cursor-pointer bg-purple-600 hover:bg-purple-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
-                                        ファイル選択 / 上書き
-                                        <input type="file" id="uploadCasterCharInput" accept=".txt,.md,text/plain" class="hidden">
-                                    </label>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" id="createManualCasterBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-purple-50 dark:hover:bg-gray-700 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
+                                            ✏️ 手入力で作成
+                                        </button>
+                                        <label class="cursor-pointer bg-purple-600 hover:bg-purple-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
+                                            📁 ファイル選択（複数可）
+                                            <input type="file" id="uploadCasterCharInput" multiple class="hidden">
+                                        </label>
+                                    </div>
                                 </div>
                                 <div id="casterCharContainer"></div>
                             </div>
@@ -228,12 +238,17 @@
                             <div class="p-3.5 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/30 dark:bg-emerald-950/10 flex flex-col gap-2.5">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <div>
-                                        <span class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">【他キャラ枠】個別キャラクター（各ファイルごとに0〜3枠・展開スタイル指定可）</span>
+                                        <span class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">【他キャラ枠】個別キャラクター（手入力追加・複数ファイル・画像参照対応）</span>
                                     </div>
-                                    <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
-                                        ＋ ファイル追加 / 同名上書き
-                                        <input type="file" id="uploadSubCharsInput" multiple accept=".txt,.md,text/plain" class="hidden">
-                                    </label>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" id="addManualSubCharBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-emerald-50 dark:hover:bg-gray-700 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
+                                            ✏️ 手入力でキャラ追加
+                                        </button>
+                                        <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
+                                            ＋ ファイル追加（複数・画像可）
+                                            <input type="file" id="uploadSubCharsInput" multiple class="hidden">
+                                        </label>
+                                    </div>
                                 </div>
                                 <div id="subCharsContainer" class="flex flex-col gap-2.5"></div>
                             </div>
@@ -243,7 +258,7 @@
                             <button id="saveConfigBtn" class="text-[14px] bg-gray-800 dark:bg-gray-100 text-white dark:text-black px-5 py-2.5 rounded-[8px] font-semibold ios-btn">設定を保存して閉じる</button>
                         </div>
                     </div>
-                    
+
                     <button id="generateBtn" type="button" class="bg-[#007AFF] text-white rounded-[14px] py-3.5 px-4 font-semibold text-[17px] mt-1 shadow-sm transition-all ios-btn flex justify-center items-center gap-2.5 w-full">
                         <svg id="loadingSpinner" class="animate-spin h-5 w-5 text-white hidden flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -344,7 +359,16 @@
             interests: ''
         };
 
-        // subChars 各要素: { fileName, originalContent, currentContent, casterMode, pickCount, continuationMode: 'sequel' | 'same_taste' }
+        // 各スロット構造:
+        // {
+        //   fileName: string,
+        //   originalContent: string,
+        //   currentContent: string,
+        //   casterMode: 'either' | 'with' | 'without',
+        //   pickCount: 0 | 1 | 2 | 3,
+        //   continuationMode: 'sequel' | 'same_taste',
+        //   attachments: [{ name: string, mimeType: string, base64Data: string, isText: boolean, textContent?: string }]
+        // }
         let charStore = {
             mainGroup: null,
             caster: null,
@@ -361,7 +385,7 @@
         const generateBtn = document.getElementById('generateBtn');
         const generateBtnText = document.getElementById('generateBtnText');
         const loadingSpinner = document.getElementById('loadingSpinner');
-        
+
         const activeModelIndicator = document.getElementById('activeModelIndicator');
         const charCountIndicator = document.getElementById('charCountIndicator');
         const likedCountIndicator = document.getElementById('likedCountIndicator');
@@ -383,10 +407,15 @@
         const likedTopicsList = document.getElementById('likedTopicsList');
         const clearLikedBtn = document.getElementById('clearLikedBtn');
 
+        const createManualMainBtn = document.getElementById('createManualMainBtn');
         const uploadMainCharInput = document.getElementById('uploadMainCharInput');
         const mainCharContainer = document.getElementById('mainCharContainer');
+
+        const createManualCasterBtn = document.getElementById('createManualCasterBtn');
         const uploadCasterCharInput = document.getElementById('uploadCasterCharInput');
         const casterCharContainer = document.getElementById('casterCharContainer');
+
+        const addManualSubCharBtn = document.getElementById('addManualSubCharBtn');
         const uploadSubCharsInput = document.getElementById('uploadSubCharsInput');
         const subCharsContainer = document.getElementById('subCharsContainer');
 
@@ -471,6 +500,19 @@
             return val === 'same_taste' ? 'same_taste' : 'sequel';
         }
 
+        function ensureSlotSchema(slot, defaultPick) {
+            if (!slot) return null;
+            return {
+                fileName: slot.fileName || '無題キャラクター',
+                originalContent: slot.originalContent ?? '',
+                currentContent: slot.currentContent ?? '',
+                casterMode: slot.casterMode || 'either',
+                pickCount: normalizePickCount(slot.pickCount, defaultPick),
+                continuationMode: normalizeContinuationMode(slot.continuationMode),
+                attachments: Array.isArray(slot.attachments) ? slot.attachments : []
+            };
+        }
+
         function getTotalPlannedSlots() {
             const mainCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
             const casterSoloCount = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
@@ -492,21 +534,11 @@
             try {
                 const savedChars = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAR_DATA));
                 if (savedChars) {
-                    if (savedChars.mainGroup) {
-                        savedChars.mainGroup.pickCount = normalizePickCount(savedChars.mainGroup.pickCount, 3);
-                        charStore.mainGroup = savedChars.mainGroup;
-                    }
-                    if (savedChars.caster) {
-                        savedChars.caster.pickCount = normalizePickCount(savedChars.caster.pickCount, 0);
-                        charStore.caster = savedChars.caster;
-                    }
-                    if (Array.isArray(savedChars.subChars)) {
-                        charStore.subChars = savedChars.subChars.map(s => ({
-                            ...s,
-                            pickCount: normalizePickCount(s.pickCount, 1),
-                            continuationMode: normalizeContinuationMode(s.continuationMode)
-                        }));
-                    }
+                    charStore.mainGroup = ensureSlotSchema(savedChars.mainGroup, 3);
+                    charStore.caster = ensureSlotSchema(savedChars.caster, 0);
+                    charStore.subChars = Array.isArray(savedChars.subChars)
+                        ? savedChars.subChars.map(s => ensureSlotSchema(s, 1))
+                        : [];
                 }
             } catch (e) {}
 
@@ -531,7 +563,11 @@
                 interests: userInterestsInput.value.trim()
             };
             localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
-            localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+            try {
+                localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+            } catch (e) {
+                showError("ローカルストレージの容量上限を超えました（添付画像が大きすぎる可能性があります）。不要な添付ファイルを減らしてください。");
+            }
             localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
 
             updateIndicators();
@@ -557,85 +593,200 @@
         }
 
         // ==========================================
-        // キャラクターファイル管理UIの描画と操作
+        // 汎用ファイル読み込み（テキスト＆バイナリ/画像/PDF対応）
         // ==========================================
-        function readFileAsText(file) {
+        function isTextLikeFile(file) {
+            const nameLower = (file.name || '').toLowerCase();
+            const textExts = ['.txt', '.md', '.markdown', '.csv', '.json', '.xml', '.html', '.htm', '.yaml', '.yml', '.log', '.js', '.ts', '.py'];
+            if (file.type && file.type.startsWith('text/')) return true;
+            if (file.type === 'application/json' || file.type === 'application/xml') return true;
+            return textExts.some(ext => nameLower.endsWith(ext));
+        }
+
+        function readFileUnified(file) {
             return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsText(file, 'UTF-8');
+                if (isTextLikeFile(file)) {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve({
+                        name: file.name,
+                        mimeType: file.type || 'text/plain',
+                        isText: true,
+                        textContent: reader.result,
+                        base64Data: ''
+                    });
+                    reader.onerror = reject;
+                    reader.readAsText(file, 'UTF-8');
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const dataUrl = reader.result;
+                        const commaIdx = dataUrl.indexOf(',');
+                        const base64Data = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+                        const mimeType = file.type || 'application/octet-stream';
+                        resolve({
+                            name: file.name,
+                            mimeType,
+                            isText: false,
+                            textContent: '',
+                            base64Data
+                        });
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                }
             });
         }
 
-        uploadMainCharInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const text = await readFileAsText(file);
-            const prevMode = charStore.mainGroup ? charStore.mainGroup.casterMode : 'either';
-            const prevPick = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 3;
-            charStore.mainGroup = {
-                fileName: file.name,
-                originalContent: text,
-                currentContent: text,
-                casterMode: prevMode,
-                pickCount: prevPick
+        async function buildSlotFromUploadedFiles(files, prevSlot = null, defaultPick = 1) {
+            const parsedFiles = await Promise.all(Array.from(files).map(f => readFileUnified(f)));
+            const textParts = [];
+            const attachments = [];
+
+            parsedFiles.forEach(pf => {
+                if (pf.isText) {
+                    if (parsedFiles.length > 1) {
+                        textParts.push(`=== [参照テキスト: ${pf.name}] ===\n${pf.textContent}`);
+                    } else {
+                        textParts.push(pf.textContent);
+                    }
+                } else {
+                    attachments.push({
+                        name: pf.name,
+                        mimeType: pf.mimeType,
+                        base64Data: pf.base64Data,
+                        isText: false
+                    });
+                }
+            });
+
+            const combinedText = textParts.join('\n\n');
+            const displayTitle = parsedFiles.length === 1
+                ? parsedFiles[0].name
+                : `${parsedFiles[0].name} ほか${parsedFiles.length - 1}件`;
+
+            return {
+                fileName: displayTitle,
+                originalContent: combinedText,
+                currentContent: combinedText,
+                casterMode: prevSlot ? prevSlot.casterMode : 'either',
+                pickCount: prevSlot ? normalizePickCount(prevSlot.pickCount, defaultPick) : defaultPick,
+                continuationMode: prevSlot ? normalizeContinuationMode(prevSlot.continuationMode) : 'sequel',
+                attachments
             };
+        }
+
+        // ==========================================
+        // 手入力作成 & ファイルアップロード イベントハンドラ
+        // ==========================================
+        // 1. メイン枠
+        createManualMainBtn.addEventListener('click', () => {
+            if (charStore.mainGroup && !confirm("現在のメイン枠を上書きして、手入力で新規作成しますか？")) return;
+            charStore.mainGroup = {
+                fileName: '手入力メイン3人劇',
+                originalContent: '',
+                currentContent: '',
+                casterMode: 'either',
+                pickCount: 3,
+                continuationMode: 'sequel',
+                attachments: []
+            };
+            renderAllCharacterSlots(true);
+            saveAllConfigs(false);
+            showToast("メイン枠の手入力フォームを作成しました");
+        });
+
+        uploadMainCharInput.addEventListener('change', async (e) => {
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+            charStore.mainGroup = await buildSlotFromUploadedFiles(files, charStore.mainGroup, 3);
             uploadMainCharInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
-            showToast(`メイン枠「${file.name}」を読み込みました`);
+            showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
+        });
+
+        // 2. キャスター枠
+        createManualCasterBtn.addEventListener('click', () => {
+            if (charStore.caster && !confirm("現在のキャスター枠を上書きして、手入力で新規作成しますか？")) return;
+            charStore.caster = {
+                fileName: '手入力キャスター設定',
+                originalContent: '',
+                currentContent: '',
+                casterMode: 'either',
+                pickCount: 1,
+                continuationMode: 'sequel',
+                attachments: []
+            };
+            renderAllCharacterSlots(true);
+            saveAllConfigs(false);
+            showToast("キャスター枠の手入力フォームを作成しました");
         });
 
         uploadCasterCharInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const text = await readFileAsText(file);
-            const prevPick = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 1) : 1;
-            charStore.caster = {
-                fileName: file.name,
-                originalContent: text,
-                currentContent: text,
-                pickCount: prevPick
-            };
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+            charStore.caster = await buildSlotFromUploadedFiles(files, charStore.caster, 1);
             uploadCasterCharInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
-            showToast(`キャスター枠「${file.name}」を読み込みました`);
+            showToast(`キャスター枠「${charStore.caster.fileName}」を読み込みました`);
+        });
+
+        // 3. 他キャラ枠（手入力追加 & 複数ファイル追加）
+        addManualSubCharBtn.addEventListener('click', () => {
+            const num = charStore.subChars.length + 1;
+            charStore.subChars.push({
+                fileName: `手入力キャラ#${num}`,
+                originalContent: '',
+                currentContent: '',
+                casterMode: 'either',
+                pickCount: 1,
+                continuationMode: 'sequel',
+                attachments: []
+            });
+            renderAllCharacterSlots(true);
+            saveAllConfigs(false);
+            showToast("新しいキャラクター欄を追加しました");
         });
 
         uploadSubCharsInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
 
+            // 画像とテキストが混在している場合や複数選択された場合：
+            // 「1つのキャラとしてまとめて参照（画像＋設定テキスト等）」か「個別キャラとして追加」かを選択可能にする
+            if (files.length > 1) {
+                const hasNonText = files.some(f => !isTextLikeFile(f));
+                const bundleAsOne = hasNonText
+                    ? confirm(`複数ファイル（${files.length}件）が選択されました。\n\n[OK] 1つのキャラクター（設定＋イラスト/資料のセット）としてまとめて追加\n[キャンセル] ファイルごとに別々のキャラクターとして個別追加`)
+                    : !confirm(`複数ファイル（${files.length}件）が選択されました。\n\n[OK] ファイルごとに別々のキャラクターとして個別追加\n[キャンセル] 1つのキャラクターにまとめて参照`);
+
+                if (bundleAsOne) {
+                    const newSlot = await buildSlotFromUploadedFiles(files, null, 1);
+                    charStore.subChars.push(newSlot);
+                    uploadSubCharsInput.value = '';
+                    renderAllCharacterSlots(true);
+                    saveAllConfigs(false);
+                    showToast(`まとめて1キャラ「${newSlot.fileName}」として追加しました`);
+                    return;
+                }
+            }
+
             let addedCount = 0;
             let updatedCount = 0;
 
             for (const file of files) {
-                const text = await readFileAsText(file);
+                const newSlot = await buildSlotFromUploadedFiles([file], null, 1);
                 const existingIdx = charStore.subChars.findIndex(c => c.fileName === file.name);
                 if (existingIdx !== -1) {
-                    const prevMode = charStore.subChars[existingIdx].casterMode || 'either';
-                    const prevPick = normalizePickCount(charStore.subChars[existingIdx].pickCount, 1);
-                    const prevCont = normalizeContinuationMode(charStore.subChars[existingIdx].continuationMode);
-                    charStore.subChars[existingIdx] = {
-                        fileName: file.name,
-                        originalContent: text,
-                        currentContent: text,
-                        casterMode: prevMode,
-                        pickCount: prevPick,
-                        continuationMode: prevCont
-                    };
+                    const prev = charStore.subChars[existingIdx];
+                    newSlot.casterMode = prev.casterMode || 'either';
+                    newSlot.pickCount = normalizePickCount(prev.pickCount, 1);
+                    newSlot.continuationMode = normalizeContinuationMode(prev.continuationMode);
+                    charStore.subChars[existingIdx] = newSlot;
                     updatedCount++;
                 } else {
-                    charStore.subChars.push({
-                        fileName: file.name,
-                        originalContent: text,
-                        currentContent: text,
-                        casterMode: 'either',
-                        pickCount: 1,
-                        continuationMode: 'sequel'
-                    });
+                    charStore.subChars.push(newSlot);
                     addedCount++;
                 }
             }
@@ -646,11 +797,15 @@
             showToast(`追加: ${addedCount}件 / 上書き更新: ${updatedCount}件`);
         });
 
-        function createCharacterEditorCard(slotObj, slotType, index = 0) {
+        // ==========================================
+        // 個別キャラクターカード描画ビルダー
+        // ==========================================
+        function createCharacterEditorCard(slotObj, slotType, index = 0, forceOpenDetails = false) {
             const card = document.createElement('div');
             const defaultPick = slotType === 'main' ? 3 : (slotType === 'caster' ? 0 : 1);
             const currentPick = normalizePickCount(slotObj.pickCount, defaultPick);
             slotObj.pickCount = currentPick;
+            if (!Array.isArray(slotObj.attachments)) slotObj.attachments = [];
 
             card.className = `bg-white dark:bg-[#2C2C2E] rounded-lg p-3 border transition-opacity flex flex-col gap-2 shadow-xs ${
                 currentPick === 0
@@ -659,31 +814,60 @@
             }`;
 
             const isModified = slotObj.currentContent !== slotObj.originalContent;
+            const isManualEmpty = slotObj.originalContent === '' && slotObj.currentContent === '' && slotObj.attachments.length === 0;
 
+            // ヘッダー行（名前編集可能 + 添付数バッジ + 復元/削除ボタン）
             const headerRow = document.createElement('div');
             headerRow.className = 'flex flex-wrap justify-between items-center gap-2';
 
             const titleWrap = document.createElement('div');
-            titleWrap.className = 'flex items-center gap-2 min-w-0';
-            titleWrap.innerHTML = `
-                <span class="text-[13px] font-bold text-gray-800 dark:text-gray-100 truncate">📄 ${escapeHtml(slotObj.fileName)}</span>
-                ${isModified ? '<span class="text-[10px] bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium flex-shrink-0">編集済み</span>' : ''}
-            `;
+            titleWrap.className = 'flex items-center gap-1.5 min-w-0 flex-1';
+
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'text-[13px] flex-shrink-0';
+            iconSpan.textContent = slotObj.attachments.length > 0 ? '🗂️' : '📝';
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = slotObj.fileName;
+            nameInput.title = 'クリックしてキャラ名・ラベルを変更できます';
+            nameInput.className = 'text-[13px] font-bold text-gray-800 dark:text-gray-100 bg-transparent border-b border-transparent hover:border-gray-300 dark:hover:border-gray-600 focus:border-[#007AFF] outline-none truncate min-w-[120px] flex-1';
+            nameInput.addEventListener('input', (e) => {
+                slotObj.fileName = e.target.value;
+                localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+            });
+
+            titleWrap.appendChild(iconSpan);
+            titleWrap.appendChild(nameInput);
+
+            if (isModified) {
+                const modBadge = document.createElement('span');
+                modBadge.className = 'text-[10px] bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium flex-shrink-0';
+                modBadge.textContent = '編集済み';
+                titleWrap.appendChild(modBadge);
+            }
+
+            if (slotObj.attachments.length > 0) {
+                const attBadge = document.createElement('span');
+                attBadge.className = 'text-[10px] bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded font-medium flex-shrink-0';
+                attBadge.textContent = `添付${slotObj.attachments.length}件`;
+                titleWrap.appendChild(attBadge);
+            }
 
             const actionsWrap = document.createElement('div');
-            actionsWrap.className = 'flex items-center gap-2 flex-shrink-0';
+            actionsWrap.className = 'flex items-center gap-1.5 flex-shrink-0';
 
             const revertBtn = document.createElement('button');
             revertBtn.type = 'button';
             revertBtn.className = `text-[11px] px-2 py-1 rounded border transition-colors ios-btn ${isModified ? 'border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold' : 'border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50'}`;
-            revertBtn.textContent = '↺ 元の状態に戻す';
+            revertBtn.textContent = '↺ 元に戻す';
             revertBtn.disabled = !isModified;
             revertBtn.onclick = () => {
-                if (confirm(`「${slotObj.fileName}」の編集内容を破棄し、最初にアップロードした元のファイル内容に戻しますか？`)) {
+                if (confirm(`「${slotObj.fileName}」の編集内容を破棄し、初期状態に戻しますか？`)) {
                     slotObj.currentContent = slotObj.originalContent;
                     renderAllCharacterSlots();
                     saveAllConfigs(false);
-                    showToast("元のファイル内容に復元しました");
+                    showToast("元の状態に復元しました");
                 }
             };
 
@@ -708,6 +892,7 @@
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
+            // コントロール行
             const controlsRow = document.createElement('div');
             controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
 
@@ -757,7 +942,7 @@
             pickWrap.appendChild(pickSelect);
             controlsRow.appendChild(pickWrap);
 
-            // サブキャラ枠専用：後日談 / 同じテイスト プルダウン（初期値: sequel）
+            // サブキャラ枠専用：スピンオフ / 同じテイスト プルダウン
             if (slotType === 'sub') {
                 const contMode = normalizeContinuationMode(slotObj.continuationMode);
                 slotObj.continuationMode = contMode;
@@ -796,7 +981,7 @@
             if (slotType === 'main' || slotType === 'sub') {
                 const casterControlWrap = document.createElement('div');
                 casterControlWrap.className = 'flex flex-wrap items-center gap-2';
-                
+
                 const labelTitle = document.createElement('span');
                 labelTitle.className = 'font-semibold text-gray-600 dark:text-gray-300';
                 labelTitle.textContent = '📺 キャスター共演:';
@@ -835,19 +1020,25 @@
 
             card.appendChild(controlsRow);
 
+            // 詳細・テキスト編集＆マルチモーダル添付エリア
             const details = document.createElement('details');
             details.className = 'group';
-            if (isModified) details.open = true;
+            if (isModified || isManualEmpty || forceOpenDetails || slotObj.attachments.length > 0) {
+                details.open = true;
+            }
 
             const summary = document.createElement('summary');
             summary.className = 'text-[12px] text-[#007AFF] dark:text-[#60A5FA] cursor-pointer select-none font-medium py-0.5';
-            summary.textContent = `内容の確認・補足追記・直接編集 (${slotObj.currentContent.length}文字)`;
+            summary.textContent = `設定テキスト編集 / 参照ファイル追加 (${slotObj.currentContent.length}文字 / 添付${slotObj.attachments.length}件)`;
+
+            const innerEditorBox = document.createElement('div');
+            innerEditorBox.className = 'mt-1.5 flex flex-col gap-2';
 
             const textarea = document.createElement('textarea');
-            textarea.rows = 6;
-            textarea.className = 'mt-1.5 w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200';
+            textarea.rows = 5;
+            textarea.className = 'w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200';
             textarea.value = slotObj.currentContent;
-            textarea.placeholder = 'ここに補足を書き足したり、設定を直接編集できます...';
+            textarea.placeholder = 'キャラクターの名前、性格、口調、世界観、セリフ例などを直接書き込めます...';
             textarea.addEventListener('input', (e) => {
                 slotObj.currentContent = e.target.value;
                 const nowModified = slotObj.currentContent !== slotObj.originalContent;
@@ -857,39 +1048,136 @@
                 } else {
                     revertBtn.className = 'text-[11px] px-2 py-1 rounded border transition-colors ios-btn border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50';
                 }
-                summary.textContent = `内容の確認・補足追記・直接編集 (${slotObj.currentContent.length}文字)`;
-                localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+                summary.textContent = `設定テキスト編集 / 参照ファイル追加 (${slotObj.currentContent.length}文字 / 添付${slotObj.attachments.length}件)`;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+                } catch (err) {}
             });
 
+            innerEditorBox.appendChild(textarea);
+
+            // 追加参照ファイル（画像・テキスト・PDFなど全形式対応）の添付バー
+            const attachBar = document.createElement('div');
+            attachBar.className = 'flex flex-col gap-1.5 bg-gray-50 dark:bg-[#1C1C1E] p-2 rounded border border-dashed border-gray-300 dark:border-gray-700';
+
+            const attachHeader = document.createElement('div');
+            attachHeader.className = 'flex flex-wrap justify-between items-center gap-2';
+
+            const attachHint = document.createElement('span');
+            attachHint.className = 'text-[11px] text-gray-500 dark:text-gray-400';
+            attachHint.textContent = '📎 キャラクターイラスト画像・追加設定ファイル（複数＆全形式OK）';
+
+            const addAttachLabel = document.createElement('label');
+            addAttachLabel.className = 'cursor-pointer text-[11px] bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-1 rounded font-medium ios-btn';
+            addAttachLabel.textContent = '＋ 参照ファイルを追加';
+
+            const addAttachInput = document.createElement('input');
+            addAttachInput.type = 'file';
+            addAttachInput.multiple = true;
+            addAttachInput.className = 'hidden';
+            addAttachInput.onchange = async (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length === 0) return;
+
+                for (const f of files) {
+                    const parsed = await readFileUnified(f);
+                    if (parsed.isText) {
+                        const prefix = slotObj.currentContent.trim() ? '\n\n' : '';
+                        slotObj.currentContent += `${prefix}=== [追加参照: ${parsed.name}] ===\n${parsed.textContent}`;
+                    } else {
+                        slotObj.attachments.push({
+                            name: parsed.name,
+                            mimeType: parsed.mimeType,
+                            base64Data: parsed.base64Data,
+                            isText: false
+                        });
+                    }
+                }
+                addAttachInput.value = '';
+                renderAllCharacterSlots(true);
+                saveAllConfigs(false);
+                showToast(`${files.length}件の参照ファイルを追加しました`);
+            };
+
+            addAttachLabel.appendChild(addAttachInput);
+            attachHeader.appendChild(attachHint);
+            attachHeader.appendChild(addAttachLabel);
+            attachBar.appendChild(attachHeader);
+
+            // 添付済みファイル一覧（画像サムネイル・ファイル名・個別削除）
+            if (slotObj.attachments.length > 0) {
+                const attList = document.createElement('div');
+                attList.className = 'flex flex-wrap gap-2 pt-1';
+
+                slotObj.attachments.forEach((att, attIdx) => {
+                    const pill = document.createElement('div');
+                    pill.className = 'flex items-center gap-1.5 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded px-2 py-1 text-[11px] max-w-full';
+
+                    if (att.mimeType && att.mimeType.startsWith('image/') && att.base64Data) {
+                        const thumb = document.createElement('img');
+                        thumb.src = `data:${att.mimeType};base64,${att.base64Data}`;
+                        thumb.alt = att.name;
+                        thumb.className = 'w-6 h-6 object-cover rounded flex-shrink-0 border border-gray-200 dark:border-gray-600';
+                        pill.appendChild(thumb);
+                    } else {
+                        const fileIcon = document.createElement('span');
+                        fileIcon.textContent = '📄';
+                        pill.appendChild(fileIcon);
+                    }
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'truncate max-w-[160px] text-gray-700 dark:text-gray-200';
+                    nameEl.textContent = att.name;
+                    pill.appendChild(nameEl);
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'text-gray-400 hover:text-red-500 font-bold ml-1';
+                    rmBtn.textContent = '×';
+                    rmBtn.title = 'この参照ファイルを外す';
+                    rmBtn.onclick = () => {
+                        slotObj.attachments.splice(attIdx, 1);
+                        renderAllCharacterSlots(true);
+                        saveAllConfigs(false);
+                    };
+                    pill.appendChild(rmBtn);
+
+                    attList.appendChild(pill);
+                });
+
+                attachBar.appendChild(attList);
+            }
+
+            innerEditorBox.appendChild(attachBar);
             details.appendChild(summary);
-            details.appendChild(textarea);
+            details.appendChild(innerEditorBox);
             card.appendChild(details);
 
             return card;
         }
 
-        function renderAllCharacterSlots() {
+        function renderAllCharacterSlots(forceOpenDetails = false) {
             mainCharContainer.innerHTML = '';
             if (charStore.mainGroup) {
-                mainCharContainer.appendChild(createCharacterEditorCard(charStore.mainGroup, 'main'));
+                mainCharContainer.appendChild(createCharacterEditorCard(charStore.mainGroup, 'main', 0, forceOpenDetails));
             } else {
-                mainCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（基本の3人対話劇のファイルをアップロードしてください）</div>';
+                mainCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（手入力またはファイル選択で登録してください）</div>';
             }
 
             casterCharContainer.innerHTML = '';
             if (charStore.caster) {
-                casterCharContainer.appendChild(createCharacterEditorCard(charStore.caster, 'caster'));
+                casterCharContainer.appendChild(createCharacterEditorCard(charStore.caster, 'caster', 0, forceOpenDetails));
             } else {
-                casterCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（ニュースキャスターVTuberのファイルをアップロードしてください）</div>';
+                casterCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（手入力またはファイル選択で登録してください）</div>';
             }
 
             subCharsContainer.innerHTML = '';
             if (charStore.subChars.length > 0) {
                 charStore.subChars.forEach((sub, idx) => {
-                    subCharsContainer.appendChild(createCharacterEditorCard(sub, 'sub', idx));
+                    subCharsContainer.appendChild(createCharacterEditorCard(sub, 'sub', idx, forceOpenDetails));
                 });
             } else {
-                subCharsContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（複数ファイルをまとめて選択してアップロードできます）</div>';
+                subCharsContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（「✏️ 手入力でキャラ追加」または複数ファイル選択で登録できます）</div>';
             }
 
             updateIndicators();
@@ -899,7 +1187,7 @@
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 3,
+                version: 4,
                 exportedAt: new Date().toISOString(),
                 userProfile,
                 charStore,
@@ -920,10 +1208,21 @@
             const file = e.target.files[0];
             if (!file) return;
             try {
-                const text = await readFileAsText(file);
+                const text = await new Promise((res, rej) => {
+                    const r = new FileReader();
+                    r.onload = () => res(r.result);
+                    r.onerror = rej;
+                    r.readAsText(file, 'UTF-8');
+                });
                 const parsed = JSON.parse(text);
                 if (parsed.userProfile) userProfile = parsed.userProfile;
-                if (parsed.charStore) charStore = parsed.charStore;
+                if (parsed.charStore) {
+                    charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup, 3);
+                    charStore.caster = ensureSlotSchema(parsed.charStore.caster, 0);
+                    charStore.subChars = Array.isArray(parsed.charStore.subChars)
+                        ? parsed.charStore.subChars.map(s => ensureSlotSchema(s, 1))
+                        : [];
+                }
                 if (Array.isArray(parsed.likedTopics)) likedTopics = parsed.likedTopics;
 
                 userAgeInput.value = userProfile.age || '';
@@ -955,7 +1254,7 @@
                 const chip = document.createElement('span');
                 chip.className = 'inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 px-2 py-0.5 rounded-full text-[11px]';
                 chip.innerHTML = `<span>👍 ${escapeHtml(item.title)}</span>`;
-                
+
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'hover:text-red-500 font-bold ml-0.5';
@@ -981,7 +1280,7 @@
         });
 
         // ==========================================
-        // Gemini モデル一覧取得 & エンドポイント疎通確認
+        // Gemini モデル一覧取得 & エンドポイント疎通確認（40秒タイムアウト）
         // ==========================================
         async function fetchAndPopulateModels(apiKey, silent = false) {
             if (!apiKey) {
@@ -1074,22 +1373,38 @@
                 return;
             }
 
+            const TIMEOUT_MS = 40000;
+            const controller = new AbortController();
+            let elapsedSec = 0;
+
             pingModelBtn.disabled = true;
             pingModelBtn.classList.add('opacity-70', 'cursor-not-allowed');
             pingBtnIcon.textContent = '⏳';
-            pingBtnText.textContent = '疎通確認中...';
+            pingBtnText.textContent = '疎通確認中... (0秒 / 40秒)';
             pingStatusBox.classList.add('hidden');
 
+            const timerInterval = setInterval(() => {
+                elapsedSec += 1;
+                pingBtnText.textContent = `疎通確認中... (${elapsedSec}秒 / 40秒)`;
+            }, 1000);
+
+            const timeoutId = setTimeout(() => {
+                controller.abort();
+            }, TIMEOUT_MS);
+
             const startTime = performance.now();
+            let resolvedModelName = '';
 
             try {
                 const currentSelection = modelSelect.value;
                 const targetModel = await resolveTargetModel(apiKey, currentSelection);
+                resolvedModelName = targetModel.replace('models/', '');
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${targetModel}:generateContent?key=${apiKey}`;
 
                 const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: "ping" }] }],
                         generationConfig: {
@@ -1110,21 +1425,28 @@
                     else if (response.status === 404) statusHint = '404 モデル未対応・廃止';
                     else if (response.status === 400 || response.status === 403) statusHint = `${response.status} 認証/権限エラー`;
 
-                    setPingStatus('error', `❌ ${statusHint} [${targetModel.replace('models/', '')}] (${elapsedMs}ms)\n${rawMsg}`);
+                    setPingStatus('error', `❌ ${statusHint} [${resolvedModelName}] (${elapsedMs}ms)\n${rawMsg}`);
                     return;
                 }
 
                 const result = await response.json();
-                const respondedModel = result.modelVersion || targetModel.replace('models/', '');
+                const respondedModel = result.modelVersion || resolvedModelName;
                 setPingStatus('ok', `✅ 疎通OK: ${respondedModel}（応答速度: ${elapsedMs}ms）`);
 
             } catch (err) {
-                setPingStatus('error', `❌ 通信失敗: ${err.message}`);
+                if (err.name === 'AbortError') {
+                    const modelLabel = resolvedModelName ? ` [${resolvedModelName}]` : '';
+                    setPingStatus('error', `❌ タイムアウト (40秒経過)${modelLabel}\nサーバーが混雑しているか、エンドポイントからの応答が返ってきませんでした。別のモデルを選択してお試しください。`);
+                } else {
+                    setPingStatus('error', `❌ 通信失敗: ${err.message}`);
+                }
             } finally {
+                clearTimeout(timeoutId);
+                clearInterval(timerInterval);
                 pingModelBtn.disabled = false;
                 pingModelBtn.classList.remove('opacity-70', 'cursor-not-allowed');
                 pingBtnIcon.textContent = '⚡';
-                pingBtnText.textContent = '選択中のエンドポイントに疎通確認';
+                pingBtnText.textContent = '選択中のエンドポイントに疎通確認（40秒制限）';
             }
         }
 
@@ -1316,7 +1638,7 @@
         }
 
         // ==========================================
-        // Step 1: 動的スロット構築＆Gemini直接生成
+        // Step 1: 動的スロット構築＆Geminiマルチモーダル生成
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile) {
             if (!hasCasterFile || casterMode === 'without') {
@@ -1333,7 +1655,7 @@
                 return `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
 ・添付されているキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（元のテキストに書かれている具体的な固有名詞やネタの丸写しは避けること）。`;
             }
-            // デフォルト: 'sequel' (後日談・あくる日)
+            // ご提示いただいたスピンオフ指示文を反映
             return `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
             元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)
             要は完全にフリーダムに書いてよいけど元のテキストのパクリとかアナザーバージョンに終始しないようしたいねというかんじ　前と同じじゃん　にならないように続きとか違うストーリーが気になる人向けというかんじ　
@@ -1387,17 +1709,42 @@
                     weekday: 'long'
                 });
 
-                const hasCaster = Boolean(charStore.caster && charStore.caster.currentContent.trim());
+                const hasCaster = Boolean(charStore.caster && (charStore.caster.currentContent.trim() || (charStore.caster.attachments && charStore.caster.attachments.length > 0)));
+                const casterAttNote = (charStore.caster && charStore.caster.attachments && charStore.caster.attachments.length > 0)
+                    ? `（※添付ビジュアル/資料ファイル: ${charStore.caster.attachments.map(a => a.name).join(', ')} も参照すること）`
+                    : '';
                 const casterInfoBlock = hasCaster
-                    ? `\n=== 【テレビキャスターキャラクター設定】 ===\n${charStore.caster.currentContent}\n`
+                    ? `\n=== 【テレビキャスターキャラクター設定】 ${casterAttNote} ===\n${charStore.caster.currentContent}\n`
                     : '';
 
                 let slotInstructions = [];
                 let currentSlotNum = 1;
 
-                // 1. メイン3人劇スロット（従来のまま維持）
+                // マルチモーダル添付パーツを収集
+                const userContentParts = [];
+                const collectAttachmentParts = (slotObj, roleLabel) => {
+                    if (!slotObj || !Array.isArray(slotObj.attachments)) return;
+                    slotObj.attachments.forEach(att => {
+                        if (!att.isText && att.base64Data) {
+                            userContentParts.push({
+                                text: `【参照添付資料（${roleLabel} / ${slotObj.fileName} / ファイル名: ${att.name}）】以下の画像・資料に描かれたキャラクターの外見・雰囲気・設定もスクリプト生成に反映してください。`
+                            });
+                            userContentParts.push({
+                                inline_data: {
+                                    mime_type: att.mimeType,
+                                    data: att.base64Data
+                                }
+                            });
+                        }
+                    });
+                };
+
+                // 1. メイン3人劇スロット
                 if (mainPickCount > 0 && charStore.mainGroup) {
                     const mainCasterRule = getCasterDirectiveText(charStore.mainGroup.casterMode, hasCaster);
+                    const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
+                    const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
+
                     const slotFocusLabels = [
                         `スロット${currentSlotNum}（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
                         `スロット${currentSlotNum + 1}（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
@@ -1406,49 +1753,61 @@
 
                     slotInstructions.push(`
 === 【メイン3人対話劇枠：合計 ${mainPickCount} スロット（スロット${currentSlotNum}〜${currentSlotNum + mainPickCount - 1}）】 ===
-※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**（3人の関係性・口調・掛け合いのバイブスのみを忠実に再現すること）。
+※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**（3人の関係性・口調・掛け合いのバイブスのみを忠実に再現すること）。${mainAttNote}
 ・${mainCasterRule}
 ・担当スロットのテーマ割り当て：
 ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
 ・メイン3人設定：
-${charStore.mainGroup.currentContent}
+${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
+                    collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
                     currentSlotNum += mainPickCount;
                 }
 
-                // 2. キャスター単体番組スロット（最低3本以上のニュース＋天気・お出かけアドバイス必須）
+                // 2. キャスター単体番組スロット
                 if (casterSoloCount > 0 && charStore.caster) {
                     const endNum = currentSlotNum + casterSoloCount - 1;
                     const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
+                    const casterSoloAttNames = (charStore.caster.attachments || []).map(a => a.name);
+                    const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
+
                     slotInstructions.push(`
 === 【キャスター単体番組枠：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
-・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
+・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。${casterSoloAttNote}
 ・**必須構成ルール（1スロットあたりの番組内容）**：
-  1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。
-  2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（${currentDateContext}）や季節感・天候の傾向を踏まえ、「今日はどんな服装で出かければよいか」「傘や羽織るもの・乾燥/寒暖差対策は必要か」など、視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
+1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。
+2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（${currentDateContext}）や季節感・天候の傾向を踏まえ、「今日はどんな服装で出かければよいか」「傘や羽織るもの・乾燥/寒暖差対策は必要か」など、視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 ・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。
 ・キャスターキャラクター設定：
-${charStore.caster.currentContent}
+${charStore.caster.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
                     currentSlotNum += casterSoloCount;
                 }
 
-                // 3. 他キャラ枠（後日談 / 同じテイスト の指示を付与）
+                // キャスターに添付ファイルがある場合は共演・単体問わず参照パーツに含める
+                if (hasCaster) {
+                    collectAttachmentParts(charStore.caster, 'テレビキャスター枠');
+                }
+
+                // 3. 他キャラ枠
                 activeSubs.forEach((sub) => {
                     const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
                     const subContRule = getSubCharContinuationDirective(sub.continuationMode);
                     const endNum = currentSlotNum + sub.pickCount - 1;
                     const rangeLabel = sub.pickCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
+                    const subAttNames = (sub.attachments || []).map(a => a.name);
+                    const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
 
                     slotInstructions.push(`
 === 【他キャラ枠（${sub.fileName}）：合計 ${sub.pickCount} スロット（${rangeLabel}）】 ===
-・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${sub.pickCount}件（他のスロットとは重複しないテーマで）選ぶこと。
+・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${sub.pickCount}件（他のスロットとは重複しないテーマで）選ぶこと。${subAttNote}
 ・${subContRule}
 ・${subCasterRule}
 ・キャラクター設定・口調サンプル：
-${sub.currentContent}
+${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
 `);
+                    collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
                     currentSlotNum += sub.pickCount;
                 });
 
@@ -1500,11 +1859,13 @@ ${slotInstructions.join('\n')}
   }
 ]`;
 
+                userContentParts.push({
+                    text: `指定された全 ${totalSlots} スロット分のスクリプトを、指定ルールおよび添付資料に従ってJSON配列として生成してください。`
+                });
+
                 const payload = {
                     contents: [{
-                        parts: [{
-                            text: `指定された全 ${totalSlots} スロット分のスクリプトを、指定ルールに従ってJSON配列として生成してください。`
-                        }]
+                        parts: userContentParts
                     }],
                     systemInstruction: {
                         parts: [{ text: systemInstructionText }]
