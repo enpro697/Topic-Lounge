@@ -113,9 +113,10 @@
                             <span id="charCountIndicator">キャラ未登録</span>
                             <span>|</span>
                             <span id="likedCountIndicator">👍履歴: 0件</span>
+                            <span id="promptOverrideBadge" class="hidden text-[11px] bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 px-1.5 py-0.5 rounded font-semibold">🔒 送信プロンプト手動固定中</span>
                         </div>
                         <button id="toggleConfigBtn" class="text-[13px] text-[#007AFF] dark:text-[#60A5FA] font-medium ios-btn flex items-center gap-1 ml-auto">
-                            <span>⚙️ キャラ設定 / ピックアップ回数 / APIキー</span>
+                            <span>⚙️ キャラ設定 / 埋め込みコマンド / APIキー</span>
                         </button>
                     </div>
 
@@ -183,7 +184,7 @@
                         </div>
 
                         <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 -->
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
                             <div class="flex justify-between items-center">
                                 <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">3. キャラクター設定＆マルチモーダル参照管理</h3>
                                 <div class="flex gap-2">
@@ -193,7 +194,7 @@
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
-                                <strong>テキスト直接書き込み（手入力作成）</strong>と<strong>複数ファイル参照（テキスト・画像イラスト・PDF等あらゆる形式に対応）</strong>の両方が可能です。他キャラ枠は初期設定で<strong>「スピンオフ（別場面）」</strong>として展開します。
+                                <strong>テキスト直接書き込み（手入力作成）</strong>と<strong>複数ファイル参照（テキスト・画像イラスト・PDF等あらゆる形式に対応）</strong>の両方が可能です。
                             </p>
 
                             <!-- A. メイン3人劇スロット -->
@@ -219,7 +220,7 @@
                             <div class="p-3.5 rounded-lg border border-purple-200 dark:border-purple-900/50 bg-purple-50/30 dark:bg-purple-950/10 flex flex-col gap-2.5">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <div>
-                                        <span class="text-[13px] font-bold text-purple-700 dark:text-purple-400">【キャスター枠】ニュースキャスター（単体番組はニュース3本以上＋天気・お出かけ案内）</span>
+                                        <span class="text-[13px] font-bold text-purple-700 dark:text-purple-400">【キャスター枠】ニュースキャスターVTuber（単体番組はニュース3本以上＋天気・お出かけ案内）</span>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <button type="button" id="createManualCasterBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-purple-50 dark:hover:bg-gray-700 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
@@ -231,6 +232,18 @@
                                         </label>
                                     </div>
                                 </div>
+
+                                <!-- 天気予報用の大体の住所入力欄 -->
+                                <div class="flex flex-col gap-1 bg-white/80 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40">
+                                    <div class="flex justify-between items-center gap-2">
+                                        <label for="casterWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
+                                            🌤️ 天気予報の基準地域（大体の住所・任意）
+                                        </label>
+                                        <span class="text-[10.5px] text-gray-500 dark:text-gray-400">空欄でも全国区予報＋服装案内を実施</span>
+                                    </div>
+                                    <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク（外国ならその国の全国区＋地域予報）">
+                                </div>
+
                                 <div id="casterCharContainer"></div>
                             </div>
 
@@ -251,6 +264,107 @@
                                     </div>
                                 </div>
                                 <div id="subCharsContainer" class="flex flex-col gap-2.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- 4. 埋め込みコマンド＆最終送信プロンプトの可視化・編集 -->
+                        <div class="flex flex-col gap-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <div>
+                                    <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">4. 埋め込みコマンド＆最終送信リクエストの可視化・編集</h3>
+                                    <p class="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
+                                        ファイル内容とは別にシステム側で付与される「埋め込みコマンド」の確認・編集と、最終的にGeminiへ送信される全文プレビューができます。
+                                    </p>
+                                </div>
+                                <button type="button" id="resetAllEmbeddedCmdsBtn" class="text-[11px] px-2.5 py-1 rounded border border-amber-400 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold ios-btn">
+                                    ↺ 埋め込みコマンドを初期値に戻す
+                                </button>
+                            </div>
+
+                            <!-- 埋め込みコマンド群（4カテゴリ） -->
+                            <details id="embeddedCmdsDetails" class="bg-gray-50 dark:bg-[#2C2C2E] rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                                <summary class="text-[12.5px] font-bold text-gray-800 dark:text-gray-200 cursor-pointer select-none">
+                                    🛠️ 埋め込みコマンド（システム指示パーツ）を個別編集する
+                                </summary>
+                                <div class="mt-3 flex flex-col gap-3.5">
+                                    <!-- (1) 共通ベース指示 -->
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex justify-between items-center">
+                                            <label for="cmdGlobalBaseInput" class="text-[11.5px] font-bold text-gray-700 dark:text-gray-300">① 共通ベース指示（全スロット共通の絶対ルール・出力JSON形式）</label>
+                                            <button type="button" data-reset-cmd="globalBase" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
+                                        </div>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
+                                        <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                    </div>
+
+                                    <!-- (2) メイン3人枠専用コマンド -->
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex justify-between items-center">
+                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（AWS講義モード解除・自由雑談指示）</label>
+                                            <button type="button" data-reset-cmd="mainRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
+                                        </div>
+                                        <textarea id="cmdMainRuleInput" rows="3" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                    </div>
+
+                                    <!-- (3) キャスター単独枠専用コマンド -->
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex justify-between items-center">
+                                            <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（ニュース3本以上＋天気・お出かけ案内）</label>
+                                            <button type="button" data-reset-cmd="casterSoloRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
+                                        </div>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{WEATHER_LOCATION_RULE}}</code></p>
+                                        <textarea id="cmdCasterSoloRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                    </div>
+
+                                    <!-- (4) 他キャラ枠展開コマンド（スピンオフ / 同じテイスト） -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div class="flex flex-col gap-1">
+                                            <div class="flex justify-between items-center">
+                                                <label for="cmdSubSequelRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-A 他キャラ枠コマンド（スピンオフ・別場面）</label>
+                                                <button type="button" data-reset-cmd="subSequelRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
+                                            </div>
+                                            <textarea id="cmdSubSequelRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <div class="flex justify-between items-center">
+                                                <label for="cmdSubSameTasteRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-B 他キャラ枠コマンド（同じテイスト・別テーマ）</label>
+                                                <button type="button" data-reset-cmd="subSameTasteRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
+                                            </div>
+                                            <textarea id="cmdSubSameTasteRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- 最終送信プロンプト（System Instruction + User Prompt）の可視化＆直接編集 -->
+                            <div class="bg-slate-50 dark:bg-[#161618] rounded-lg p-3 border border-slate-300 dark:border-gray-700 flex flex-col gap-2.5">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <span class="text-[12.5px] font-bold text-slate-800 dark:text-slate-200">📡 最終的にGeminiへ渡す送信内容（プレビュー＆直接編集）</span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" id="refreshFinalPreviewBtn" class="text-[11.5px] bg-[#007AFF] hover:bg-blue-600 text-white px-2.5 py-1 rounded font-medium ios-btn">
+                                            🔄 最新状態でプレビュー生成
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#2C2C2E] px-2.5 py-1.5 rounded border border-gray-200 dark:border-gray-700 text-[11.5px]">
+                                    <label class="flex items-center gap-1.5 cursor-pointer select-none font-semibold text-gray-800 dark:text-gray-200">
+                                        <input type="checkbox" id="useCustomFinalPromptCheckbox" class="rounded text-amber-500 focus:ring-0 cursor-pointer">
+                                        <span>🔒 下の編集済みテキストを「最終送信内容」として固定使用する</span>
+                                    </label>
+                                    <span id="finalPreviewStats" class="text-gray-500 dark:text-gray-400 font-mono">0文字</span>
+                                </div>
+
+                                <div class="flex flex-col gap-1">
+                                    <label for="finalSystemPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">System Instruction（システム指示・キャラ設定・埋め込みコマンド結合全文）</label>
+                                    <textarea id="finalSystemPromptPreview" rows="8" class="w-full p-2.5 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200" placeholder="「🔄 最新状態でプレビュー生成」を押すと、ファイル内容＋埋め込みコマンド＋プロファイルを結合した最終プロンプトがここに表示されます。直接編集も可能です。"></textarea>
+                                </div>
+
+                                <div class="flex flex-col gap-1">
+                                    <label for="finalUserPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">User Prompt（リクエストトリガー文 ＋ 添付画像/資料リスト）</label>
+                                    <textarea id="finalUserPromptPreview" rows="2" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                    <div id="finalAttachmentsSummary" class="text-[11px] text-indigo-600 dark:text-indigo-400"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -334,6 +448,64 @@
 
     <script>
         // ==========================================
+        // デフォルトの埋め込みコマンド定義（可視化・編集・リセット可能）
+        // ==========================================
+        const DEFAULT_EMBEDDED_COMMANDS = {
+            globalBase: `あなたは複数の個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
+現在の日付コンテキスト：{{DATE}}
+
+【最優先・絶対遵守ルール】
+1. **出力言語は「100%日本語のみ」とすること**。キャラクター設定ファイル内に「下に英語を入れる」「対訳形式にする」といった記述が含まれていても、**今回は絶対に英語訳を混ぜないでください**（英語翻訳は後から別ボタンで行うため、ここで英語を出すと重複して壊れます）。
+2. **指定された全 {{TOTAL_SLOTS}} スロット分を過不足なく生成し、話題は必ずすべて異なるテーマ**を選定すること（キャスター単独枠は1スロット内に3本以上のニュース＋お天気コーナーを含めること）。
+3. **文量制限は設けません**。各キャラクターの掛け合い、脱線、たとえ話、オチや着地点がつくまで、十分な読み応えのあるボリュームでじっくりと展開してください。
+4. キャラクター設定ファイル内に記載されている「○○の(...)」などのメタ的入れ子構文は内部的な演出指示（バイキングメニュー）として消化し、出力本文には絶対に出さないこと。また、キャラクターの物語に登場する周辺人物が自然に会話に混ざることは歓迎されます。
+
+{{CASTER_BLOCK}}
+
+{{PROFILE_BLOCK}}
+
+=== 【全 {{TOTAL_SLOTS}} スロットの構成と割り当て】 ===
+{{SLOT_INSTRUCTIONS}}
+
+=== 【出力フォーマット（厳守）】 ===
+解説や前置きは一切不要です。必ず以下の有効なJSON配列（要素数 {{TOTAL_SLOTS}}）のみを出力してください。
+[
+  {
+    "slotNumber": 1,
+    "categoryBadge": "枠の種類（例：フィット枠① / メイン3人、キャスター単独枠 / ニュース＆お天気 など）",
+    "characterLabel": "出演キャラクター名",
+    "topicTitle": "トピックの簡潔な見出し（25文字以内）",
+    "topicSummary": "どのような話題か1行で要約（👍学習のキーワード抽出用）",
+    "blocks": [
+      {
+        "speaker": "話者名（ト書きやナレーションの場合は空文字 \\"\\"）",
+        "jp": "その話者のセリフ、または段落テキスト（日本語のみ）"
+      }
+    ]
+  }
+]`,
+
+            mainRule: `※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**（3人の関係性・口調・掛け合いのバイブスのみを忠実に再現すること）。`,
+
+            casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
+・**必須構成ルール（1スロットあたりの番組内容）**：
+  1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。
+  2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
+{{WEATHER_LOCATION_RULE}}
+・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
+・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
+
+            subSequelRule: `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
+・元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)。
+・要は完全にフリーダムに書いてよいけど、元のテキストのパクリとかアナザーバージョンに終始しないようにしたい。「前と同じじゃん」にならないように、続きや違うストーリーが気になる人向けというスタンスで展開すること。
+・ユーザはキャラ設定を追加しているため、参照されているストーリーを当然知っている　なので基本的にはスピンオフとか続きからとか別の日とかさらに続きのストーリーを見てみたいという人向け　
+・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。`,
+
+            subSameTasteRule: `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
+・添付されているキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（元のテキストに書かれている具体的な固有名詞やネタの丸写しは避けること）。`
+        };
+
+        // ==========================================
         // 状態管理 & ローカルストレージキー定義
         // ==========================================
         const STORAGE_KEYS = {
@@ -343,7 +515,10 @@
             THEME: 'ctl_theme',
             PROFILE: 'ctl_user_profile',
             CHAR_DATA: 'ctl_character_data',
+            WEATHER_LOCATION: 'ctl_caster_weather_location',
             LIKED_TOPICS: 'ctl_liked_topics',
+            EMBEDDED_CMDS: 'ctl_embedded_commands',
+            FINAL_OVERRIDE: 'ctl_final_prompt_override',
             SESSIONS: 'ctl_sessions',
             CURRENT_ID: 'ctl_current_session_id'
         };
@@ -359,20 +534,20 @@
             interests: ''
         };
 
-        // 各スロット構造:
-        // {
-        //   fileName: string,
-        //   originalContent: string,
-        //   currentContent: string,
-        //   casterMode: 'either' | 'with' | 'without',
-        //   pickCount: 0 | 1 | 2 | 3,
-        //   continuationMode: 'sequel' | 'same_taste',
-        //   attachments: [{ name: string, mimeType: string, base64Data: string, isText: boolean, textContent?: string }]
-        // }
         let charStore = {
             mainGroup: null,
             caster: null,
             subChars: []
+        };
+
+        let casterWeatherLocation = '';
+
+        let embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS };
+
+        let finalPromptOverride = {
+            enabled: false,
+            systemPrompt: '',
+            userPrompt: ''
         };
 
         let likedTopics = [];
@@ -389,6 +564,7 @@
         const activeModelIndicator = document.getElementById('activeModelIndicator');
         const charCountIndicator = document.getElementById('charCountIndicator');
         const likedCountIndicator = document.getElementById('likedCountIndicator');
+        const promptOverrideBadge = document.getElementById('promptOverrideBadge');
 
         const configArea = document.getElementById('configArea');
         const toggleConfigBtn = document.getElementById('toggleConfigBtn');
@@ -413,11 +589,27 @@
 
         const createManualCasterBtn = document.getElementById('createManualCasterBtn');
         const uploadCasterCharInput = document.getElementById('uploadCasterCharInput');
+        const casterWeatherLocationInput = document.getElementById('casterWeatherLocationInput');
         const casterCharContainer = document.getElementById('casterCharContainer');
 
         const addManualSubCharBtn = document.getElementById('addManualSubCharBtn');
         const uploadSubCharsInput = document.getElementById('uploadSubCharsInput');
         const subCharsContainer = document.getElementById('subCharsContainer');
+
+        // 埋め込みコマンド＆最終送信プレビューUI
+        const resetAllEmbeddedCmdsBtn = document.getElementById('resetAllEmbeddedCmdsBtn');
+        const cmdGlobalBaseInput = document.getElementById('cmdGlobalBaseInput');
+        const cmdMainRuleInput = document.getElementById('cmdMainRuleInput');
+        const cmdCasterSoloRuleInput = document.getElementById('cmdCasterSoloRuleInput');
+        const cmdSubSequelRuleInput = document.getElementById('cmdSubSequelRuleInput');
+        const cmdSubSameTasteRuleInput = document.getElementById('cmdSubSameTasteRuleInput');
+
+        const refreshFinalPreviewBtn = document.getElementById('refreshFinalPreviewBtn');
+        const useCustomFinalPromptCheckbox = document.getElementById('useCustomFinalPromptCheckbox');
+        const finalPreviewStats = document.getElementById('finalPreviewStats');
+        const finalSystemPromptPreview = document.getElementById('finalSystemPromptPreview');
+        const finalUserPromptPreview = document.getElementById('finalUserPromptPreview');
+        const finalAttachmentsSummary = document.getElementById('finalAttachmentsSummary');
 
         const exportDataBtn = document.getElementById('exportDataBtn');
         const importDataBtn = document.getElementById('importDataBtn');
@@ -520,6 +712,24 @@
             return mainCount + casterSoloCount + subTotal;
         }
 
+        function syncEmbeddedCommandInputsToUI() {
+            cmdGlobalBaseInput.value = embeddedCommands.globalBase;
+            cmdMainRuleInput.value = embeddedCommands.mainRule;
+            cmdCasterSoloRuleInput.value = embeddedCommands.casterSoloRule;
+            cmdSubSequelRuleInput.value = embeddedCommands.subSequelRule;
+            cmdSubSameTasteRuleInput.value = embeddedCommands.subSameTasteRule;
+        }
+
+        function readEmbeddedCommandInputsFromUI() {
+            embeddedCommands = {
+                globalBase: cmdGlobalBaseInput.value,
+                mainRule: cmdMainRuleInput.value,
+                casterSoloRule: cmdCasterSoloRuleInput.value,
+                subSequelRule: cmdSubSequelRuleInput.value,
+                subSameTasteRule: cmdSubSameTasteRuleInput.value
+            };
+        }
+
         function loadAllConfigs() {
             apiKeyInput.value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
 
@@ -531,6 +741,9 @@
             userGenderInput.value = userProfile.gender || '';
             userInterestsInput.value = userProfile.interests || '';
 
+            casterWeatherLocation = localStorage.getItem(STORAGE_KEYS.WEATHER_LOCATION) || '';
+            casterWeatherLocationInput.value = casterWeatherLocation;
+
             try {
                 const savedChars = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAR_DATA));
                 if (savedChars) {
@@ -541,6 +754,24 @@
                         : [];
                 }
             } catch (e) {}
+
+            try {
+                const savedCmds = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMBEDDED_CMDS));
+                if (savedCmds) {
+                    embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS, ...savedCmds };
+                }
+            } catch (e) {}
+            syncEmbeddedCommandInputsToUI();
+
+            try {
+                const savedOverride = JSON.parse(localStorage.getItem(STORAGE_KEYS.FINAL_OVERRIDE));
+                if (savedOverride) {
+                    finalPromptOverride = { ...finalPromptOverride, ...savedOverride };
+                }
+            } catch (e) {}
+            useCustomFinalPromptCheckbox.checked = Boolean(finalPromptOverride.enabled);
+            if (finalPromptOverride.systemPrompt) finalSystemPromptPreview.value = finalPromptOverride.systemPrompt;
+            if (finalPromptOverride.userPrompt) finalUserPromptPreview.value = finalPromptOverride.userPrompt;
 
             try {
                 const savedLikes = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIKED_TOPICS));
@@ -562,7 +793,20 @@
                 gender: userGenderInput.value.trim(),
                 interests: userInterestsInput.value.trim()
             };
+            casterWeatherLocation = casterWeatherLocationInput.value.trim();
+
+            readEmbeddedCommandInputsFromUI();
+            finalPromptOverride = {
+                enabled: useCustomFinalPromptCheckbox.checked,
+                systemPrompt: finalSystemPromptPreview.value,
+                userPrompt: finalUserPromptPreview.value
+            };
+
             localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
+            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
+            localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
+            localStorage.setItem(STORAGE_KEYS.FINAL_OVERRIDE, JSON.stringify(finalPromptOverride));
+
             try {
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
             } catch (e) {
@@ -571,7 +815,7 @@
             localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
 
             updateIndicators();
-            if (showToastMsg) showToast("設定とキャラクターデータを保存しました");
+            if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
         }
 
         function updateIndicators() {
@@ -586,11 +830,304 @@
             charCountIndicator.textContent = `生成枠: 計${total}件 (メイン:${mainCnt} / キャスター単体:${casterCnt} / 他:${subCnt})`;
             likedCountIndicator.textContent = `👍傾向: ${likedTopics.length}件`;
 
+            if (useCustomFinalPromptCheckbox.checked) {
+                promptOverrideBadge.classList.remove('hidden');
+            } else {
+                promptOverrideBadge.classList.add('hidden');
+            }
+
             const currentSession = sessions.find(s => s.id === currentSessionId);
             if (!currentSession || !currentSession.isProcessing) {
                 generateBtnText.textContent = total > 0 ? `${total}つの話題を生成する` : '話題を生成する（キャラ未選択）';
             }
         }
+
+        // ==========================================
+        // 最終送信プロンプト組み立てビルダー（プレビュー＆本番共用）
+        // ==========================================
+        function getCasterDirectiveText(casterMode, hasCasterFile) {
+            if (!hasCasterFile || casterMode === 'without') {
+                return `【テレビキャスター共演：なし】\nこの枠ではテレビキャスター（画面越しのニュース読み上げ役）は一切登場させず、キャラクター自身（またはグループ）が最初から直接トピックについて語り始めてください。`;
+            }
+            if (casterMode === 'with') {
+                return `【テレビキャスター共演：あり（必須）】\n冒頭または会話の起点として、必ず以下の「テレビキャスター設定」のキャラクターが画面越し（テレビや配信画面）で該当ニュース・トピックを真面目に伝え、それを見ているキャラクター（および周辺人物）が反応・コメント・展開する構成にしてください。`;
+            }
+            return `【テレビキャスター共演：AI自律判断】\nトピックの性質やキャラクターの得意分野に応じて、画面越しの「テレビキャスター設定」のキャラクターにニュースを伝えさせてからキャラクターが反応する形式にするか、キャラクター自身が最初からMCとして喋り始めるかを最も自然で面白くなるように自動判断してください。`;
+        }
+
+        function buildWeatherLocationRuleText(rawLocation) {
+            const loc = (rawLocation || '').trim();
+            if (!loc) {
+                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、その季節・時期に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく出かけられるような気の利いた一言アドバイスを添えてください。`;
+            }
+            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と「どんな服装・持ち物（傘や羽織るもの等）で出かければよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気とお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
+        }
+
+        function buildFinalRequestPayloadData(moodOverride = null) {
+            readEmbeddedCommandInputsFromUI();
+
+            const mainPickCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
+            const casterSoloCount = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
+            const activeSubs = charStore.subChars
+                .map(s => ({
+                    ...s,
+                    pickCount: normalizePickCount(s.pickCount, 1),
+                    continuationMode: normalizeContinuationMode(s.continuationMode)
+                }))
+                .filter(s => s.pickCount > 0);
+
+            const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
+
+            const now = new Date();
+            const currentDateContext = now.toLocaleDateString('ja-JP', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+
+            const hasCaster = Boolean(charStore.caster && (charStore.caster.currentContent.trim() || (charStore.caster.attachments && charStore.caster.attachments.length > 0)));
+            const casterAttNote = (charStore.caster && charStore.caster.attachments && charStore.caster.attachments.length > 0)
+                ? `（※添付ビジュアル/資料ファイル: ${charStore.caster.attachments.map(a => a.name).join(', ')} も参照すること）`
+                : '';
+            const casterInfoBlock = hasCaster
+                ? `=== 【テレビキャスターキャラクター設定】 ${casterAttNote} ===\n${charStore.caster.currentContent}`
+                : '（テレビキャスター設定なし）';
+
+            let slotInstructions = [];
+            let currentSlotNum = 1;
+
+            const attachmentParts = [];
+            const attachmentLabels = [];
+            const collectAttachmentParts = (slotObj, roleLabel) => {
+                if (!slotObj || !Array.isArray(slotObj.attachments)) return;
+                slotObj.attachments.forEach(att => {
+                    if (!att.isText && att.base64Data) {
+                        attachmentLabels.push(`${roleLabel} / ${slotObj.fileName} -> ${att.name} (${att.mimeType})`);
+                        attachmentParts.push({
+                            text: `【参照添付資料（${roleLabel} / ${slotObj.fileName} / ファイル名: ${att.name}）】以下の画像・資料に描かれたキャラクターの外見・雰囲気・設定もスクリプト生成に反映してください。`
+                        });
+                        attachmentParts.push({
+                            inline_data: {
+                                mime_type: att.mimeType,
+                                data: att.base64Data
+                            }
+                        });
+                    }
+                });
+            };
+
+            // 1. メイン3人劇スロット
+            if (mainPickCount > 0 && charStore.mainGroup) {
+                const mainCasterRule = getCasterDirectiveText(charStore.mainGroup.casterMode, hasCaster);
+                const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
+                const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
+
+                const slotFocusLabels = [
+                    `スロット${currentSlotNum}（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
+                    `スロット${currentSlotNum + 1}（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
+                    `スロット${currentSlotNum + 2}（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
+                ].slice(0, mainPickCount);
+
+                slotInstructions.push(`
+=== 【メイン3人対話劇枠：合計 ${mainPickCount} スロット（スロット${currentSlotNum}〜${currentSlotNum + mainPickCount - 1}）】 ===
+${embeddedCommands.mainRule}${mainAttNote}
+・${mainCasterRule}
+・担当スロットのテーマ割り当て：
+${slotFocusLabels.map(l => '  - ' + l).join('\n')}
+・メイン3人設定：
+${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
+`);
+                collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
+                currentSlotNum += mainPickCount;
+            }
+
+            // 2. キャスター単体番組スロット
+            if (casterSoloCount > 0 && charStore.caster) {
+                const endNum = currentSlotNum + casterSoloCount - 1;
+                const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
+                const casterSoloAttNames = (charStore.caster.attachments || []).map(a => a.name);
+                const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
+                const weatherLocRule = buildWeatherLocationRuleText(casterWeatherLocationInput.value);
+                const renderedCasterSoloRule = embeddedCommands.casterSoloRule
+                    .replace(/\{\{DATE\}\}/g, currentDateContext)
+                    .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
+
+                slotInstructions.push(`
+=== 【キャスター単体番組枠：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
+${renderedCasterSoloRule}${casterSoloAttNote}
+・キャスターキャラクター設定：
+${charStore.caster.currentContent || '（添付ファイルの設定・外見を参照）'}
+`);
+                currentSlotNum += casterSoloCount;
+            }
+
+            if (hasCaster) {
+                collectAttachmentParts(charStore.caster, 'テレビキャスター枠');
+            }
+
+            // 3. 他キャラ枠
+            activeSubs.forEach((sub) => {
+                const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
+                const subContRule = sub.continuationMode === 'same_taste'
+                    ? embeddedCommands.subSameTasteRule
+                    : embeddedCommands.subSequelRule;
+                const endNum = currentSlotNum + sub.pickCount - 1;
+                const rangeLabel = sub.pickCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
+                const subAttNames = (sub.attachments || []).map(a => a.name);
+                const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
+
+                slotInstructions.push(`
+=== 【他キャラ枠（${sub.fileName}）：合計 ${sub.pickCount} スロット（${rangeLabel}）】 ===
+・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${sub.pickCount}件（他のスロットとは重複しないテーマで）選ぶこと。${subAttNote}
+${subContRule}
+・${subCasterRule}
+・キャラクター設定・口調サンプル：
+${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
+`);
+                collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
+                currentSlotNum += sub.pickCount;
+            });
+
+            const likedSummary = likedTopics.length > 0
+                ? likedTopics.slice(-15).map(t => `- ${t.title}: ${t.summary}`).join('\n')
+                : '（まだ蓄積なし）';
+
+            const activeMood = moodOverride !== null ? moodOverride : moodInput.value.trim();
+            const moodText = activeMood
+                ? `今回のユーザーからの気分・リクエスト：「${activeMood}」`
+                : '今回の気分リクエスト：特になし（おまかせ）';
+
+            const currentAge = userAgeInput.value.trim();
+            const currentGender = userGenderInput.value.trim();
+            const currentInterests = userInterestsInput.value.trim();
+            const currentWeatherLoc = casterWeatherLocationInput.value.trim();
+
+            const profileBlock = `=== 【ユーザープロファイル情報】 ===
+・年齢層: ${currentAge || '未指定'}
+・性別: ${currentGender || '未指定'}
+・天気予報用基準地域（大体の住所）: ${currentWeatherLoc || '未指定（日本全国区）'}
+・興味・関心・背景: ${currentInterests || '未指定'}
+・過去の「👍もっと見たい」トピック履歴:
+${likedSummary}
+・${moodText}`;
+
+            const assembledSystemInstruction = embeddedCommands.globalBase
+                .replace(/\{\{DATE\}\}/g, currentDateContext)
+                .replace(/\{\{TOTAL_SLOTS\}\}/g, String(totalSlots))
+                .replace(/\{\{CASTER_BLOCK\}\}/g, casterInfoBlock)
+                .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
+                .replace(/\{\{SLOT_INSTRUCTIONS\}\}/g, slotInstructions.join('\n'));
+
+            const defaultUserPrompt = `指定された全 ${totalSlots} スロット分のスクリプトを、指定ルールおよび添付資料に従ってJSON配列として生成してください。`;
+
+            return {
+                totalSlots,
+                assembledSystemInstruction,
+                defaultUserPrompt,
+                attachmentParts,
+                attachmentLabels
+            };
+        }
+
+        function refreshFinalPromptPreview(forceOverwriteEvenIfLocked = false) {
+            const built = buildFinalRequestPayloadData();
+            if (!useCustomFinalPromptCheckbox.checked || forceOverwriteEvenIfLocked) {
+                finalSystemPromptPreview.value = built.assembledSystemInstruction;
+                finalUserPromptPreview.value = built.defaultUserPrompt;
+            }
+            updateFinalPreviewStats(built.attachmentLabels);
+        }
+
+        function updateFinalPreviewStats(attachmentLabels = null) {
+            const sysLen = finalSystemPromptPreview.value.length;
+            const usrLen = finalUserPromptPreview.value.length;
+            finalPreviewStats.textContent = `System: ${sysLen.toLocaleString()}文字 / User: ${usrLen.toLocaleString()}文字`;
+
+            if (attachmentLabels !== null) {
+                if (attachmentLabels.length > 0) {
+                    finalAttachmentsSummary.textContent = `📎 同封されるバイナリ/画像添付 (${attachmentLabels.length}件): ${attachmentLabels.join(' / ')}`;
+                } else {
+                    finalAttachmentsSummary.textContent = '📎 同封されるバイナリ/画像添付: なし（テキストのみ）';
+                }
+            }
+        }
+
+        // 埋め込みコマンド個別リセット＆全体リセット
+        document.querySelectorAll('.reset-single-cmd').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-reset-cmd');
+                if (!key || !DEFAULT_EMBEDDED_COMMANDS[key]) return;
+                embeddedCommands[key] = DEFAULT_EMBEDDED_COMMANDS[key];
+                syncEmbeddedCommandInputsToUI();
+                refreshFinalPromptPreview(false);
+                saveAllConfigs(false);
+                showToast("選択した埋め込みコマンドを初期値に戻しました");
+            });
+        });
+
+        resetAllEmbeddedCmdsBtn.addEventListener('click', () => {
+            if (confirm("すべての埋め込みコマンド（共通ベース・メイン枠・キャスター枠・他キャラ枠）を初期値にリセットしますか？")) {
+                embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS };
+                syncEmbeddedCommandInputsToUI();
+                refreshFinalPromptPreview(false);
+                saveAllConfigs(false);
+                showToast("すべての埋め込みコマンドを初期値に戻しました");
+            }
+        });
+
+        [cmdGlobalBaseInput, cmdMainRuleInput, cmdCasterSoloRuleInput, cmdSubSequelRuleInput, cmdSubSameTasteRuleInput].forEach(el => {
+            el.addEventListener('input', () => {
+                readEmbeddedCommandInputsFromUI();
+                localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
+                if (!useCustomFinalPromptCheckbox.checked) {
+                    refreshFinalPromptPreview(false);
+                }
+            });
+        });
+
+        casterWeatherLocationInput.addEventListener('input', () => {
+            casterWeatherLocation = casterWeatherLocationInput.value.trim();
+            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false);
+            }
+        });
+
+        refreshFinalPreviewBtn.addEventListener('click', () => {
+            if (useCustomFinalPromptCheckbox.checked) {
+                if (!confirm("現在「手動固定」がONになっています。最新の設定内容でプレビューを上書き再構築しますか？")) return;
+            }
+            refreshFinalPromptPreview(true);
+            saveAllConfigs(false);
+            showToast("現在の設定から最終送信プロンプトを再構築しました");
+        });
+
+        useCustomFinalPromptCheckbox.addEventListener('change', () => {
+            if (useCustomFinalPromptCheckbox.checked && !finalSystemPromptPreview.value.trim()) {
+                refreshFinalPromptPreview(true);
+            }
+            saveAllConfigs(false);
+            updateIndicators();
+            if (useCustomFinalPromptCheckbox.checked) {
+                showToast("🔒 編集した最終プロンプトを固定しました");
+            } else {
+                refreshFinalPromptPreview(true);
+                showToast("自動組み立てモードに戻しました");
+            }
+        });
+
+        [finalSystemPromptPreview, finalUserPromptPreview].forEach(el => {
+            el.addEventListener('input', () => {
+                updateFinalPreviewStats();
+                finalPromptOverride = {
+                    enabled: useCustomFinalPromptCheckbox.checked,
+                    systemPrompt: finalSystemPromptPreview.value,
+                    userPrompt: finalUserPromptPreview.value
+                };
+                localStorage.setItem(STORAGE_KEYS.FINAL_OVERRIDE, JSON.stringify(finalPromptOverride));
+            });
+        });
 
         // ==========================================
         // 汎用ファイル読み込み（テキスト＆バイナリ/画像/PDF対応）
@@ -678,7 +1215,6 @@
         // ==========================================
         // 手入力作成 & ファイルアップロード イベントハンドラ
         // ==========================================
-        // 1. メイン枠
         createManualMainBtn.addEventListener('click', () => {
             if (charStore.mainGroup && !confirm("現在のメイン枠を上書きして、手入力で新規作成しますか？")) return;
             charStore.mainGroup = {
@@ -705,7 +1241,6 @@
             showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
         });
 
-        // 2. キャスター枠
         createManualCasterBtn.addEventListener('click', () => {
             if (charStore.caster && !confirm("現在のキャスター枠を上書きして、手入力で新規作成しますか？")) return;
             charStore.caster = {
@@ -732,7 +1267,6 @@
             showToast(`キャスター枠「${charStore.caster.fileName}」を読み込みました`);
         });
 
-        // 3. 他キャラ枠（手入力追加 & 複数ファイル追加）
         addManualSubCharBtn.addEventListener('click', () => {
             const num = charStore.subChars.length + 1;
             charStore.subChars.push({
@@ -753,8 +1287,6 @@
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
 
-            // 画像とテキストが混在している場合や複数選択された場合：
-            // 「1つのキャラとしてまとめて参照（画像＋設定テキスト等）」か「個別キャラとして追加」かを選択可能にする
             if (files.length > 1) {
                 const hasNonText = files.some(f => !isTextLikeFile(f));
                 const bundleAsOne = hasNonText
@@ -816,7 +1348,6 @@
             const isModified = slotObj.currentContent !== slotObj.originalContent;
             const isManualEmpty = slotObj.originalContent === '' && slotObj.currentContent === '' && slotObj.attachments.length === 0;
 
-            // ヘッダー行（名前編集可能 + 添付数バッジ + 復元/削除ボタン）
             const headerRow = document.createElement('div');
             headerRow.className = 'flex flex-wrap justify-between items-center gap-2';
 
@@ -835,6 +1366,7 @@
             nameInput.addEventListener('input', (e) => {
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
             titleWrap.appendChild(iconSpan);
@@ -892,11 +1424,9 @@
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
-            // コントロール行
             const controlsRow = document.createElement('div');
             controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
 
-            // 左側: ピックアップ回数 (0〜3)
             const pickWrap = document.createElement('div');
             pickWrap.className = 'flex items-center gap-1.5';
             const pickLabel = document.createElement('span');
@@ -942,7 +1472,6 @@
             pickWrap.appendChild(pickSelect);
             controlsRow.appendChild(pickWrap);
 
-            // サブキャラ枠専用：スピンオフ / 同じテイスト プルダウン
             if (slotType === 'sub') {
                 const contMode = normalizeContinuationMode(slotObj.continuationMode);
                 slotObj.continuationMode = contMode;
@@ -970,6 +1499,7 @@
                 contSelect.onchange = (e) => {
                     slotObj.continuationMode = e.target.value;
                     saveAllConfigs(false);
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
                 };
 
                 contWrap.appendChild(contLabel);
@@ -977,7 +1507,6 @@
                 controlsRow.appendChild(contWrap);
             }
 
-            // メイン枠とサブキャラ枠のTVキャスター共演設定
             if (slotType === 'main' || slotType === 'sub') {
                 const casterControlWrap = document.createElement('div');
                 casterControlWrap.className = 'flex flex-wrap items-center gap-2';
@@ -1014,13 +1543,12 @@
             } else if (slotType === 'caster') {
                 const hintSpan = document.createElement('span');
                 hintSpan.className = 'text-[11px] text-purple-600 dark:text-purple-400';
-                hintSpan.textContent = '※単体時はニュース3本以上＋天気・お出かけ案内を自動構成';
+                hintSpan.textContent = '※単体時はニュース3本以上＋全国＆指定地域のお天気・服装案内を自動構成';
                 controlsRow.appendChild(hintSpan);
             }
 
             card.appendChild(controlsRow);
 
-            // 詳細・テキスト編集＆マルチモーダル添付エリア
             const details = document.createElement('details');
             details.className = 'group';
             if (isModified || isManualEmpty || forceOpenDetails || slotObj.attachments.length > 0) {
@@ -1052,11 +1580,11 @@
                 try {
                     localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
                 } catch (err) {}
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
             innerEditorBox.appendChild(textarea);
 
-            // 追加参照ファイル（画像・テキスト・PDFなど全形式対応）の添付バー
             const attachBar = document.createElement('div');
             attachBar.className = 'flex flex-col gap-1.5 bg-gray-50 dark:bg-[#1C1C1E] p-2 rounded border border-dashed border-gray-300 dark:border-gray-700';
 
@@ -1104,7 +1632,6 @@
             attachHeader.appendChild(addAttachLabel);
             attachBar.appendChild(attachHeader);
 
-            // 添付済みファイル一覧（画像サムネイル・ファイル名・個別削除）
             if (slotObj.attachments.length > 0) {
                 const attList = document.createElement('div');
                 attList.className = 'flex flex-wrap gap-2 pt-1';
@@ -1181,16 +1708,22 @@
             }
 
             updateIndicators();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false);
+            }
         }
 
         // JSONバックアップ エクスポート / インポート
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 4,
+                version: 6,
                 exportedAt: new Date().toISOString(),
                 userProfile,
+                casterWeatherLocation,
                 charStore,
+                embeddedCommands,
+                finalPromptOverride,
                 likedTopics
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -1200,7 +1733,7 @@
             a.download = `topic_lounge_backup_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast("設定とキャラデータをJSONで書き出しました");
+            showToast("設定・埋め込みコマンド・キャラデータをJSONで書き出しました");
         });
 
         importDataBtn.addEventListener('click', () => importJsonInput.click());
@@ -1216,12 +1749,26 @@
                 });
                 const parsed = JSON.parse(text);
                 if (parsed.userProfile) userProfile = parsed.userProfile;
+                if (typeof parsed.casterWeatherLocation === 'string') {
+                    casterWeatherLocation = parsed.casterWeatherLocation;
+                    casterWeatherLocationInput.value = casterWeatherLocation;
+                }
                 if (parsed.charStore) {
                     charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup, 3);
                     charStore.caster = ensureSlotSchema(parsed.charStore.caster, 0);
                     charStore.subChars = Array.isArray(parsed.charStore.subChars)
                         ? parsed.charStore.subChars.map(s => ensureSlotSchema(s, 1))
                         : [];
+                }
+                if (parsed.embeddedCommands) {
+                    embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS, ...parsed.embeddedCommands };
+                    syncEmbeddedCommandInputsToUI();
+                }
+                if (parsed.finalPromptOverride) {
+                    finalPromptOverride = { ...finalPromptOverride, ...parsed.finalPromptOverride };
+                    useCustomFinalPromptCheckbox.checked = Boolean(finalPromptOverride.enabled);
+                    finalSystemPromptPreview.value = finalPromptOverride.systemPrompt || '';
+                    finalUserPromptPreview.value = finalPromptOverride.userPrompt || '';
                 }
                 if (Array.isArray(parsed.likedTopics)) likedTopics = parsed.likedTopics;
 
@@ -1231,6 +1778,7 @@
                 saveAllConfigs(false);
                 renderAllCharacterSlots();
                 renderLikedTopics();
+                refreshFinalPromptPreview(false);
                 showToast("バックアップデータを復元しました");
             } catch (err) {
                 showError("JSONファイルの読み込みに失敗しました。形式を確認してください。");
@@ -1263,6 +1811,7 @@
                     likedTopics.splice(idx, 1);
                     localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
                     renderLikedTopics();
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
                 };
                 chip.appendChild(delBtn);
                 likedTopicsList.appendChild(chip);
@@ -1275,6 +1824,7 @@
                 likedTopics = [];
                 localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
                 renderLikedTopics();
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
                 showToast("傾向履歴をリセットしました");
             }
         });
@@ -1640,56 +2190,43 @@
         // ==========================================
         // Step 1: 動的スロット構築＆Geminiマルチモーダル生成
         // ==========================================
-        function getCasterDirectiveText(casterMode, hasCasterFile) {
-            if (!hasCasterFile || casterMode === 'without') {
-                return `【テレビキャスター共演：なし】\nこの枠ではテレビキャスター（画面越しのニュース読み上げ役）は一切登場させず、キャラクター自身（またはグループ）が最初から直接トピックについて語り始めてください。`;
-            }
-            if (casterMode === 'with') {
-                return `【テレビキャスター共演：あり（必須）】\n冒頭または会話の起点として、必ず以下の「テレビキャスター設定」のキャラクターが画面越し（テレビや配信画面）で該当ニュース・トピックを真面目に伝え、それを見ているキャラクター（および周辺人物）が反応・コメント・展開する構成にしてください。`;
-            }
-            return `【テレビキャスター共演：AI自律判断】\nトピックの性質やキャラクターの得意分野に応じて、画面越しの「テレビキャスター設定」のキャラクターにニュースを伝えさせてからキャラクターが反応する形式にするか、キャラクター自身が最初からMCとして喋り始めるかを最も自然で面白くなるように自動判断してください。`;
-        }
-
-        function getSubCharContinuationDirective(continuationMode) {
-            if (continuationMode === 'same_taste') {
-                return `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
-・添付されているキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（元のテキストに書かれている具体的な固有名詞やネタの丸写しは避けること）。`;
-            }
-            // ご提示いただいたスピンオフ指示文を反映
-            return `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
-            元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)
-            要は完全にフリーダムに書いてよいけど元のテキストのパクリとかアナザーバージョンに終始しないようしたいねというかんじ　前と同じじゃん　にならないように続きとか違うストーリーが気になる人向けというかんじ　
-・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。`;
-        }
-
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
             if (!apiKey) {
-                showError("APIキーが設定されていません。「⚙️ キャラ設定 / ピックアップ回数 / APIキー」からGemini APIキーを入力してください。");
-                return;
-            }
-
-            const mainPickCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterSoloCount = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
-            const activeSubs = charStore.subChars
-                .map(s => ({
-                    ...s,
-                    pickCount: normalizePickCount(s.pickCount, 1),
-                    continuationMode: normalizeContinuationMode(s.continuationMode)
-                }))
-                .filter(s => s.pickCount > 0);
-
-            const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
-
-            if (totalSlots === 0) {
-                showError("生成する枠数が0件になっています。「⚙️ キャラ設定 / ピックアップ回数 / APIキー」を開き、いずれかのキャラクター（メイン枠・キャスター枠・他キャラ枠）のピックアップ回数を1回以上に設定してください。");
+                showError("APIキーが設定されていません。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」からGemini APIキーを入力してください。");
                 return;
             }
 
             const targetSession = sessions.find(s => s.id === currentSessionId);
             targetSession.mood = moodInput.value.trim();
+
+            const built = buildFinalRequestPayloadData(targetSession.mood);
+            const isOverridden = useCustomFinalPromptCheckbox.checked;
+
+            if (!isOverridden && built.totalSlots === 0) {
+                showError("生成する枠数が0件になっています。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」を開き、いずれかのキャラクター（メイン枠・キャスター枠・他キャラ枠）のピックアップ回数を1回以上に設定してください。");
+                return;
+            }
+
+            const finalSystemText = isOverridden
+                ? finalSystemPromptPreview.value
+                : built.assembledSystemInstruction;
+
+            const finalUserText = isOverridden
+                ? finalUserPromptPreview.value
+                : built.defaultUserPrompt;
+
+            if (!finalSystemText.trim() && !finalUserText.trim()) {
+                showError("送信するプロンプトが空になっています。");
+                return;
+            }
+
+            const loadingLabel = isOverridden
+                ? '手動固定プロンプトでトピック生成中...'
+                : `全${built.totalSlots}枠のトピックを生成中...`;
+
             targetSession.isProcessing = true;
-            updateGenerateButtonState(true, `全${totalSlots}枠のトピックを生成中...`);
+            updateGenerateButtonState(true, loadingLabel);
             renderTabList();
 
             if (currentSessionId === targetSession.id) {
@@ -1701,174 +2238,17 @@
                 const modelName = await resolveTargetModel(apiKey);
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${apiKey}`;
 
-                const now = new Date();
-                const currentDateContext = now.toLocaleDateString('ja-JP', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    weekday: 'long'
-                });
-
-                const hasCaster = Boolean(charStore.caster && (charStore.caster.currentContent.trim() || (charStore.caster.attachments && charStore.caster.attachments.length > 0)));
-                const casterAttNote = (charStore.caster && charStore.caster.attachments && charStore.caster.attachments.length > 0)
-                    ? `（※添付ビジュアル/資料ファイル: ${charStore.caster.attachments.map(a => a.name).join(', ')} も参照すること）`
-                    : '';
-                const casterInfoBlock = hasCaster
-                    ? `\n=== 【テレビキャスターキャラクター設定】 ${casterAttNote} ===\n${charStore.caster.currentContent}\n`
-                    : '';
-
-                let slotInstructions = [];
-                let currentSlotNum = 1;
-
-                // マルチモーダル添付パーツを収集
-                const userContentParts = [];
-                const collectAttachmentParts = (slotObj, roleLabel) => {
-                    if (!slotObj || !Array.isArray(slotObj.attachments)) return;
-                    slotObj.attachments.forEach(att => {
-                        if (!att.isText && att.base64Data) {
-                            userContentParts.push({
-                                text: `【参照添付資料（${roleLabel} / ${slotObj.fileName} / ファイル名: ${att.name}）】以下の画像・資料に描かれたキャラクターの外見・雰囲気・設定もスクリプト生成に反映してください。`
-                            });
-                            userContentParts.push({
-                                inline_data: {
-                                    mime_type: att.mimeType,
-                                    data: att.base64Data
-                                }
-                            });
-                        }
-                    });
-                };
-
-                // 1. メイン3人劇スロット
-                if (mainPickCount > 0 && charStore.mainGroup) {
-                    const mainCasterRule = getCasterDirectiveText(charStore.mainGroup.casterMode, hasCaster);
-                    const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
-                    const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
-
-                    const slotFocusLabels = [
-                        `スロット${currentSlotNum}（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
-                        `スロット${currentSlotNum + 1}（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
-                        `スロット${currentSlotNum + 2}（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
-                    ].slice(0, mainPickCount);
-
-                    slotInstructions.push(`
-=== 【メイン3人対話劇枠：合計 ${mainPickCount} スロット（スロット${currentSlotNum}〜${currentSlotNum + mainPickCount - 1}）】 ===
-※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**（3人の関係性・口調・掛け合いのバイブスのみを忠実に再現すること）。${mainAttNote}
-・${mainCasterRule}
-・担当スロットのテーマ割り当て：
-${slotFocusLabels.map(l => '  - ' + l).join('\n')}
-・メイン3人設定：
-${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
-`);
-                    collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
-                    currentSlotNum += mainPickCount;
-                }
-
-                // 2. キャスター単体番組スロット
-                if (casterSoloCount > 0 && charStore.caster) {
-                    const endNum = currentSlotNum + casterSoloCount - 1;
-                    const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
-                    const casterSoloAttNames = (charStore.caster.attachments || []).map(a => a.name);
-                    const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
-
-                    slotInstructions.push(`
-=== 【キャスター単体番組枠：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
-・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。${casterSoloAttNote}
-・**必須構成ルール（1スロットあたりの番組内容）**：
-1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。
-2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（${currentDateContext}）や季節感・天候の傾向を踏まえ、「今日はどんな服装で出かければよいか」「傘や羽織るもの・乾燥/寒暖差対策は必要か」など、視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
-・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
-・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。
-・キャスターキャラクター設定：
-${charStore.caster.currentContent || '（添付ファイルの設定・外見を参照）'}
-`);
-                    currentSlotNum += casterSoloCount;
-                }
-
-                // キャスターに添付ファイルがある場合は共演・単体問わず参照パーツに含める
-                if (hasCaster) {
-                    collectAttachmentParts(charStore.caster, 'テレビキャスター枠');
-                }
-
-                // 3. 他キャラ枠
-                activeSubs.forEach((sub) => {
-                    const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
-                    const subContRule = getSubCharContinuationDirective(sub.continuationMode);
-                    const endNum = currentSlotNum + sub.pickCount - 1;
-                    const rangeLabel = sub.pickCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
-                    const subAttNames = (sub.attachments || []).map(a => a.name);
-                    const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
-
-                    slotInstructions.push(`
-=== 【他キャラ枠（${sub.fileName}）：合計 ${sub.pickCount} スロット（${rangeLabel}）】 ===
-・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${sub.pickCount}件（他のスロットとは重複しないテーマで）選ぶこと。${subAttNote}
-・${subContRule}
-・${subCasterRule}
-・キャラクター設定・口調サンプル：
-${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
-`);
-                    collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
-                    currentSlotNum += sub.pickCount;
-                });
-
-                const likedSummary = likedTopics.length > 0
-                    ? likedTopics.slice(-15).map(t => `- ${t.title}: ${t.summary}`).join('\n')
-                    : '（まだ蓄積なし）';
-
-                const moodText = targetSession.mood
-                    ? `今回のユーザーからの気分・リクエスト：「${targetSession.mood}」`
-                    : '今回の気分リクエスト：特になし（おまかせ）';
-
-                const systemInstructionText = `あなたは複数の個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
-現在の日付コンテキスト：${currentDateContext}
-
-【最優先・絶対遵守ルール】
-1. **出力言語は「100%日本語のみ」とすること**。キャラクター設定ファイル内に「下に英語を入れる」「対訳形式にする」といった記述が含まれていても、**今回は絶対に英語訳を混ぜないでください**（英語翻訳は後から別ボタンで行うため、ここで英語を出すと重複して壊れます）。
-2. **指定された全 ${totalSlots} スロット分を過不足なく生成し、話題は必ずすべて異なるテーマ**を選定すること（キャスター単独枠は1スロット内に3本以上のニュース＋お天気コーナーを含めること）。
-3. **文量制限は設けません**。各キャラクターの掛け合い、脱線、たとえ話、オチや着地点がつくまで、十分な読み応えのあるボリュームでじっくりと展開してください。
-4. キャラクター設定ファイル内に記載されている「ナラティブの(...)」などのメタ構文は内部的な演出指示（バイキングメニュー）として消化し、出力本文には絶対に出さないこと。また、キャラクターの物語に登場する周辺人物が自然に会話に混ざることは歓迎されます。
-
-${casterInfoBlock}
-
-=== 【ユーザープロファイル情報】 ===
-・年齢層: ${userProfile.age || '未指定'}
-・性別: ${userProfile.gender || '未指定'}
-・興味・関心・背景: ${userProfile.interests || '未指定'}
-・過去の「👍もっと見たい」トピック履歴:
-${likedSummary}
-・${moodText}
-
-=== 【全 ${totalSlots} スロットの構成と割り当て】 ===
-${slotInstructions.join('\n')}
-
-=== 【出力フォーマット（厳守）】 ===
-解説や前置きは一切不要です。必ず以下の有効なJSON配列（要素数 ${totalSlots}）のみを出力してください。
-[
-  {
-    "slotNumber": 1,
-    "categoryBadge": "枠の種類（例：フィット枠① / メイン3人、キャスター単独枠 / ニュース＆お天気 など）",
-    "characterLabel": "出演キャラクター名",
-    "topicTitle": "トピックの簡潔な見出し（25文字以内）",
-    "topicSummary": "どのような話題か1行で要約（👍学習のキーワード抽出用）",
-    "blocks": [
-      {
-        "speaker": "話者名（ト書きやナレーションの場合は空文字 \"\"）",
-        "jp": "その話者のセリフ、または段落テキスト（日本語のみ）"
-      }
-    ]
-  }
-]`;
-
-                userContentParts.push({
-                    text: `指定された全 ${totalSlots} スロット分のスクリプトを、指定ルールおよび添付資料に従ってJSON配列として生成してください。`
-                });
+                const userContentParts = [
+                    ...built.attachmentParts,
+                    { text: finalUserText }
+                ];
 
                 const payload = {
                     contents: [{
                         parts: userContentParts
                     }],
                     systemInstruction: {
-                        parts: [{ text: systemInstructionText }]
+                        parts: [{ text: finalSystemText }]
                     },
                     generationConfig: {
                         temperature: 0.78
@@ -2085,6 +2465,7 @@ CRITICAL RULES:
 
             localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
             renderLikedTopics();
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             saveSessionsToStorage();
             renderTopics(session);
         }
@@ -2263,6 +2644,7 @@ CRITICAL RULES:
             if (configArea.classList.contains('hidden')) {
                 configArea.classList.remove('hidden');
                 configArea.classList.add('flex');
+                refreshFinalPromptPreview(false);
                 const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
                 if (availableModelsList.length === 0 && savedKey) {
                     await fetchAndPopulateModels(savedKey, true);
@@ -2292,6 +2674,7 @@ CRITICAL RULES:
                 session.mood = '';
                 saveSessionsToStorage();
             }
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
         });
 
         moodInput.addEventListener('input', () => {
@@ -2300,6 +2683,13 @@ CRITICAL RULES:
                 session.mood = moodInput.value;
                 saveSessionsToStorage();
             }
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+        });
+
+        [userAgeInput, userGenderInput, userInterestsInput].forEach(el => {
+            el.addEventListener('input', () => {
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            });
         });
 
         generateBtn.addEventListener('click', generateLoungeTopics);
@@ -2329,7 +2719,7 @@ CRITICAL RULES:
         });
 
         clearCacheBtn.addEventListener('click', () => {
-            if (confirm("すべての履歴タブを削除します。\n※APIキー・プロファイル・キャラクター設定・👍履歴は保持されます。\nよろしいですか？")) {
+            if (confirm("すべての履歴タブを削除します。\n※APIキー・プロファイル・キャラクター設定・埋め込みコマンド・👍履歴は保持されます。\nよろしいですか？")) {
                 localStorage.removeItem(STORAGE_KEYS.SESSIONS);
                 localStorage.removeItem(STORAGE_KEYS.CURRENT_ID);
                 sessions = [];
@@ -2392,6 +2782,7 @@ CRITICAL RULES:
         // ==========================================
         (function init() {
             loadAllConfigs();
+            refreshFinalPromptPreview(false);
             const cachedModelsStr = localStorage.getItem(STORAGE_KEYS.CACHED_MODELS);
             if (cachedModelsStr) {
                 try {
