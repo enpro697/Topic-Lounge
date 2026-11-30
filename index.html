@@ -112,6 +112,8 @@
                             <span>|</span>
                             <span id="charCountIndicator">キャラ未登録</span>
                             <span>|</span>
+                            <span id="activeCasterStatusIndicator"></span>
+                            <span>|</span>
                             <span id="likedCountIndicator">👍履歴: 0件</span>
                             <span id="promptOverrideBadge" class="hidden text-[11px] bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 px-1.5 py-0.5 rounded font-semibold">🔒 送信プロンプト手動固定中</span>
                         </div>
@@ -216,20 +218,46 @@
                                 <div id="mainCharContainer"></div>
                             </div>
 
-                            <!-- B. ニュースキャスター枠スロット -->
-                            <div class="p-3.5 rounded-lg border border-purple-200 dark:border-purple-900/50 bg-purple-50/30 dark:bg-purple-950/10 flex flex-col gap-2.5">
+                            <!-- B. ニュースキャスター枠スロット（昼担当・夜担当シフト制＆境界時間カスタマイズ） -->
+                            <div class="p-3.5 rounded-lg border border-purple-200 dark:border-purple-900/50 bg-purple-50/30 dark:bg-purple-950/10 flex flex-col gap-3">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <div>
-                                        <span class="text-[13px] font-bold text-purple-700 dark:text-purple-400">【キャスター枠】ニュースキャスターVTuber（単体番組はニュース3本以上＋天気・お出かけ案内）</span>
+                                        <span class="text-[13px] font-bold text-purple-700 dark:text-purple-400">【キャスター枠】昼担当 / 夜担当シフト制（片方のみなら終日兼任）</span>
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <button type="button" id="createManualCasterBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-purple-50 dark:hover:bg-gray-700 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
-                                            ✏️ 手入力で作成
+                                    <span id="casterShiftActiveBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200"></span>
+                                </div>
+
+                                <!-- 昼夜の境目時間設定＆単体番組回数＆リセット -->
+                                <div class="flex flex-col gap-2 bg-white/90 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40 text-[12px]">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-bold text-gray-700 dark:text-gray-200">⏰ 担当シフト境目:</span>
+                                            <label class="flex items-center gap-1 text-gray-700 dark:text-gray-300">
+                                                <span>☀️ 昼開始</span>
+                                                <input type="time" id="casterDayStartInput" value="04:30" class="px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#2C2C2E] text-[12px] font-mono dark:text-white outline-none">
+                                            </label>
+                                            <span class="text-gray-400">〜</span>
+                                            <label class="flex items-center gap-1 text-gray-700 dark:text-gray-300">
+                                                <span>🌙 夜開始</span>
+                                                <input type="time" id="casterNightStartInput" value="16:30" class="px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#2C2C2E] text-[12px] font-mono dark:text-white outline-none">
+                                            </label>
+                                        </div>
+                                        <button type="button" id="resetCasterShiftTimeBtn" class="text-[11px] px-2 py-1 rounded border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/30 font-medium ios-btn">
+                                            ↺ 境目を初期値(04:30/16:30)に戻す
                                         </button>
-                                        <label class="cursor-pointer bg-purple-600 hover:bg-purple-500 text-white text-[12px] font-medium px-3 py-1.5 rounded-md ios-btn">
-                                            📁 ファイル選択（複数可）
-                                            <input type="file" id="uploadCasterCharInput" multiple class="hidden">
-                                        </label>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100 dark:border-gray-800">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-gray-700 dark:text-gray-200">🎙️ キャスター単体番組枠:</span>
+                                            <select id="casterSoloPickSelect" class="px-2 py-1 rounded border text-[12px] font-semibold outline-none cursor-pointer bg-purple-50 dark:bg-purple-950/60 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300">
+                                                <option value="0">0回（単体なし・他キャラとの共演のみ）</option>
+                                                <option value="1">1回（単体番組×1）</option>
+                                                <option value="2">2回（単体番組×2）</option>
+                                                <option value="3">3回（単体番組×3）</option>
+                                            </select>
+                                        </div>
+                                        <span class="text-[11px] text-purple-600 dark:text-purple-400">※時間帯に応じた担当1名のみを自動送信</span>
                                     </div>
                                 </div>
 
@@ -244,7 +272,39 @@
                                     <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク（外国ならその国の全国区＋地域予報）">
                                 </div>
 
-                                <div id="casterCharContainer"></div>
+                                <!-- 昼担当キャスター（04:30〜16:30 デフォルト） -->
+                                <div class="flex flex-col gap-2 p-2.5 rounded-md border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/10">
+                                    <div class="flex flex-wrap justify-between items-center gap-2">
+                                        <span id="casterDaySlotHeaderLabel" class="text-[12.5px] font-bold text-amber-800 dark:text-amber-300">☀️ 昼担当キャスター（04:30 〜 16:30）</span>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" id="createManualCasterDayBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-amber-50 dark:hover:bg-gray-700 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[11.5px] font-medium px-2 py-1 rounded ios-btn">
+                                                ✏️ 手入力で作成
+                                            </button>
+                                            <label class="cursor-pointer bg-amber-600 hover:bg-amber-500 text-white text-[11.5px] font-medium px-2.5 py-1 rounded ios-btn">
+                                                📁 ファイル選択
+                                                <input type="file" id="uploadCasterDayInput" multiple class="hidden">
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="casterDayContainer"></div>
+                                </div>
+
+                                <!-- 夜担当キャスター（16:30〜04:30 デフォルト） -->
+                                <div class="flex flex-col gap-2 p-2.5 rounded-md border border-indigo-200/80 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/10">
+                                    <div class="flex flex-wrap justify-between items-center gap-2">
+                                        <span id="casterNightSlotHeaderLabel" class="text-[12.5px] font-bold text-indigo-800 dark:text-indigo-300">🌙 夜担当キャスター（16:30 〜 04:30）</span>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" id="createManualCasterNightBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-indigo-50 dark:hover:bg-gray-700 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 text-[11.5px] font-medium px-2 py-1 rounded ios-btn">
+                                                ✏️ 手入力で作成
+                                            </button>
+                                            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-[11.5px] font-medium px-2.5 py-1 rounded ios-btn">
+                                                📁 ファイル選択
+                                                <input type="file" id="uploadCasterNightInput" multiple class="hidden">
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="casterNightContainer"></div>
+                                </div>
                             </div>
 
                             <!-- C. サブキャラクター群スロット -->
@@ -293,7 +353,7 @@
                                             <label for="cmdGlobalBaseInput" class="text-[11.5px] font-bold text-gray-700 dark:text-gray-300">① 共通ベース指示（全スロット共通の絶対ルール・出力JSON形式）</label>
                                             <button type="button" data-reset-cmd="globalBase" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
@@ -450,9 +510,16 @@
         // ==========================================
         // デフォルトの埋め込みコマンド定義（可視化・編集・リセット可能）
         // ==========================================
+        const DEFAULT_CASTER_SHIFT_CONFIG = {
+            dayStart: '04:30',
+            nightStart: '16:30',
+            soloPickCount: 0
+        };
+
         const DEFAULT_EMBEDDED_COMMANDS = {
             globalBase: `あなたは複数の個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
 現在の日付コンテキスト：{{DATE}}
+{{LOCAL_TIME_BLOCK}}
 
 【最優先・絶対遵守ルール】
 1. **出力言語は「100%日本語のみ」とすること**。キャラクター設定ファイル内に「下に英語を入れる」「対訳形式にする」といった記述が含まれていても、**今回は絶対に英語訳を混ぜないでください**（英語翻訳は後から別ボタンで行うため、ここで英語を出すと重複して壊れます）。
@@ -489,8 +556,8 @@
 
             casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1スロットあたりの番組内容）**：
-  1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。
-  2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
+1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在のローカル時間帯にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
+2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
 ・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
@@ -498,7 +565,7 @@
             subSequelRule: `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
 ・元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)。
 ・要は完全にフリーダムに書いてよいけど、元のテキストのパクリとかアナザーバージョンに終始しないようにしたい。「前と同じじゃん」にならないように、続きや違うストーリーが気になる人向けというスタンスで展開すること。
-・ユーザはキャラ設定を追加しているため、参照されているストーリーを当然知っている　なので基本的にはスピンオフとか続きからとか別の日とかさらに続きのストーリーを見てみたいという人向け　
+・ユーザはキャラ設定を追加しているため、参照されているストーリーを当然知っている なので基本的にはスピンオフとか続きからとか別の日とかさらに続きのストーリーを見てみたいという人向け 
 ・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。`,
 
             subSameTasteRule: `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
@@ -515,6 +582,7 @@
             THEME: 'ctl_theme',
             PROFILE: 'ctl_user_profile',
             CHAR_DATA: 'ctl_character_data',
+            CASTER_SHIFT: 'ctl_caster_shift_config',
             WEATHER_LOCATION: 'ctl_caster_weather_location',
             LIKED_TOPICS: 'ctl_liked_topics',
             EMBEDDED_CMDS: 'ctl_embedded_commands',
@@ -534,12 +602,16 @@
             interests: ''
         };
 
+        // casterDay: 朝〜午後担当（デフォルト 04:30〜16:30）
+        // casterNight: 夜〜早朝前担当（デフォルト 16:30〜04:30）
         let charStore = {
             mainGroup: null,
-            caster: null,
+            casterDay: null,
+            casterNight: null,
             subChars: []
         };
 
+        let casterShiftConfig = { ...DEFAULT_CASTER_SHIFT_CONFIG };
         let casterWeatherLocation = '';
 
         let embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS };
@@ -563,6 +635,7 @@
 
         const activeModelIndicator = document.getElementById('activeModelIndicator');
         const charCountIndicator = document.getElementById('charCountIndicator');
+        const activeCasterStatusIndicator = document.getElementById('activeCasterStatusIndicator');
         const likedCountIndicator = document.getElementById('likedCountIndicator');
         const promptOverrideBadge = document.getElementById('promptOverrideBadge');
 
@@ -587,10 +660,23 @@
         const uploadMainCharInput = document.getElementById('uploadMainCharInput');
         const mainCharContainer = document.getElementById('mainCharContainer');
 
-        const createManualCasterBtn = document.getElementById('createManualCasterBtn');
-        const uploadCasterCharInput = document.getElementById('uploadCasterCharInput');
+        // キャスター昼夜シフト関連UI
+        const casterShiftActiveBadge = document.getElementById('casterShiftActiveBadge');
+        const casterDayStartInput = document.getElementById('casterDayStartInput');
+        const casterNightStartInput = document.getElementById('casterNightStartInput');
+        const resetCasterShiftTimeBtn = document.getElementById('resetCasterShiftTimeBtn');
+        const casterSoloPickSelect = document.getElementById('casterSoloPickSelect');
         const casterWeatherLocationInput = document.getElementById('casterWeatherLocationInput');
-        const casterCharContainer = document.getElementById('casterCharContainer');
+
+        const casterDaySlotHeaderLabel = document.getElementById('casterDaySlotHeaderLabel');
+        const createManualCasterDayBtn = document.getElementById('createManualCasterDayBtn');
+        const uploadCasterDayInput = document.getElementById('uploadCasterDayInput');
+        const casterDayContainer = document.getElementById('casterDayContainer');
+
+        const casterNightSlotHeaderLabel = document.getElementById('casterNightSlotHeaderLabel');
+        const createManualCasterNightBtn = document.getElementById('createManualCasterNightBtn');
+        const uploadCasterNightInput = document.getElementById('uploadCasterNightInput');
+        const casterNightContainer = document.getElementById('casterNightContainer');
 
         const addManualSubCharBtn = document.getElementById('addManualSubCharBtn');
         const uploadSubCharsInput = document.getElementById('uploadSubCharsInput');
@@ -680,6 +766,121 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
+        // 昼夜シフト判定＆アクティブキャスター解決ロジック
+        // ==========================================
+        function parseTimeToMinutes(timeStr, fallbackMinutes) {
+            if (!timeStr || typeof timeStr !== 'string' || !timeStr.includes(':')) return fallbackMinutes;
+            const [hStr, mStr] = timeStr.split(':');
+            const h = Number(hStr);
+            const m = Number(mStr);
+            if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return fallbackMinutes;
+            return h * 60 + m;
+        }
+
+        function isSlotPopulated(slotObj) {
+            if (!slotObj) return false;
+            const hasText = Boolean(slotObj.currentContent && slotObj.currentContent.trim().length > 0);
+            const hasAtt = Array.isArray(slotObj.attachments) && slotObj.attachments.length > 0;
+            return hasText || hasAtt;
+        }
+
+        /**
+         * 現在時刻と境界設定から、どちらの時間帯か＆実際に起用されるキャスター1名を返す
+         */
+        function resolveActiveCasterContext(nowDate = new Date()) {
+            const dayStartStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
+            const nightStartStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
+
+            const dayStartMin = parseTimeToMinutes(dayStartStr, 4 * 60 + 30);    // 04:30 = 270
+            const nightStartMin = parseTimeToMinutes(nightStartStr, 16 * 60 + 30); // 16:30 = 990
+
+            const curMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+
+            let isDayShift = true;
+            if (dayStartMin < nightStartMin) {
+                // 通常ケース（例: 04:30 <= cur < 16:30 が昼、それ以外が夜）
+                isDayShift = (curMin >= dayStartMin && curMin < nightStartMin);
+            } else if (dayStartMin > nightStartMin) {
+                // 日跨ぎ逆転設定の場合（例: 16:30〜翌04:30を昼設定にした場合など）
+                isDayShift = (curMin >= dayStartMin || curMin < nightStartMin);
+            } else {
+                isDayShift = true;
+            }
+
+            const hasDay = isSlotPopulated(charStore.casterDay);
+            const hasNight = isSlotPopulated(charStore.casterNight);
+
+            let selectedSlot = null;
+            let shiftReason = '';
+
+            if (!hasDay && !hasNight) {
+                selectedSlot = null;
+                shiftReason = 'キャスター未登録';
+            } else if (hasDay && !hasNight) {
+                selectedSlot = charStore.casterDay;
+                shiftReason = isDayShift
+                    ? `昼時間帯（${dayStartStr}〜${nightStartStr}）・昼担当`
+                    : `夜時間帯（${nightStartStr}〜${dayStartStr}）・昼担当が終日兼任`;
+            } else if (!hasDay && hasNight) {
+                selectedSlot = charStore.casterNight;
+                shiftReason = !isDayShift
+                    ? `夜時間帯（${nightStartStr}〜${dayStartStr}）・夜担当`
+                    : `昼時間帯（${dayStartStr}〜${nightStartStr}）・夜担当が終日兼任`;
+            } else {
+                // 両方登録されている場合：時間帯に応じて1名だけを厳密に選択
+                if (isDayShift) {
+                    selectedSlot = charStore.casterDay;
+                    shiftReason = `昼時間帯（${dayStartStr}〜${nightStartStr}）・昼担当を自動選出`;
+                } else {
+                    selectedSlot = charStore.casterNight;
+                    shiftReason = `夜時間帯（${nightStartStr}〜${dayStartStr}）・夜担当を自動選出`;
+                }
+            }
+
+            const hh = String(nowDate.getHours()).padStart(2, '0');
+            const mm = String(nowDate.getMinutes()).padStart(2, '0');
+            const localTimeStr = `${hh}:${mm}`;
+
+            // 自然な時間帯ラベル
+            const hour = nowDate.getHours();
+            let partOfDayLabel = '昼間';
+            if (hour >= 4 && hour < 10) partOfDayLabel = '朝・午前';
+            else if (hour >= 10 && hour < 16) partOfDayLabel = '昼・午後';
+            else if (hour >= 16 && hour < 19) partOfDayLabel = '夕方';
+            else if (hour >= 19 && hour < 24) partOfDayLabel = '夜';
+            else partOfDayLabel = '深夜・早朝前';
+
+            return {
+                isDayShift,
+                dayStartStr,
+                nightStartStr,
+                localTimeStr,
+                partOfDayLabel,
+                selectedSlot,
+                shiftReason,
+                hasDay,
+                hasNight
+            };
+        }
+
+        function updateCasterShiftHeaderLabels() {
+            const dStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
+            const nStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
+            casterDaySlotHeaderLabel.textContent = `☀️ 昼担当キャスター（${dStr} 〜 ${nStr}）`;
+            casterNightSlotHeaderLabel.textContent = `🌙 夜担当キャスター（${nStr} 〜 ${dStr}）`;
+
+            const ctx = resolveActiveCasterContext(new Date());
+            if (!ctx.selectedSlot) {
+                casterShiftActiveBadge.textContent = `現在 ${ctx.localTimeStr}（キャスター未登録）`;
+                activeCasterStatusIndicator.textContent = `🎙️ キャスター: 未登録`;
+            } else {
+                const icon = ctx.isDayShift ? '☀️' : '🌙';
+                casterShiftActiveBadge.textContent = `現在 ${ctx.localTimeStr} → ${icon} ${ctx.selectedSlot.fileName}（${ctx.shiftReason}）`;
+                activeCasterStatusIndicator.textContent = `${icon} 稼働キャスター: ${ctx.selectedSlot.fileName}`;
+            }
+        }
+
+        // ==========================================
         // ローカルデータの読み書き
         // ==========================================
         function normalizePickCount(val, defaultVal) {
@@ -707,7 +908,7 @@
 
         function getTotalPlannedSlots() {
             const mainCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterSoloCount = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
+            const casterSoloCount = normalizePickCount(casterShiftConfig.soloPickCount, 0);
             const subTotal = charStore.subChars.reduce((acc, c) => acc + normalizePickCount(c.pickCount, 1), 0);
             return mainCount + casterSoloCount + subTotal;
         }
@@ -741,6 +942,17 @@
             userGenderInput.value = userProfile.gender || '';
             userInterestsInput.value = userProfile.interests || '';
 
+            try {
+                const savedShift = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASTER_SHIFT));
+                if (savedShift) {
+                    casterShiftConfig = {
+                        dayStart: savedShift.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
+                        nightStart: savedShift.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
+                        soloPickCount: normalizePickCount(savedShift.soloPickCount, 0)
+                    };
+                }
+            } catch (e) {}
+
             casterWeatherLocation = localStorage.getItem(STORAGE_KEYS.WEATHER_LOCATION) || '';
             casterWeatherLocationInput.value = casterWeatherLocation;
 
@@ -748,12 +960,26 @@
                 const savedChars = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAR_DATA));
                 if (savedChars) {
                     charStore.mainGroup = ensureSlotSchema(savedChars.mainGroup, 3);
-                    charStore.caster = ensureSlotSchema(savedChars.caster, 0);
+                    charStore.casterDay = ensureSlotSchema(savedChars.casterDay, 0);
+                    charStore.casterNight = ensureSlotSchema(savedChars.casterNight, 0);
+
+                    // 旧バージョンの単一 savedChars.caster からの自動マイグレーション
+                    if (!charStore.casterDay && !charStore.casterNight && savedChars.caster) {
+                        charStore.casterDay = ensureSlotSchema(savedChars.caster, 0);
+                        if (savedChars.caster.pickCount !== undefined && !localStorage.getItem(STORAGE_KEYS.CASTER_SHIFT)) {
+                            casterShiftConfig.soloPickCount = normalizePickCount(savedChars.caster.pickCount, 0);
+                        }
+                    }
+
                     charStore.subChars = Array.isArray(savedChars.subChars)
                         ? savedChars.subChars.map(s => ensureSlotSchema(s, 1))
                         : [];
                 }
             } catch (e) {}
+
+            casterDayStartInput.value = casterShiftConfig.dayStart;
+            casterNightStartInput.value = casterShiftConfig.nightStart;
+            casterSoloPickSelect.value = String(casterShiftConfig.soloPickCount);
 
             try {
                 const savedCmds = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMBEDDED_CMDS));
@@ -793,6 +1019,11 @@
                 gender: userGenderInput.value.trim(),
                 interests: userInterestsInput.value.trim()
             };
+            casterShiftConfig = {
+                dayStart: casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
+                nightStart: casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
+                soloPickCount: normalizePickCount(casterSoloPickSelect.value, 0)
+            };
             casterWeatherLocation = casterWeatherLocationInput.value.trim();
 
             readEmbeddedCommandInputsFromUI();
@@ -803,6 +1034,7 @@
             };
 
             localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
+            localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
             localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
             localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
             localStorage.setItem(STORAGE_KEYS.FINAL_OVERRIDE, JSON.stringify(finalPromptOverride));
@@ -823,12 +1055,14 @@
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
 
             const mainCnt = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterCnt = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
+            const casterCnt = normalizePickCount(casterShiftConfig.soloPickCount, 0);
             const subCnt = charStore.subChars.reduce((sum, s) => sum + normalizePickCount(s.pickCount, 1), 0);
             const total = mainCnt + casterCnt + subCnt;
 
             charCountIndicator.textContent = `生成枠: 計${total}件 (メイン:${mainCnt} / キャスター単体:${casterCnt} / 他:${subCnt})`;
             likedCountIndicator.textContent = `👍傾向: ${likedTopics.length}件`;
+
+            updateCasterShiftHeaderLabels();
 
             if (useCustomFinalPromptCheckbox.checked) {
                 promptOverrideBadge.classList.remove('hidden');
@@ -867,7 +1101,7 @@
             readEmbeddedCommandInputsFromUI();
 
             const mainPickCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterSoloCount = charStore.caster ? normalizePickCount(charStore.caster.pickCount, 0) : 0;
+            const casterSoloCount = normalizePickCount(casterShiftConfig.soloPickCount, 0);
             const activeSubs = charStore.subChars
                 .map(s => ({
                     ...s,
@@ -886,12 +1120,26 @@
                 weekday: 'long'
             });
 
-            const hasCaster = Boolean(charStore.caster && (charStore.caster.currentContent.trim() || (charStore.caster.attachments && charStore.caster.attachments.length > 0)));
-            const casterAttNote = (charStore.caster && charStore.caster.attachments && charStore.caster.attachments.length > 0)
-                ? `（※添付ビジュアル/資料ファイル: ${charStore.caster.attachments.map(a => a.name).join(', ')} も参照すること）`
+            // 現在の時間帯に応じた担当キャスター1名を解決
+            const casterCtx = resolveActiveCasterContext(now);
+            const activeCasterSlot = casterCtx.selectedSlot;
+            const hasCaster = Boolean(activeCasterSlot);
+
+            // キャスターが登場する可能性があるか判定
+            const mainMayUseCaster = mainPickCount > 0 && charStore.mainGroup && (charStore.mainGroup.casterMode !== 'without');
+            const subMayUseCaster = activeSubs.some(s => s.casterMode !== 'without');
+            const casterMayAppear = hasCaster && (casterSoloCount > 0 || mainMayUseCaster || subMayUseCaster);
+
+            // キャスター登場可能性がある場合のみローカル時刻コンテキストを送信内容に含める
+            const localTimeBlock = casterMayAppear
+                ? `現在のローカル時刻：${casterCtx.localTimeStr}（時間帯区分：${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
+                : '';
+
+            const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
+                ? `（※添付ビジュアル/資料ファイル: ${activeCasterSlot.attachments.map(a => a.name).join(', ')} も参照すること）`
                 : '';
             const casterInfoBlock = hasCaster
-                ? `=== 【テレビキャスターキャラクター設定】 ${casterAttNote} ===\n${charStore.caster.currentContent}`
+                ? `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}`
                 : '（テレビキャスター設定なし）';
 
             let slotInstructions = [];
@@ -942,11 +1190,11 @@ ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見
                 currentSlotNum += mainPickCount;
             }
 
-            // 2. キャスター単体番組スロット
-            if (casterSoloCount > 0 && charStore.caster) {
+            // 2. キャスター単体番組スロット（今回担当の1名のみを使用）
+            if (casterSoloCount > 0 && activeCasterSlot) {
                 const endNum = currentSlotNum + casterSoloCount - 1;
                 const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
-                const casterSoloAttNames = (charStore.caster.attachments || []).map(a => a.name);
+                const casterSoloAttNames = (activeCasterSlot.attachments || []).map(a => a.name);
                 const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
                 const weatherLocRule = buildWeatherLocationRuleText(casterWeatherLocationInput.value);
                 const renderedCasterSoloRule = embeddedCommands.casterSoloRule
@@ -954,16 +1202,17 @@ ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
 
                 slotInstructions.push(`
-=== 【キャスター単体番組枠：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
+=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
 ${renderedCasterSoloRule}${casterSoloAttNote}
 ・キャスターキャラクター設定：
-${charStore.caster.currentContent || '（添付ファイルの設定・外見を参照）'}
+${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
                 currentSlotNum += casterSoloCount;
             }
 
-            if (hasCaster) {
-                collectAttachmentParts(charStore.caster, 'テレビキャスター枠');
+            // 今回担当のキャスター1名分の添付資料のみを同封（非番キャスターの資料は混ぜない）
+            if (casterMayAppear && activeCasterSlot) {
+                collectAttachmentParts(activeCasterSlot, `テレビキャスター枠(${activeCasterSlot.fileName})`);
             }
 
             // 3. 他キャラ枠
@@ -1012,8 +1261,15 @@ ${sub.currentContent || '（添付されたイラスト・資料からキャラ�
 ${likedSummary}
 ・${moodText}`;
 
-            const assembledSystemInstruction = embeddedCommands.globalBase
+            // {{LOCAL_TIME_BLOCK}} が空文字の場合は余分な空行が残らないよう整形
+            let baseTemplate = embeddedCommands.globalBase;
+            if (!localTimeBlock) {
+                baseTemplate = baseTemplate.replace(/\{\{LOCAL_TIME_BLOCK\}\}\n?/g, '');
+            }
+
+            const assembledSystemInstruction = baseTemplate
                 .replace(/\{\{DATE\}\}/g, currentDateContext)
+                .replace(/\{\{LOCAL_TIME_BLOCK\}\}/g, localTimeBlock)
                 .replace(/\{\{TOTAL_SLOTS\}\}/g, String(totalSlots))
                 .replace(/\{\{CASTER_BLOCK\}\}/g, casterInfoBlock)
                 .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
@@ -1084,6 +1340,41 @@ ${likedSummary}
                     refreshFinalPromptPreview(false);
                 }
             });
+        });
+
+        // キャスターシフト時間・単体番組回数・地域設定のイベント
+        [casterDayStartInput, casterNightStartInput].forEach(el => {
+            el.addEventListener('change', () => {
+                casterShiftConfig.dayStart = casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
+                casterShiftConfig.nightStart = casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
+                localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
+                updateIndicators();
+                if (!useCustomFinalPromptCheckbox.checked) {
+                    refreshFinalPromptPreview(false);
+                }
+            });
+        });
+
+        resetCasterShiftTimeBtn.addEventListener('click', () => {
+            casterShiftConfig.dayStart = DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
+            casterShiftConfig.nightStart = DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
+            casterDayStartInput.value = casterShiftConfig.dayStart;
+            casterNightStartInput.value = casterShiftConfig.nightStart;
+            localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
+            updateIndicators();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false);
+            }
+            showToast("昼夜の境目を初期値（04:30 / 16:30）に戻しました");
+        });
+
+        casterSoloPickSelect.addEventListener('change', () => {
+            casterShiftConfig.soloPickCount = normalizePickCount(casterSoloPickSelect.value, 0);
+            localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
+            updateIndicators();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false);
+            }
         });
 
         casterWeatherLocationInput.addEventListener('input', () => {
@@ -1241,10 +1532,11 @@ ${likedSummary}
             showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
         });
 
-        createManualCasterBtn.addEventListener('click', () => {
-            if (charStore.caster && !confirm("現在のキャスター枠を上書きして、手入力で新規作成しますか？")) return;
-            charStore.caster = {
-                fileName: '手入力キャスター設定',
+        // 昼担当キャスター
+        createManualCasterDayBtn.addEventListener('click', () => {
+            if (charStore.casterDay && !confirm("現在の昼担当キャスターを上書きして、手入力で新規作成しますか？")) return;
+            charStore.casterDay = {
+                fileName: '手入力・昼担当キャスター',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'either',
@@ -1254,19 +1546,47 @@ ${likedSummary}
             };
             renderAllCharacterSlots(true);
             saveAllConfigs(false);
-            showToast("キャスター枠の手入力フォームを作成しました");
+            showToast("昼担当キャスターの手入力フォームを作成しました");
         });
 
-        uploadCasterCharInput.addEventListener('change', async (e) => {
+        uploadCasterDayInput.addEventListener('change', async (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
-            charStore.caster = await buildSlotFromUploadedFiles(files, charStore.caster, 1);
-            uploadCasterCharInput.value = '';
+            charStore.casterDay = await buildSlotFromUploadedFiles(files, charStore.casterDay, 1);
+            uploadCasterDayInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
-            showToast(`キャスター枠「${charStore.caster.fileName}」を読み込みました`);
+            showToast(`昼担当「${charStore.casterDay.fileName}」を読み込みました`);
         });
 
+        // 夜担当キャスター
+        createManualCasterNightBtn.addEventListener('click', () => {
+            if (charStore.casterNight && !confirm("現在の夜担当キャスターを上書きして、手入力で新規作成しますか？")) return;
+            charStore.casterNight = {
+                fileName: '手入力・夜担当キャスター',
+                originalContent: '',
+                currentContent: '',
+                casterMode: 'either',
+                pickCount: 1,
+                continuationMode: 'sequel',
+                attachments: []
+            };
+            renderAllCharacterSlots(true);
+            saveAllConfigs(false);
+            showToast("夜担当キャスターの手入力フォームを作成しました");
+        });
+
+        uploadCasterNightInput.addEventListener('change', async (e) => {
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+            charStore.casterNight = await buildSlotFromUploadedFiles(files, charStore.casterNight, 1);
+            uploadCasterNightInput.value = '';
+            renderAllCharacterSlots();
+            saveAllConfigs(false);
+            showToast(`夜担当「${charStore.casterNight.fileName}」を読み込みました`);
+        });
+
+        // 他キャラ枠
         addManualSubCharBtn.addEventListener('click', () => {
             const num = charStore.subChars.length + 1;
             charStore.subChars.push({
@@ -1334,13 +1654,14 @@ ${likedSummary}
         // ==========================================
         function createCharacterEditorCard(slotObj, slotType, index = 0, forceOpenDetails = false) {
             const card = document.createElement('div');
-            const defaultPick = slotType === 'main' ? 3 : (slotType === 'caster' ? 0 : 1);
-            const currentPick = normalizePickCount(slotObj.pickCount, defaultPick);
-            slotObj.pickCount = currentPick;
+            const isCasterSlot = (slotType === 'casterDay' || slotType === 'casterNight');
+            const defaultPick = slotType === 'main' ? 3 : 1;
+            const currentPick = isCasterSlot ? 1 : normalizePickCount(slotObj.pickCount, defaultPick);
+            if (!isCasterSlot) slotObj.pickCount = currentPick;
             if (!Array.isArray(slotObj.attachments)) slotObj.attachments = [];
 
             card.className = `bg-white dark:bg-[#2C2C2E] rounded-lg p-3 border transition-opacity flex flex-col gap-2 shadow-xs ${
-                currentPick === 0
+                (!isCasterSlot && currentPick === 0)
                     ? 'border-gray-200/70 dark:border-gray-800 opacity-65'
                     : 'border-gray-200 dark:border-gray-700'
             }`;
@@ -1366,6 +1687,7 @@ ${likedSummary}
             nameInput.addEventListener('input', (e) => {
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
+                updateIndicators();
                 if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
@@ -1410,7 +1732,8 @@ ${likedSummary}
             deleteBtn.onclick = () => {
                 if (confirm(`「${slotObj.fileName}」を削除しますか？`)) {
                     if (slotType === 'main') charStore.mainGroup = null;
-                    else if (slotType === 'caster') charStore.caster = null;
+                    else if (slotType === 'casterDay') charStore.casterDay = null;
+                    else if (slotType === 'casterNight') charStore.casterNight = null;
                     else if (slotType === 'sub') charStore.subChars.splice(index, 1);
                     renderAllCharacterSlots();
                     saveAllConfigs(false);
@@ -1424,90 +1747,82 @@ ${likedSummary}
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
-            const controlsRow = document.createElement('div');
-            controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
+            // メイン枠とサブキャラ枠のみ回数・共演コントロール行を描画（キャスター枠は上部パネルで一括管理）
+            if (!isCasterSlot) {
+                const controlsRow = document.createElement('div');
+                controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
 
-            const pickWrap = document.createElement('div');
-            pickWrap.className = 'flex items-center gap-1.5';
-            const pickLabel = document.createElement('span');
-            pickLabel.className = 'font-bold text-gray-700 dark:text-gray-200';
-            pickLabel.textContent = slotType === 'caster' ? '🎙️ キャスター単体枠:' : '🎯 回数:';
+                const pickWrap = document.createElement('div');
+                pickWrap.className = 'flex items-center gap-1.5';
+                const pickLabel = document.createElement('span');
+                pickLabel.className = 'font-bold text-gray-700 dark:text-gray-200';
+                pickLabel.textContent = '🎯 回数:';
 
-            const pickSelect = document.createElement('select');
-            pickSelect.className = `px-2 py-1 rounded border text-[12px] font-semibold outline-none cursor-pointer ${
-                currentPick === 0
-                    ? 'bg-gray-200 dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400'
-                    : 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300'
-            }`;
+                const pickSelect = document.createElement('select');
+                pickSelect.className = `px-2 py-1 rounded border text-[12px] font-semibold outline-none cursor-pointer ${
+                    currentPick === 0
+                        ? 'bg-gray-200 dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400'
+                        : 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300'
+                }`;
 
-            const optionsList = slotType === 'caster'
-                ? [
-                    { v: 0, t: '0回（単体なし・共演のみ）' },
-                    { v: 1, t: '1回（単体番組×1）' },
-                    { v: 2, t: '2回（単体番組×2）' },
-                    { v: 3, t: '3回（単体番組×3）' }
-                  ]
-                : [
+                [
                     { v: 0, t: '0回（出さない）' },
                     { v: 1, t: '1回' },
                     { v: 2, t: '2回' },
                     { v: 3, t: '3回' }
-                  ];
-
-            optionsList.forEach(o => {
-                const opt = document.createElement('option');
-                opt.value = String(o.v);
-                opt.textContent = o.t;
-                if (currentPick === o.v) opt.selected = true;
-                pickSelect.appendChild(opt);
-            });
-
-            pickSelect.onchange = (e) => {
-                slotObj.pickCount = Number(e.target.value);
-                renderAllCharacterSlots();
-                saveAllConfigs(false);
-            };
-
-            pickWrap.appendChild(pickLabel);
-            pickWrap.appendChild(pickSelect);
-            controlsRow.appendChild(pickWrap);
-
-            if (slotType === 'sub') {
-                const contMode = normalizeContinuationMode(slotObj.continuationMode);
-                slotObj.continuationMode = contMode;
-
-                const contWrap = document.createElement('div');
-                contWrap.className = 'flex items-center gap-1.5';
-                const contLabel = document.createElement('span');
-                contLabel.className = 'font-semibold text-gray-600 dark:text-gray-300';
-                contLabel.textContent = '📖 展開:';
-
-                const contSelect = document.createElement('select');
-                contSelect.className = 'px-2 py-1 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-[12px] font-medium outline-none cursor-pointer';
-
-                [
-                    { v: 'sequel', t: 'スピンオフ（別場面）' },
-                    { v: 'same_taste', t: '同じテイスト（別テーマ）' }
                 ].forEach(o => {
                     const opt = document.createElement('option');
-                    opt.value = o.v;
+                    opt.value = String(o.v);
                     opt.textContent = o.t;
-                    if (contMode === o.v) opt.selected = true;
-                    contSelect.appendChild(opt);
+                    if (currentPick === o.v) opt.selected = true;
+                    pickSelect.appendChild(opt);
                 });
 
-                contSelect.onchange = (e) => {
-                    slotObj.continuationMode = e.target.value;
+                pickSelect.onchange = (e) => {
+                    slotObj.pickCount = Number(e.target.value);
+                    renderAllCharacterSlots();
                     saveAllConfigs(false);
-                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
                 };
 
-                contWrap.appendChild(contLabel);
-                contWrap.appendChild(contSelect);
-                controlsRow.appendChild(contWrap);
-            }
+                pickWrap.appendChild(pickLabel);
+                pickWrap.appendChild(pickSelect);
+                controlsRow.appendChild(pickWrap);
 
-            if (slotType === 'main' || slotType === 'sub') {
+                if (slotType === 'sub') {
+                    const contMode = normalizeContinuationMode(slotObj.continuationMode);
+                    slotObj.continuationMode = contMode;
+
+                    const contWrap = document.createElement('div');
+                    contWrap.className = 'flex items-center gap-1.5';
+                    const contLabel = document.createElement('span');
+                    contLabel.className = 'font-semibold text-gray-600 dark:text-gray-300';
+                    contLabel.textContent = '📖 展開:';
+
+                    const contSelect = document.createElement('select');
+                    contSelect.className = 'px-2 py-1 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-[12px] font-medium outline-none cursor-pointer';
+
+                    [
+                        { v: 'sequel', t: 'スピンオフ（別場面）' },
+                        { v: 'same_taste', t: '同じテイスト（別テーマ）' }
+                    ].forEach(o => {
+                        const opt = document.createElement('option');
+                        opt.value = o.v;
+                        opt.textContent = o.t;
+                        if (contMode === o.v) opt.selected = true;
+                        contSelect.appendChild(opt);
+                    });
+
+                    contSelect.onchange = (e) => {
+                        slotObj.continuationMode = e.target.value;
+                        saveAllConfigs(false);
+                        if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                    };
+
+                    contWrap.appendChild(contLabel);
+                    contWrap.appendChild(contSelect);
+                    controlsRow.appendChild(contWrap);
+                }
+
                 const casterControlWrap = document.createElement('div');
                 casterControlWrap.className = 'flex flex-wrap items-center gap-2';
 
@@ -1540,14 +1855,8 @@ ${likedSummary}
                 });
 
                 controlsRow.appendChild(casterControlWrap);
-            } else if (slotType === 'caster') {
-                const hintSpan = document.createElement('span');
-                hintSpan.className = 'text-[11px] text-purple-600 dark:text-purple-400';
-                hintSpan.textContent = '※単体時はニュース3本以上＋全国＆指定地域のお天気・服装案内を自動構成';
-                controlsRow.appendChild(hintSpan);
+                card.appendChild(controlsRow);
             }
-
-            card.appendChild(controlsRow);
 
             const details = document.createElement('details');
             details.className = 'group';
@@ -1580,6 +1889,7 @@ ${likedSummary}
                 try {
                     localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
                 } catch (err) {}
+                updateIndicators();
                 if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
@@ -1691,11 +2001,18 @@ ${likedSummary}
                 mainCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（手入力またはファイル選択で登録してください）</div>';
             }
 
-            casterCharContainer.innerHTML = '';
-            if (charStore.caster) {
-                casterCharContainer.appendChild(createCharacterEditorCard(charStore.caster, 'caster', 0, forceOpenDetails));
+            casterDayContainer.innerHTML = '';
+            if (charStore.casterDay) {
+                casterDayContainer.appendChild(createCharacterEditorCard(charStore.casterDay, 'casterDay', 0, forceOpenDetails));
             } else {
-                casterCharContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（手入力またはファイル選択で登録してください）</div>';
+                casterDayContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-0.5">未登録（夜担当のみ登録されている場合は夜担当が終日兼任します）</div>';
+            }
+
+            casterNightContainer.innerHTML = '';
+            if (charStore.casterNight) {
+                casterNightContainer.appendChild(createCharacterEditorCard(charStore.casterNight, 'casterNight', 0, forceOpenDetails));
+            } else {
+                casterNightContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-0.5">未登録（昼担当のみ登録されている場合は昼担当が終日兼任します）</div>';
             }
 
             subCharsContainer.innerHTML = '';
@@ -1717,9 +2034,10 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 6,
+                version: 7,
                 exportedAt: new Date().toISOString(),
                 userProfile,
+                casterShiftConfig,
                 casterWeatherLocation,
                 charStore,
                 embeddedCommands,
@@ -1749,13 +2067,27 @@ ${likedSummary}
                 });
                 const parsed = JSON.parse(text);
                 if (parsed.userProfile) userProfile = parsed.userProfile;
+                if (parsed.casterShiftConfig) {
+                    casterShiftConfig = {
+                        dayStart: parsed.casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
+                        nightStart: parsed.casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
+                        soloPickCount: normalizePickCount(parsed.casterShiftConfig.soloPickCount, 0)
+                    };
+                    casterDayStartInput.value = casterShiftConfig.dayStart;
+                    casterNightStartInput.value = casterShiftConfig.nightStart;
+                    casterSoloPickSelect.value = String(casterShiftConfig.soloPickCount);
+                }
                 if (typeof parsed.casterWeatherLocation === 'string') {
                     casterWeatherLocation = parsed.casterWeatherLocation;
                     casterWeatherLocationInput.value = casterWeatherLocation;
                 }
                 if (parsed.charStore) {
                     charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup, 3);
-                    charStore.caster = ensureSlotSchema(parsed.charStore.caster, 0);
+                    charStore.casterDay = ensureSlotSchema(parsed.charStore.casterDay, 0);
+                    charStore.casterNight = ensureSlotSchema(parsed.charStore.casterNight, 0);
+                    if (!charStore.casterDay && !charStore.casterNight && parsed.charStore.caster) {
+                        charStore.casterDay = ensureSlotSchema(parsed.charStore.caster, 0);
+                    }
                     charStore.subChars = Array.isArray(parsed.charStore.subChars)
                         ? parsed.charStore.subChars.map(s => ensureSlotSchema(s, 1))
                         : [];
@@ -2204,7 +2536,12 @@ ${likedSummary}
             const isOverridden = useCustomFinalPromptCheckbox.checked;
 
             if (!isOverridden && built.totalSlots === 0) {
-                showError("生成する枠数が0件になっています。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」を開き、いずれかのキャラクター（メイン枠・キャスター枠・他キャラ枠）のピックアップ回数を1回以上に設定してください。");
+                showError("生成する枠数が0件になっています。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」を開き、いずれかのキャラクター（メイン枠・キャスター単体枠・他キャラ枠）の回数を1回以上に設定してください。");
+                return;
+            }
+
+            if (!isOverridden && normalizePickCount(casterShiftConfig.soloPickCount, 0) > 0 && !resolveActiveCasterContext().selectedSlot) {
+                showError("キャスター単体番組枠が1回以上に設定されていますが、昼担当・夜担当のどちらにもキャスター設定が登録されていません。");
                 return;
             }
 
@@ -2644,6 +2981,7 @@ CRITICAL RULES:
             if (configArea.classList.contains('hidden')) {
                 configArea.classList.remove('hidden');
                 configArea.classList.add('flex');
+                updateCasterShiftHeaderLabels();
                 refreshFinalPromptPreview(false);
                 const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
                 if (availableModelsList.length === 0 && savedKey) {
@@ -2796,6 +3134,14 @@ CRITICAL RULES:
             if (!loadSessionsFromStorage()) {
                 createNewSession();
             }
+
+            // 30秒ごとに現在時刻と昼夜シフト表示を自動更新
+            setInterval(() => {
+                updateCasterShiftHeaderLabels();
+                if (!useCustomFinalPromptCheckbox.checked) {
+                    refreshFinalPromptPreview(false);
+                }
+            }, 30000);
         })();
     </script>
 </body>
