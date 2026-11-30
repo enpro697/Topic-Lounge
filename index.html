@@ -353,7 +353,7 @@
                                             <label for="cmdGlobalBaseInput" class="text-[11.5px] font-bold text-gray-700 dark:text-gray-300">① 共通ベース指示（全スロット共通の絶対ルール・出力JSON形式）</label>
                                             <button type="button" data-reset-cmd="globalBase" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時台）, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時）, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
@@ -372,7 +372,7 @@
                                             <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（ニュース3本以上＋天気・お出かけ案内）</label>
                                             <button type="button" data-reset-cmd="casterSoloRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時台・分切り捨て）, <code>{{WEATHER_LOCATION_RULE}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時・分切り捨て）, <code>{{WEATHER_LOCATION_RULE}}</code></p>
                                         <textarea id="cmdCasterSoloRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
@@ -764,7 +764,7 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
-        // 日時フォーマット（何月何日何時台・分切り捨て）＆昼夜シフト判定
+        // 日時フォーマット（何月何日何時・分切り捨て）＆昼夜シフト判定
         // ==========================================
         function formatDateWithHourTruncated(nowDate = new Date()) {
             const datePart = nowDate.toLocaleDateString('ja-JP', {
@@ -774,7 +774,7 @@
                 weekday: 'long'
             });
             const hourTruncated = nowDate.getHours();
-            return `${datePart} ${hourTruncated}時台`;
+            return `${datePart} ${hourTruncated}時`;
         }
 
         function parseTimeToMinutes(timeStr, fallbackMinutes) {
@@ -844,7 +844,7 @@
             }
 
             const hour = nowDate.getHours();
-            const hourTruncatedLabel = `${hour}時台`;
+            const hourTruncatedLabel = `${hour}時`;
 
             let partOfDayLabel = '昼間';
             if (hour >= 4 && hour < 10) partOfDayLabel = '朝・午前';
@@ -1094,9 +1094,9 @@
         function buildWeatherLocationRuleText(rawLocation) {
             const loc = (rawLocation || '').trim();
             if (!loc) {
-                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の日時（何月何日何時台）や季節感に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えてください。`;
+                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の日時（何月何日何時）や季節感に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えてください。`;
             }
-            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の日時（何月何日何時台）に合わせた「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
+            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の日時（何月何日何時）に合わせた「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
         }
 
         function buildFinalRequestPayloadData(moodOverride = null) {
@@ -1115,7 +1115,7 @@
             const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
 
             const now = new Date();
-            // 何月何日何時台（分切り捨て）の形式を生成
+            // 何月何日何時（分切り捨て）の形式を生成
             const currentDateContext = formatDateWithHourTruncated(now);
 
             const casterCtx = resolveActiveCasterContext(now);
