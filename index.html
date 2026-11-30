@@ -203,7 +203,7 @@
                             <div class="p-3.5 rounded-lg border border-blue-200 dark:border-blue-900/50 bg-blue-50/30 dark:bg-blue-950/10 flex flex-col gap-2.5">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <div>
-                                        <span class="text-[13px] font-bold text-blue-700 dark:text-blue-400">【メイン枠】基本の3人対話劇（0〜3枠まで指定可）</span>
+                                        <span class="text-[13px] font-bold text-blue-700 dark:text-blue-400">【メイン枠】デフォルトキャラクター（0〜3枠まで指定可）</span>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <button type="button" id="createManualMainBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
@@ -353,7 +353,7 @@
                                             <label for="cmdGlobalBaseInput" class="text-[11.5px] font-bold text-gray-700 dark:text-gray-300">① 共通ベース指示（全スロット共通の絶対ルール・出力JSON形式）</label>
                                             <button type="button" data-reset-cmd="globalBase" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時台）, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
@@ -372,7 +372,7 @@
                                             <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（ニュース3本以上＋天気・お出かけ案内）</label>
                                             <button type="button" data-reset-cmd="casterSoloRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{WEATHER_LOCATION_RULE}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時台・分切り捨て）, <code>{{WEATHER_LOCATION_RULE}}</code></p>
                                         <textarea id="cmdCasterSoloRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
@@ -556,8 +556,8 @@
 
             casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1スロットあたりの番組内容）**：
-1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）の「何時」という時間帯にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
-2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日時（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください（※特に16時以降の夕方・夜間帯では「これからお出かけ日和」のような朝向けのコメントにはせず、帰宅時の冷え込み対策や明日の予報に向けたコメントにすること）。
+1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
+2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付及び時間（{{DATE}}／分切り捨て）や季節感・天候の傾向を踏まえ、実際の日時に照らして違和感のない内容で（夕方・夜間であれば帰宅時の冷え込みや明日の予報など、時間帯に合った表現で）、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
 ・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
@@ -764,17 +764,17 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
-        // 日時フォーマット（何月何日何時・分切り捨て）＆昼夜シフト判定
+        // 日時フォーマット（何月何日何時台・分切り捨て）＆昼夜シフト判定
         // ==========================================
-        function formatDateWithTruncatedHour(nowDate = new Date()) {
+        function formatDateWithHourTruncated(nowDate = new Date()) {
             const datePart = nowDate.toLocaleDateString('ja-JP', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
                 weekday: 'long'
             });
-            const hourOnly = nowDate.getHours(); // 分は切り捨て（例：5時59分 -> 5時）
-            return `${datePart} ${hourOnly}時`;
+            const hourTruncated = nowDate.getHours();
+            return `${datePart} ${hourTruncated}時台`;
         }
 
         function parseTimeToMinutes(timeStr, fallbackMinutes) {
@@ -793,6 +793,9 @@
             return hasText || hasAtt;
         }
 
+        /**
+         * 現在時刻と境界設定から、どちらの時間帯か＆実際に起用されるキャスター1名を返す
+         */
         function resolveActiveCasterContext(nowDate = new Date()) {
             const dayStartStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
             const nightStartStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
@@ -840,12 +843,9 @@
                 }
             }
 
-            const hh = String(nowDate.getHours()).padStart(2, '0');
-            const mm = String(nowDate.getMinutes()).padStart(2, '0');
-            const localTimeStr = `${hh}:${mm}`;
-            const truncatedHourLabel = `${nowDate.getHours()}時台`;
-
             const hour = nowDate.getHours();
+            const hourTruncatedLabel = `${hour}時台`;
+
             let partOfDayLabel = '昼間';
             if (hour >= 4 && hour < 10) partOfDayLabel = '朝・午前';
             else if (hour >= 10 && hour < 16) partOfDayLabel = '昼・午後';
@@ -857,8 +857,7 @@
                 isDayShift,
                 dayStartStr,
                 nightStartStr,
-                localTimeStr,
-                truncatedHourLabel,
+                hourTruncatedLabel,
                 partOfDayLabel,
                 selectedSlot,
                 shiftReason,
@@ -875,11 +874,11 @@
 
             const ctx = resolveActiveCasterContext(new Date());
             if (!ctx.selectedSlot) {
-                casterShiftActiveBadge.textContent = `現在 ${ctx.localTimeStr}（キャスター未登録）`;
+                casterShiftActiveBadge.textContent = `現在 ${ctx.hourTruncatedLabel}（キャスター未登録）`;
                 activeCasterStatusIndicator.textContent = `🎙️ キャスター: 未登録`;
             } else {
                 const icon = ctx.isDayShift ? '☀️' : '🌙';
-                casterShiftActiveBadge.textContent = `現在 ${ctx.localTimeStr} → ${icon} ${ctx.selectedSlot.fileName}（${ctx.shiftReason}）`;
+                casterShiftActiveBadge.textContent = `現在 ${ctx.hourTruncatedLabel} → ${icon} ${ctx.selectedSlot.fileName}（${ctx.shiftReason}）`;
                 activeCasterStatusIndicator.textContent = `${icon} 稼働キャスター: ${ctx.selectedSlot.fileName}`;
             }
         }
@@ -1095,9 +1094,9 @@
         function buildWeatherLocationRuleText(rawLocation) {
             const loc = (rawLocation || '').trim();
             if (!loc) {
-                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の時間帯・季節・時期に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が快適に過ごせるような気の利いた一言アドバイスを添えてください。`;
+                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の日時（何月何日何時台）や季節感に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えてください。`;
             }
-            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の時間帯に合わせた服装・持ち物（傘や羽織るもの等）のアドバイスを気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と現在の時間帯に合わせた服装・お出かけアドバイスを気の利いた一言とともに伝えてください。`;
+            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の日時（何月何日何時台）に合わせた「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
         }
 
         function buildFinalRequestPayloadData(moodOverride = null) {
@@ -1116,8 +1115,8 @@
             const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
 
             const now = new Date();
-            // 何月何日何時（分切り捨て：例「2026年11月30日月曜日 19時」）
-            const currentDateContext = formatDateWithTruncatedHour(now);
+            // 何月何日何時台（分切り捨て）の形式を生成
+            const currentDateContext = formatDateWithHourTruncated(now);
 
             const casterCtx = resolveActiveCasterContext(now);
             const activeCasterSlot = casterCtx.selectedSlot;
@@ -1127,8 +1126,9 @@
             const subMayUseCaster = activeSubs.some(s => s.casterMode !== 'without');
             const casterMayAppear = hasCaster && (casterSoloCount > 0 || mainMayUseCaster || subMayUseCaster);
 
+            // キャスター登場可能性がある場合のみローカル時間帯・シフトコンテキストを含める（分切り捨て）
             const localTimeBlock = casterMayAppear
-                ? `現在のローカル時間帯：${casterCtx.truncatedHourLabel}（時間帯区分：${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
+                ? `現在のローカル時間帯：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
 
             const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
@@ -1336,6 +1336,7 @@ ${likedSummary}
             });
         });
 
+        // キャスターシフト時間・単体番組回数・地域設定のイベント
         [casterDayStartInput, casterNightStartInput].forEach(el => {
             el.addEventListener('change', () => {
                 casterShiftConfig.dayStart = casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
@@ -1525,6 +1526,7 @@ ${likedSummary}
             showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
         });
 
+        // 昼担当キャスター
         createManualCasterDayBtn.addEventListener('click', () => {
             if (charStore.casterDay && !confirm("現在の昼担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterDay = {
@@ -1551,6 +1553,7 @@ ${likedSummary}
             showToast(`昼担当「${charStore.casterDay.fileName}」を読み込みました`);
         });
 
+        // 夜担当キャスター
         createManualCasterNightBtn.addEventListener('click', () => {
             if (charStore.casterNight && !confirm("現在の夜担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterNight = {
@@ -1577,6 +1580,7 @@ ${likedSummary}
             showToast(`夜担当「${charStore.casterNight.fileName}」を読み込みました`);
         });
 
+        // 他キャラ枠
         addManualSubCharBtn.addEventListener('click', () => {
             const num = charStore.subChars.length + 1;
             charStore.subChars.push({
@@ -2023,7 +2027,7 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 8,
+                version: 7,
                 exportedAt: new Date().toISOString(),
                 userProfile,
                 casterShiftConfig,
@@ -3124,6 +3128,7 @@ CRITICAL RULES:
                 createNewSession();
             }
 
+            // 30秒ごとに現在時刻と昼夜シフト表示を自動更新
             setInterval(() => {
                 updateCasterShiftHeaderLabels();
                 if (!useCustomFinalPromptCheckbox.checked) {
