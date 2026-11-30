@@ -518,7 +518,7 @@
 
         const DEFAULT_EMBEDDED_COMMANDS = {
             globalBase: `あなたは複数の個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
-現在の日付コンテキスト：{{DATE}}
+現在の日時コンテキスト：{{DATE}}
 {{LOCAL_TIME_BLOCK}}
 
 【最優先・絶対遵守ルール】
@@ -556,8 +556,8 @@
 
             casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1スロットあたりの番組内容）**：
-1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在のローカル時間帯にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
-2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
+1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）の「何時」という時間帯にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
+2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日時（{{DATE}}）や季節感・天候の傾向を踏まえ、以下の地域ルールに沿って視聴者が気持ちよく一日を過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください（※特に16時以降の夕方・夜間帯では「これからお出かけ日和」のような朝向けのコメントにはせず、帰宅時の冷え込み対策や明日の予報に向けたコメントにすること）。
 {{WEATHER_LOCATION_RULE}}
 ・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
@@ -602,8 +602,6 @@
             interests: ''
         };
 
-        // casterDay: 朝〜午後担当（デフォルト 04:30〜16:30）
-        // casterNight: 夜〜早朝前担当（デフォルト 16:30〜04:30）
         let charStore = {
             mainGroup: null,
             casterDay: null,
@@ -766,8 +764,19 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
-        // 昼夜シフト判定＆アクティブキャスター解決ロジック
+        // 日時フォーマット（何月何日何時・分切り捨て）＆昼夜シフト判定
         // ==========================================
+        function formatDateWithTruncatedHour(nowDate = new Date()) {
+            const datePart = nowDate.toLocaleDateString('ja-JP', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            const hourOnly = nowDate.getHours(); // 分は切り捨て（例：5時59分 -> 5時）
+            return `${datePart} ${hourOnly}時`;
+        }
+
         function parseTimeToMinutes(timeStr, fallbackMinutes) {
             if (!timeStr || typeof timeStr !== 'string' || !timeStr.includes(':')) return fallbackMinutes;
             const [hStr, mStr] = timeStr.split(':');
@@ -784,9 +793,6 @@
             return hasText || hasAtt;
         }
 
-        /**
-         * 現在時刻と境界設定から、どちらの時間帯か＆実際に起用されるキャスター1名を返す
-         */
         function resolveActiveCasterContext(nowDate = new Date()) {
             const dayStartStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
             const nightStartStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
@@ -798,10 +804,8 @@
 
             let isDayShift = true;
             if (dayStartMin < nightStartMin) {
-                // 通常ケース（例: 04:30 <= cur < 16:30 が昼、それ以外が夜）
                 isDayShift = (curMin >= dayStartMin && curMin < nightStartMin);
             } else if (dayStartMin > nightStartMin) {
-                // 日跨ぎ逆転設定の場合（例: 16:30〜翌04:30を昼設定にした場合など）
                 isDayShift = (curMin >= dayStartMin || curMin < nightStartMin);
             } else {
                 isDayShift = true;
@@ -827,7 +831,6 @@
                     ? `夜時間帯（${nightStartStr}〜${dayStartStr}）・夜担当`
                     : `昼時間帯（${dayStartStr}〜${nightStartStr}）・夜担当が終日兼任`;
             } else {
-                // 両方登録されている場合：時間帯に応じて1名だけを厳密に選択
                 if (isDayShift) {
                     selectedSlot = charStore.casterDay;
                     shiftReason = `昼時間帯（${dayStartStr}〜${nightStartStr}）・昼担当を自動選出`;
@@ -840,8 +843,8 @@
             const hh = String(nowDate.getHours()).padStart(2, '0');
             const mm = String(nowDate.getMinutes()).padStart(2, '0');
             const localTimeStr = `${hh}:${mm}`;
+            const truncatedHourLabel = `${nowDate.getHours()}時台`;
 
-            // 自然な時間帯ラベル
             const hour = nowDate.getHours();
             let partOfDayLabel = '昼間';
             if (hour >= 4 && hour < 10) partOfDayLabel = '朝・午前';
@@ -855,6 +858,7 @@
                 dayStartStr,
                 nightStartStr,
                 localTimeStr,
+                truncatedHourLabel,
                 partOfDayLabel,
                 selectedSlot,
                 shiftReason,
@@ -963,7 +967,6 @@
                     charStore.casterDay = ensureSlotSchema(savedChars.casterDay, 0);
                     charStore.casterNight = ensureSlotSchema(savedChars.casterNight, 0);
 
-                    // 旧バージョンの単一 savedChars.caster からの自動マイグレーション
                     if (!charStore.casterDay && !charStore.casterNight && savedChars.caster) {
                         charStore.casterDay = ensureSlotSchema(savedChars.caster, 0);
                         if (savedChars.caster.pickCount !== undefined && !localStorage.getItem(STORAGE_KEYS.CASTER_SHIFT)) {
@@ -1092,9 +1095,9 @@
         function buildWeatherLocationRuleText(rawLocation) {
             const loc = (rawLocation || '').trim();
             if (!loc) {
-                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、その季節・時期に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく出かけられるような気の利いた一言アドバイスを添えてください。`;
+                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の時間帯・季節・時期に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が快適に過ごせるような気の利いた一言アドバイスを添えてください。`;
             }
-            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と「どんな服装・持ち物（傘や羽織るもの等）で出かければよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気とお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
+            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の時間帯に合わせた服装・持ち物（傘や羽織るもの等）のアドバイスを気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と現在の時間帯に合わせた服装・お出かけアドバイスを気の利いた一言とともに伝えてください。`;
         }
 
         function buildFinalRequestPayloadData(moodOverride = null) {
@@ -1113,26 +1116,19 @@
             const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
 
             const now = new Date();
-            const currentDateContext = now.toLocaleDateString('ja-JP', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                weekday: 'long'
-            });
+            // 何月何日何時（分切り捨て：例「2026年11月30日月曜日 19時」）
+            const currentDateContext = formatDateWithTruncatedHour(now);
 
-            // 現在の時間帯に応じた担当キャスター1名を解決
             const casterCtx = resolveActiveCasterContext(now);
             const activeCasterSlot = casterCtx.selectedSlot;
             const hasCaster = Boolean(activeCasterSlot);
 
-            // キャスターが登場する可能性があるか判定
             const mainMayUseCaster = mainPickCount > 0 && charStore.mainGroup && (charStore.mainGroup.casterMode !== 'without');
             const subMayUseCaster = activeSubs.some(s => s.casterMode !== 'without');
             const casterMayAppear = hasCaster && (casterSoloCount > 0 || mainMayUseCaster || subMayUseCaster);
 
-            // キャスター登場可能性がある場合のみローカル時刻コンテキストを送信内容に含める
             const localTimeBlock = casterMayAppear
-                ? `現在のローカル時刻：${casterCtx.localTimeStr}（時間帯区分：${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
+                ? `現在のローカル時間帯：${casterCtx.truncatedHourLabel}（時間帯区分：${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
 
             const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
@@ -1190,7 +1186,7 @@ ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見
                 currentSlotNum += mainPickCount;
             }
 
-            // 2. キャスター単体番組スロット（今回担当の1名のみを使用）
+            // 2. キャスター単体番組スロット
             if (casterSoloCount > 0 && activeCasterSlot) {
                 const endNum = currentSlotNum + casterSoloCount - 1;
                 const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
@@ -1210,7 +1206,6 @@ ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を
                 currentSlotNum += casterSoloCount;
             }
 
-            // 今回担当のキャスター1名分の添付資料のみを同封（非番キャスターの資料は混ぜない）
             if (casterMayAppear && activeCasterSlot) {
                 collectAttachmentParts(activeCasterSlot, `テレビキャスター枠(${activeCasterSlot.fileName})`);
             }
@@ -1261,7 +1256,6 @@ ${sub.currentContent || '（添付されたイラスト・資料からキャラ�
 ${likedSummary}
 ・${moodText}`;
 
-            // {{LOCAL_TIME_BLOCK}} が空文字の場合は余分な空行が残らないよう整形
             let baseTemplate = embeddedCommands.globalBase;
             if (!localTimeBlock) {
                 baseTemplate = baseTemplate.replace(/\{\{LOCAL_TIME_BLOCK\}\}\n?/g, '');
@@ -1342,7 +1336,6 @@ ${likedSummary}
             });
         });
 
-        // キャスターシフト時間・単体番組回数・地域設定のイベント
         [casterDayStartInput, casterNightStartInput].forEach(el => {
             el.addEventListener('change', () => {
                 casterShiftConfig.dayStart = casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
@@ -1532,7 +1525,6 @@ ${likedSummary}
             showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
         });
 
-        // 昼担当キャスター
         createManualCasterDayBtn.addEventListener('click', () => {
             if (charStore.casterDay && !confirm("現在の昼担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterDay = {
@@ -1559,7 +1551,6 @@ ${likedSummary}
             showToast(`昼担当「${charStore.casterDay.fileName}」を読み込みました`);
         });
 
-        // 夜担当キャスター
         createManualCasterNightBtn.addEventListener('click', () => {
             if (charStore.casterNight && !confirm("現在の夜担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterNight = {
@@ -1586,7 +1577,6 @@ ${likedSummary}
             showToast(`夜担当「${charStore.casterNight.fileName}」を読み込みました`);
         });
 
-        // 他キャラ枠
         addManualSubCharBtn.addEventListener('click', () => {
             const num = charStore.subChars.length + 1;
             charStore.subChars.push({
@@ -1747,7 +1737,6 @@ ${likedSummary}
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
-            // メイン枠とサブキャラ枠のみ回数・共演コントロール行を描画（キャスター枠は上部パネルで一括管理）
             if (!isCasterSlot) {
                 const controlsRow = document.createElement('div');
                 controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
@@ -2034,7 +2023,7 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 7,
+                version: 8,
                 exportedAt: new Date().toISOString(),
                 userProfile,
                 casterShiftConfig,
@@ -3135,7 +3124,6 @@ CRITICAL RULES:
                 createNewSession();
             }
 
-            // 30秒ごとに現在時刻と昼夜シフト表示を自動更新
             setInterval(() => {
                 updateCasterShiftHeaderLabels();
                 if (!useCustomFinalPromptCheckbox.checked) {
