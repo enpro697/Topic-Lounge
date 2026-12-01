@@ -98,19 +98,58 @@
                 <!-- コントロール・設定エリア -->
                 <section class="flex flex-col gap-3">
                     <div class="flex justify-between items-end px-1">
-                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・リクエスト（任意 / 空欄なら完全おまかせ）</label>
+                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・気になるトピック（任意 / 空欄なら完全おまかせ）</label>
                         <button id="clearMoodBtn" class="text-[14px] text-[#007AFF] dark:text-[#60A5FA] ios-btn">クリア</button>
                     </div>
                     <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all">
                         <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、ちょっと疲れてるからゆるい話多めで、など"></textarea>
                     </div>
 
+                    <!-- メイン画面：1キャラクター選択＆出力数コントロールセクション -->
+                    <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] p-3 shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col gap-2.5">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <label for="mainCharacterSelect" class="text-[13px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
+                                <span>🎭 今回登場するキャラクター（1リクエスト1枠選択）</span>
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[12px] text-gray-500 dark:text-gray-400">生成数:</span>
+                                <select id="mainSlotCountSelect" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12.5px] font-semibold text-gray-800 dark:text-gray-100 outline-none cursor-pointer">
+                                    <option value="1">1件</option>
+                                    <option value="2">2件</option>
+                                    <option value="3">3件</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <select id="mainCharacterSelect" class="w-full p-2.5 text-[14px] font-medium bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-200 dark:border-gray-700 outline-none focus:border-[#007AFF] dark:text-white cursor-pointer">
+                            <option value="">（キャラクター未登録：右下の⚙️設定から追加してください）</option>
+                        </select>
+
+                        <!-- 選択中キャラに応じたクイックオプション（キャスター共演 / 展開スタイル） -->
+                        <div id="quickCharOptionsBar" class="hidden flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-gray-100 dark:border-gray-800 text-[12px]">
+                            <div id="quickCasterCoopWrap" class="hidden flex items-center gap-2">
+                                <span class="font-semibold text-gray-600 dark:text-gray-300">📺 キャスター共演:</span>
+                                <select id="quickCasterModeSelect" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12px] dark:text-white outline-none cursor-pointer">
+                                    <option value="either">AI判断</option>
+                                    <option value="with">あり</option>
+                                    <option value="without">なし</option>
+                                </select>
+                            </div>
+                            <div id="quickSubContWrap" class="hidden flex items-center gap-2">
+                                <span class="font-semibold text-gray-600 dark:text-gray-300">📖 展開:</span>
+                                <select id="quickSubContSelect" class="px-2 py-1 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 text-[12px] outline-none cursor-pointer">
+                                    <option value="sequel">スピンオフ（別場面）</option>
+                                    <option value="same_taste">同じテイスト（別テーマ）</option>
+                                </select>
+                            </div>
+                            <span id="quickCasterInfoText" class="text-[11.5px] text-purple-600 dark:text-purple-400"></span>
+                        </div>
+                    </div>
+
                     <!-- ステータスバー＆設定トグル -->
-                    <div class="flex flex-wrap justify-between items-center px-1 mt-1 gap-2">
+                    <div class="flex flex-wrap justify-between items-center px-1 mt-0.5 gap-2">
                         <div class="flex items-center gap-2 flex-wrap text-[12px] text-gray-500 dark:text-gray-400">
                             <span id="activeModelIndicator"></span>
-                            <span>|</span>
-                            <span id="charCountIndicator">キャラ未登録</span>
                             <span>|</span>
                             <span id="activeCasterStatusIndicator"></span>
                             <span>|</span>
@@ -196,14 +235,14 @@
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
-                                <strong>テキスト直接書き込み（手入力作成）</strong>と<strong>複数ファイル参照（テキスト・画像イラスト・PDF等あらゆる形式に対応）</strong>の両方が可能です。
+                                ここでキャラクターを登録しておくと、メイン画面のプルダウンから<strong>1回のリクエストにつき1キャラクター枠</strong>を選んで生成できます。
                             </p>
 
                             <!-- A. メイン3人劇スロット -->
                             <div class="p-3.5 rounded-lg border border-blue-200 dark:border-blue-900/50 bg-blue-50/30 dark:bg-blue-950/10 flex flex-col gap-2.5">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <div>
-                                        <span class="text-[13px] font-bold text-blue-700 dark:text-blue-400">【メイン枠】デフォルトキャラクター（0〜3枠まで指定可）</span>
+                                        <span class="text-[13px] font-bold text-blue-700 dark:text-blue-400">【メイン枠】基本の3人対話劇</span>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <button type="button" id="createManualMainBtn" class="bg-white dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 text-[12px] font-medium px-2.5 py-1.5 rounded-md ios-btn">
@@ -227,7 +266,7 @@
                                     <span id="casterShiftActiveBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200"></span>
                                 </div>
 
-                                <!-- 昼夜の境目時間設定＆単体番組回数＆リセット -->
+                                <!-- 昼夜の境目時間設定＆リセット -->
                                 <div class="flex flex-col gap-2 bg-white/90 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40 text-[12px]">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex flex-wrap items-center gap-2">
@@ -245,19 +284,6 @@
                                         <button type="button" id="resetCasterShiftTimeBtn" class="text-[11px] px-2 py-1 rounded border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/30 font-medium ios-btn">
                                             ↺ 境目を初期値(04:30/16:30)に戻す
                                         </button>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100 dark:border-gray-800">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-bold text-gray-700 dark:text-gray-200">🎙️ キャスター単体番組枠:</span>
-                                            <select id="casterSoloPickSelect" class="px-2 py-1 rounded border text-[12px] font-semibold outline-none cursor-pointer bg-purple-50 dark:bg-purple-950/60 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300">
-                                                <option value="0">0回（単体なし・他キャラとの共演のみ）</option>
-                                                <option value="1">1回（単体番組×1）</option>
-                                                <option value="2">2回（単体番組×2）</option>
-                                                <option value="3">3回（単体番組×3）</option>
-                                            </select>
-                                        </div>
-                                        <span class="text-[11px] text-purple-600 dark:text-purple-400">※時間帯に応じた担当1名のみを自動送信</span>
                                     </div>
                                 </div>
 
@@ -512,26 +538,26 @@
         // ==========================================
         const DEFAULT_CASTER_SHIFT_CONFIG = {
             dayStart: '04:30',
-            nightStart: '16:30',
-            soloPickCount: 0
+            nightStart: '16:30'
         };
 
         const DEFAULT_EMBEDDED_COMMANDS = {
-            globalBase: `あなたは複数の個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
+            globalBase: `あなたは個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
 現在の日時コンテキスト：{{DATE}}
 {{LOCAL_TIME_BLOCK}}
 
 【最優先・絶対遵守ルール】
 1. **出力言語は「100%日本語のみ」とすること**。キャラクター設定ファイル内に「下に英語を入れる」「対訳形式にする」といった記述が含まれていても、**今回は絶対に英語訳を混ぜないでください**（英語翻訳は後から別ボタンで行うため、ここで英語を出すと重複して壊れます）。
-2. **指定された全 {{TOTAL_SLOTS}} スロット分を過不足なく生成し、話題は必ずすべて異なるテーマ**を選定すること（キャスター単独枠は1スロット内に3本以上のニュース＋お天気コーナーを含めること）。
-3. **文量制限は設けません**。各キャラクターの掛け合い、脱線、たとえ話、オチや着地点がつくまで、十分な読み応えのあるボリュームでじっくりと展開してください。
+2. **指定された全 {{TOTAL_SLOTS}} 件分を過不足なく生成すること**。
+3. **文量制限は設けません**。キャラクターの掛け合い、脱線、たとえ話、オチや着地点がつくまで、十分な読み応えのあるボリュームでじっくりと展開してください。
 4. キャラクター設定ファイル内に記載されている「○○の(...)」などのメタ的入れ子構文は内部的な演出指示（バイキングメニュー）として消化し、出力本文には絶対に出さないこと。また、キャラクターの物語に登場する周辺人物が自然に会話に混ざることは歓迎されます。
+5. **JSON構文上の注意**：文字列値（"jp" など）の内部で改行する場合は、生の改行コードではなく必ずエスケープされた \\n を使用し、有効なJSON配列として出力してください。
 
 {{CASTER_BLOCK}}
 
 {{PROFILE_BLOCK}}
 
-=== 【全 {{TOTAL_SLOTS}} スロットの構成と割り当て】 ===
+=== 【今回の担当キャラクターと構成（全 {{TOTAL_SLOTS}} 件）】 ===
 {{SLOT_INSTRUCTIONS}}
 
 === 【出力フォーマット（厳守）】 ===
@@ -552,27 +578,21 @@
   }
 ]`,
 
-            mainRule: `※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**`,
+            mainRule: `※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**（3人の関係性・口調・掛け合いのバイブスのみを忠実に再現すること）。`,
 
             casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
-・**必須構成ルール（1スロットあたりの番組内容）**：
+・**必須構成ルール（1件あたりの番組内容）**：
 1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
 2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付及び時間（{{DATE}}／分切り捨て）や季節感・天候の傾向を踏まえ、実際の日時に照らして違和感のない内容で（夕方・夜間であれば帰宅時の冷え込みや明日の予報など、時間帯に合った表現で）、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
-・複数スロット指定されている場合は、各スロットで取り上げる3本以上のニュースが重複しないようにしてください。
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
 
             subSequelRule: `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
 ・元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)。
-・完全にフリーダムに書いてよいけど、元のテキストのパクリとかアナザーバージョンに終始しないようにしたい。「前と同じじゃん」にならないように、続きや違うストーリーが気になる人向けというスタンスで展開すること。
-・元の文章、ネタとはまたテイストの違う展開でもよいし、場所、舞台も異なっていてよい
-・ストーリー性の強い元テキストの場合、暗示的にストーリー後、かつスピンオフ扱いで進める
+・要は完全にフリーダムに書いてよいけど、元のテキストのパクリとかアナザーバージョンに終始しないようにしたい。「前と同じじゃん」にならないように、続きや違うストーリーが気になる人向けというスタンスで展開すること。
 ・ユーザはキャラ設定を追加しているため、参照されているストーリーを当然知っている なので基本的にはスピンオフとか続きからとか別の日とかさらに続きのストーリーを見てみたいという人向け 
-・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。
-・舞台設定とかどんな状況からはじめるかとはお任せで　元のシチュエーションと同じである必要はなく前作は今回のたたき台であって模倣ではない　一から真新しく作っていくくらいでよいかなと思う　キャラクター性がいきるような全力投球できるようなかんじ
-・世界観的にテレビが存在しないケース、現代的なニュースが世界観に合っていない場合がある　明らかにテレビ、現代的ニュースをねじ込むことが一般的に不可能な場合は、ニュースを取捨選択、かつキャスターなしに倒すとかテレビに変わる媒体、方法があれば代替する等違和感がないように工夫したい`,
+・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。`,
 
-    
             subSameTasteRule: `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
 ・添付されているキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（元のテキストに書かれている具体的な固有名詞やネタの丸写しは避けること）。`
         };
@@ -587,10 +607,11 @@
             THEME: 'ctl_theme',
             PROFILE: 'ctl_user_profile',
             CHAR_DATA: 'ctl_character_data',
+            ACTIVE_SELECTION: 'ctl_active_char_selection',
             CASTER_SHIFT: 'ctl_caster_shift_config',
             WEATHER_LOCATION: 'ctl_caster_weather_location',
             LIKED_TOPICS: 'ctl_liked_topics',
-            EMBEDDED_CMDS: 'ctl_embedded_commands',
+            EMBEDDED_CMDS: 'ctl_embedded_commands_v2',
             FINAL_OVERRIDE: 'ctl_final_prompt_override',
             SESSIONS: 'ctl_sessions',
             CURRENT_ID: 'ctl_current_session_id'
@@ -614,6 +635,12 @@
             subChars: []
         };
 
+        // 1回のリクエストで選択するキャラクター枠と生成件数（1〜3）
+        let activeSelection = {
+            target: '', // 'main' | 'caster_solo' | 'sub:0' | 'sub:1' ...
+            count: 1
+        };
+
         let casterShiftConfig = { ...DEFAULT_CASTER_SHIFT_CONFIG };
         let casterWeatherLocation = '';
 
@@ -632,12 +659,20 @@
         // ==========================================
         const moodInput = document.getElementById('moodInput');
         const clearMoodBtn = document.getElementById('clearMoodBtn');
+        const mainCharacterSelect = document.getElementById('mainCharacterSelect');
+        const mainSlotCountSelect = document.getElementById('mainSlotCountSelect');
+        const quickCharOptionsBar = document.getElementById('quickCharOptionsBar');
+        const quickCasterCoopWrap = document.getElementById('quickCasterCoopWrap');
+        const quickCasterModeSelect = document.getElementById('quickCasterModeSelect');
+        const quickSubContWrap = document.getElementById('quickSubContWrap');
+        const quickSubContSelect = document.getElementById('quickSubContSelect');
+        const quickCasterInfoText = document.getElementById('quickCasterInfoText');
+
         const generateBtn = document.getElementById('generateBtn');
         const generateBtnText = document.getElementById('generateBtnText');
         const loadingSpinner = document.getElementById('loadingSpinner');
 
         const activeModelIndicator = document.getElementById('activeModelIndicator');
-        const charCountIndicator = document.getElementById('charCountIndicator');
         const activeCasterStatusIndicator = document.getElementById('activeCasterStatusIndicator');
         const likedCountIndicator = document.getElementById('likedCountIndicator');
         const promptOverrideBadge = document.getElementById('promptOverrideBadge');
@@ -668,7 +703,6 @@
         const casterDayStartInput = document.getElementById('casterDayStartInput');
         const casterNightStartInput = document.getElementById('casterNightStartInput');
         const resetCasterShiftTimeBtn = document.getElementById('resetCasterShiftTimeBtn');
-        const casterSoloPickSelect = document.getElementById('casterSoloPickSelect');
         const casterWeatherLocationInput = document.getElementById('casterWeatherLocationInput');
 
         const casterDaySlotHeaderLabel = document.getElementById('casterDaySlotHeaderLabel');
@@ -769,7 +803,7 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
-        // 日時フォーマット（何月何日何時・分切り捨て）＆昼夜シフト判定
+        // 日時フォーマット（何月何日何時・分切り捨て、「台」なし）＆昼夜シフト判定
         // ==========================================
         function formatDateWithHourTruncated(nowDate = new Date()) {
             const datePart = nowDate.toLocaleDateString('ja-JP', {
@@ -798,9 +832,6 @@
             return hasText || hasAtt;
         }
 
-        /**
-         * 現在時刻と境界設定から、どちらの時間帯か＆実際に起用されるキャスター1名を返す
-         */
         function resolveActiveCasterContext(nowDate = new Date()) {
             const dayStartStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
             const nightStartStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
@@ -889,11 +920,11 @@
         }
 
         // ==========================================
-        // ローカルデータの読み書き
+        // メイン画面の1キャラクター選択プルダウン＆クイック操作
         // ==========================================
-        function normalizePickCount(val, defaultVal) {
+        function normalizeSlotCount(val, defaultVal = 1) {
             const n = Number(val);
-            if ([0, 1, 2, 3].includes(n)) return n;
+            if ([1, 2, 3].includes(n)) return n;
             return defaultVal;
         }
 
@@ -901,26 +932,153 @@
             return val === 'same_taste' ? 'same_taste' : 'sequel';
         }
 
-        function ensureSlotSchema(slot, defaultPick) {
+        function ensureSlotSchema(slot) {
             if (!slot) return null;
             return {
                 fileName: slot.fileName || '無題キャラクター',
                 originalContent: slot.originalContent ?? '',
                 currentContent: slot.currentContent ?? '',
                 casterMode: slot.casterMode || 'either',
-                pickCount: normalizePickCount(slot.pickCount, defaultPick),
                 continuationMode: normalizeContinuationMode(slot.continuationMode),
                 attachments: Array.isArray(slot.attachments) ? slot.attachments : []
             };
         }
 
-        function getTotalPlannedSlots() {
-            const mainCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterSoloCount = normalizePickCount(casterShiftConfig.soloPickCount, 0);
-            const subTotal = charStore.subChars.reduce((acc, c) => acc + normalizePickCount(c.pickCount, 1), 0);
-            return mainCount + casterSoloCount + subTotal;
+        function renderMainCharacterSelector() {
+            const prevTarget = activeSelection.target;
+            mainCharacterSelect.innerHTML = '';
+
+            const options = [];
+            if (charStore.mainGroup) {
+                options.push({
+                    value: 'main',
+                    label: `【メイン3人枠】${charStore.mainGroup.fileName}`
+                });
+            }
+
+            const casterCtx = resolveActiveCasterContext(new Date());
+            if (casterCtx.selectedSlot) {
+                const shiftIcon = casterCtx.isDayShift ? '☀️' : '🌙';
+                options.push({
+                    value: 'caster_solo',
+                    label: `【キャスター単独番組】${shiftIcon} ${casterCtx.selectedSlot.fileName}（現在 ${casterCtx.hourTruncatedLabel} 担当）`
+                });
+            }
+
+            charStore.subChars.forEach((sub, idx) => {
+                options.push({
+                    value: `sub:${idx}`,
+                    label: `【他キャラ枠】${sub.fileName}`
+                });
+            });
+
+            if (options.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '（キャラクター未登録：右下の⚙️設定から追加してください）';
+                mainCharacterSelect.appendChild(opt);
+                activeSelection.target = '';
+                updateQuickCharOptionsUI();
+                updateIndicators();
+                return;
+            }
+
+            options.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o.value;
+                opt.textContent = o.label;
+                mainCharacterSelect.appendChild(opt);
+            });
+
+            if (options.some(o => o.value === prevTarget)) {
+                mainCharacterSelect.value = prevTarget;
+            } else {
+                mainCharacterSelect.value = options[0].value;
+                activeSelection.target = options[0].value;
+            }
+
+            mainSlotCountSelect.value = String(normalizeSlotCount(activeSelection.count, 1));
+            updateQuickCharOptionsUI();
+            updateIndicators();
         }
 
+        function updateQuickCharOptionsUI() {
+            const target = activeSelection.target;
+            quickCasterCoopWrap.classList.add('hidden');
+            quickSubContWrap.classList.add('hidden');
+            quickCasterInfoText.textContent = '';
+
+            if (!target) {
+                quickCharOptionsBar.classList.add('hidden');
+                quickCharOptionsBar.classList.remove('flex');
+                return;
+            }
+
+            quickCharOptionsBar.classList.remove('hidden');
+            quickCharOptionsBar.classList.add('flex');
+
+            if (target === 'main' && charStore.mainGroup) {
+                quickCasterCoopWrap.classList.remove('hidden');
+                quickCasterModeSelect.value = charStore.mainGroup.casterMode || 'either';
+            } else if (target === 'caster_solo') {
+                const ctx = resolveActiveCasterContext(new Date());
+                quickCasterInfoText.textContent = ctx.selectedSlot
+                    ? `🎙️ ニュース3本以上＋天気・お出かけ案内（${ctx.shiftReason}）`
+                    : '';
+            } else if (target.startsWith('sub:')) {
+                const idx = Number(target.split(':')[1]);
+                const sub = charStore.subChars[idx];
+                if (sub) {
+                    quickCasterCoopWrap.classList.remove('hidden');
+                    quickCasterModeSelect.value = sub.casterMode || 'either';
+                    quickSubContWrap.classList.remove('hidden');
+                    quickSubContSelect.value = normalizeContinuationMode(sub.continuationMode);
+                }
+            }
+        }
+
+        mainCharacterSelect.addEventListener('change', () => {
+            activeSelection.target = mainCharacterSelect.value;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
+            updateQuickCharOptionsUI();
+            updateIndicators();
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+        });
+
+        mainSlotCountSelect.addEventListener('change', () => {
+            activeSelection.count = normalizeSlotCount(mainSlotCountSelect.value, 1);
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
+            updateIndicators();
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+        });
+
+        quickCasterModeSelect.addEventListener('change', () => {
+            const target = activeSelection.target;
+            if (target === 'main' && charStore.mainGroup) {
+                charStore.mainGroup.casterMode = quickCasterModeSelect.value;
+            } else if (target.startsWith('sub:')) {
+                const idx = Number(target.split(':')[1]);
+                if (charStore.subChars[idx]) charStore.subChars[idx].casterMode = quickCasterModeSelect.value;
+            }
+            saveAllConfigs(false);
+            renderAllCharacterSlots();
+        });
+
+        quickSubContSelect.addEventListener('change', () => {
+            const target = activeSelection.target;
+            if (target.startsWith('sub:')) {
+                const idx = Number(target.split(':')[1]);
+                if (charStore.subChars[idx]) {
+                    charStore.subChars[idx].continuationMode = quickSubContSelect.value;
+                    saveAllConfigs(false);
+                    renderAllCharacterSlots();
+                }
+            }
+        });
+
+        // ==========================================
+        // ローカルデータの読み書き
+        // ==========================================
         function syncEmbeddedCommandInputsToUI() {
             cmdGlobalBaseInput.value = embeddedCommands.globalBase;
             cmdMainRuleInput.value = embeddedCommands.mainRule;
@@ -955,8 +1113,7 @@
                 if (savedShift) {
                     casterShiftConfig = {
                         dayStart: savedShift.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
-                        nightStart: savedShift.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
-                        soloPickCount: normalizePickCount(savedShift.soloPickCount, 0)
+                        nightStart: savedShift.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
                     };
                 }
             } catch (e) {}
@@ -967,26 +1124,32 @@
             try {
                 const savedChars = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAR_DATA));
                 if (savedChars) {
-                    charStore.mainGroup = ensureSlotSchema(savedChars.mainGroup, 3);
-                    charStore.casterDay = ensureSlotSchema(savedChars.casterDay, 0);
-                    charStore.casterNight = ensureSlotSchema(savedChars.casterNight, 0);
+                    charStore.mainGroup = ensureSlotSchema(savedChars.mainGroup);
+                    charStore.casterDay = ensureSlotSchema(savedChars.casterDay);
+                    charStore.casterNight = ensureSlotSchema(savedChars.casterNight);
 
                     if (!charStore.casterDay && !charStore.casterNight && savedChars.caster) {
-                        charStore.casterDay = ensureSlotSchema(savedChars.caster, 0);
-                        if (savedChars.caster.pickCount !== undefined && !localStorage.getItem(STORAGE_KEYS.CASTER_SHIFT)) {
-                            casterShiftConfig.soloPickCount = normalizePickCount(savedChars.caster.pickCount, 0);
-                        }
+                        charStore.casterDay = ensureSlotSchema(savedChars.caster);
                     }
 
                     charStore.subChars = Array.isArray(savedChars.subChars)
-                        ? savedChars.subChars.map(s => ensureSlotSchema(s, 1))
+                        ? savedChars.subChars.map(s => ensureSlotSchema(s))
                         : [];
+                }
+            } catch (e) {}
+
+            try {
+                const savedSel = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_SELECTION));
+                if (savedSel) {
+                    activeSelection = {
+                        target: savedSel.target || '',
+                        count: normalizeSlotCount(savedSel.count, 1)
+                    };
                 }
             } catch (e) {}
 
             casterDayStartInput.value = casterShiftConfig.dayStart;
             casterNightStartInput.value = casterShiftConfig.nightStart;
-            casterSoloPickSelect.value = String(casterShiftConfig.soloPickCount);
 
             try {
                 const savedCmds = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMBEDDED_CMDS));
@@ -1028,8 +1191,7 @@
             };
             casterShiftConfig = {
                 dayStart: casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
-                nightStart: casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
-                soloPickCount: normalizePickCount(casterSoloPickSelect.value, 0)
+                nightStart: casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
             };
             casterWeatherLocation = casterWeatherLocationInput.value.trim();
 
@@ -1043,6 +1205,7 @@
             localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
             localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
             localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
             localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
             localStorage.setItem(STORAGE_KEYS.FINAL_OVERRIDE, JSON.stringify(finalPromptOverride));
 
@@ -1061,12 +1224,6 @@
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
 
-            const mainCnt = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterCnt = normalizePickCount(casterShiftConfig.soloPickCount, 0);
-            const subCnt = charStore.subChars.reduce((sum, s) => sum + normalizePickCount(s.pickCount, 1), 0);
-            const total = mainCnt + casterCnt + subCnt;
-
-            charCountIndicator.textContent = `生成枠: 計${total}件 (メイン:${mainCnt} / キャスター単体:${casterCnt} / 他:${subCnt})`;
             likedCountIndicator.textContent = `👍傾向: ${likedTopics.length}件`;
 
             updateCasterShiftHeaderLabels();
@@ -1079,12 +1236,15 @@
 
             const currentSession = sessions.find(s => s.id === currentSessionId);
             if (!currentSession || !currentSession.isProcessing) {
-                generateBtnText.textContent = total > 0 ? `${total}つの話題を生成する` : '話題を生成する（キャラ未選択）';
+                const count = normalizeSlotCount(activeSelection.count, 1);
+                generateBtnText.textContent = activeSelection.target
+                    ? `選択中のキャラで話題を生成する（${count}件）`
+                    : '話題を生成する（キャラ未選択）';
             }
         }
 
         // ==========================================
-        // 最終送信プロンプト組み立てビルダー（プレビュー＆本番共用）
+        // 最終送信プロンプト組み立てビルダー（1リクエスト1キャラ枠専用）
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile) {
             if (!hasCasterFile || casterMode === 'without') {
@@ -1107,44 +1267,19 @@
         function buildFinalRequestPayloadData(moodOverride = null) {
             readEmbeddedCommandInputsFromUI();
 
-            const mainPickCount = charStore.mainGroup ? normalizePickCount(charStore.mainGroup.pickCount, 3) : 0;
-            const casterSoloCount = normalizePickCount(casterShiftConfig.soloPickCount, 0);
-            const activeSubs = charStore.subChars
-                .map(s => ({
-                    ...s,
-                    pickCount: normalizePickCount(s.pickCount, 1),
-                    continuationMode: normalizeContinuationMode(s.continuationMode)
-                }))
-                .filter(s => s.pickCount > 0);
-
-            const totalSlots = mainPickCount + casterSoloCount + activeSubs.reduce((sum, s) => sum + s.pickCount, 0);
+            const target = activeSelection.target;
+            const totalSlots = target ? normalizeSlotCount(activeSelection.count, 1) : 0;
 
             const now = new Date();
-            // 何月何日何時（分切り捨て）の形式を生成
+            // 何月何日何時（分切り捨て・「台」なし）
             const currentDateContext = formatDateWithHourTruncated(now);
 
             const casterCtx = resolveActiveCasterContext(now);
             const activeCasterSlot = casterCtx.selectedSlot;
             const hasCaster = Boolean(activeCasterSlot);
 
-            const mainMayUseCaster = mainPickCount > 0 && charStore.mainGroup && (charStore.mainGroup.casterMode !== 'without');
-            const subMayUseCaster = activeSubs.some(s => s.casterMode !== 'without');
-            const casterMayAppear = hasCaster && (casterSoloCount > 0 || mainMayUseCaster || subMayUseCaster);
-
-            // キャスター登場可能性がある場合のみローカル時間帯・シフトコンテキストを含める（分切り捨て）
-            const localTimeBlock = casterMayAppear
-                ? `現在のローカル時間帯：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
-                : '';
-
-            const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
-                ? `（※添付ビジュアル/資料ファイル: ${activeCasterSlot.attachments.map(a => a.name).join(', ')} も参照すること）`
-                : '';
-            const casterInfoBlock = hasCaster
-                ? `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}`
-                : '（テレビキャスター設定なし）';
-
             let slotInstructions = [];
-            let currentSlotNum = 1;
+            let casterMayAppear = false;
 
             const attachmentParts = [];
             const attachmentLabels = [];
@@ -1166,35 +1301,30 @@
                 });
             };
 
-            // 1. メイン3人劇スロット
-            if (mainPickCount > 0 && charStore.mainGroup) {
+            if (target === 'main' && charStore.mainGroup) {
+                casterMayAppear = hasCaster && (charStore.mainGroup.casterMode !== 'without');
                 const mainCasterRule = getCasterDirectiveText(charStore.mainGroup.casterMode, hasCaster);
                 const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
                 const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
 
                 const slotFocusLabels = [
-                    `スロット${currentSlotNum}（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
-                    `スロット${currentSlotNum + 1}（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
-                    `スロット${currentSlotNum + 2}（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
-                ].slice(0, mainPickCount);
+                    `1件目（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
+                    `2件目（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
+                    `3件目（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
+                ].slice(0, totalSlots);
 
                 slotInstructions.push(`
-=== 【メイン3人対話劇枠：合計 ${mainPickCount} スロット（スロット${currentSlotNum}〜${currentSlotNum + mainPickCount - 1}）】 ===
+=== 【メイン3人対話劇枠：合計 ${totalSlots} 件】 ===
 ${embeddedCommands.mainRule}${mainAttNote}
 ・${mainCasterRule}
-・担当スロットのテーマ割り当て：
+・構成ガイド：
 ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
 ・メイン3人設定：
 ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
                 collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
-                currentSlotNum += mainPickCount;
-            }
-
-            // 2. キャスター単体番組スロット
-            if (casterSoloCount > 0 && activeCasterSlot) {
-                const endNum = currentSlotNum + casterSoloCount - 1;
-                const rangeLabel = casterSoloCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
+            } else if (target === 'caster_solo' && activeCasterSlot) {
+                casterMayAppear = true;
                 const casterSoloAttNames = (activeCasterSlot.attachments || []).map(a => a.name);
                 const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
                 const weatherLocRule = buildWeatherLocationRuleText(casterWeatherLocationInput.value);
@@ -1203,40 +1333,49 @@ ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
 
                 slotInstructions.push(`
-=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：合計 ${casterSoloCount} スロット（${rangeLabel}）】 ===
+=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：合計 ${totalSlots} 件】 ===
 ${renderedCasterSoloRule}${casterSoloAttNote}
 ・キャスターキャラクター設定：
 ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
-                currentSlotNum += casterSoloCount;
+            } else if (target.startsWith('sub:')) {
+                const idx = Number(target.split(':')[1]);
+                const sub = charStore.subChars[idx];
+                if (sub) {
+                    casterMayAppear = hasCaster && (sub.casterMode !== 'without');
+                    const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
+                    const subContRule = sub.continuationMode === 'same_taste'
+                        ? embeddedCommands.subSameTasteRule
+                        : embeddedCommands.subSequelRule;
+                    const subAttNames = (sub.attachments || []).map(a => a.name);
+                    const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
+
+                    slotInstructions.push(`
+=== 【他キャラ枠（${sub.fileName}）：合計 ${totalSlots} 件】 ===
+・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${totalSlots}件選ぶこと。${subAttNote}
+${subContRule}
+・${subCasterRule}
+・キャラクター設定・口調サンプル：
+${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
+`);
+                    collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
+                }
             }
 
             if (casterMayAppear && activeCasterSlot) {
                 collectAttachmentParts(activeCasterSlot, `テレビキャスター枠(${activeCasterSlot.fileName})`);
             }
 
-            // 3. 他キャラ枠
-            activeSubs.forEach((sub) => {
-                const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
-                const subContRule = sub.continuationMode === 'same_taste'
-                    ? embeddedCommands.subSameTasteRule
-                    : embeddedCommands.subSequelRule;
-                const endNum = currentSlotNum + sub.pickCount - 1;
-                const rangeLabel = sub.pickCount === 1 ? `スロット${currentSlotNum}` : `スロット${currentSlotNum}〜${endNum}`;
-                const subAttNames = (sub.attachments || []).map(a => a.name);
-                const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
+            const localTimeBlock = casterMayAppear
+                ? `現在のローカル時間：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
+                : '';
 
-                slotInstructions.push(`
-=== 【他キャラ枠（${sub.fileName}）：合計 ${sub.pickCount} スロット（${rangeLabel}）】 ===
-・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${sub.pickCount}件（他のスロットとは重複しないテーマで）選ぶこと。${subAttNote}
-${subContRule}
-・${subCasterRule}
-・キャラクター設定・口調サンプル：
-${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
-`);
-                collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
-                currentSlotNum += sub.pickCount;
-            });
+            const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
+                ? `（※添付ビジュアル/資料ファイル: ${activeCasterSlot.attachments.map(a => a.name).join(', ')} も参照すること）`
+                : '';
+            const casterInfoBlock = casterMayAppear && activeCasterSlot
+                ? `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}`
+                : '（テレビキャスター設定なし）';
 
             const likedSummary = likedTopics.length > 0
                 ? likedTopics.slice(-15).map(t => `- ${t.title}: ${t.summary}`).join('\n')
@@ -1274,7 +1413,7 @@ ${likedSummary}
                 .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
                 .replace(/\{\{SLOT_INSTRUCTIONS\}\}/g, slotInstructions.join('\n'));
 
-            const defaultUserPrompt = `指定された全 ${totalSlots} スロット分のスクリプトを、指定ルールおよび添付資料に従ってJSON配列として生成してください。`;
+            const defaultUserPrompt = `指定されたキャラクターのスクリプト（全 ${totalSlots} 件）を、指定ルールおよび添付資料に従ってJSON配列として生成してください。`;
 
             return {
                 totalSlots,
@@ -1341,13 +1480,12 @@ ${likedSummary}
             });
         });
 
-        // キャスターシフト時間・単体番組回数・地域設定のイベント
         [casterDayStartInput, casterNightStartInput].forEach(el => {
             el.addEventListener('change', () => {
                 casterShiftConfig.dayStart = casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
                 casterShiftConfig.nightStart = casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
                 localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
-                updateIndicators();
+                renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) {
                     refreshFinalPromptPreview(false);
                 }
@@ -1360,20 +1498,11 @@ ${likedSummary}
             casterDayStartInput.value = casterShiftConfig.dayStart;
             casterNightStartInput.value = casterShiftConfig.nightStart;
             localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
-            updateIndicators();
+            renderMainCharacterSelector();
             if (!useCustomFinalPromptCheckbox.checked) {
                 refreshFinalPromptPreview(false);
             }
             showToast("昼夜の境目を初期値（04:30 / 16:30）に戻しました");
-        });
-
-        casterSoloPickSelect.addEventListener('change', () => {
-            casterShiftConfig.soloPickCount = normalizePickCount(casterSoloPickSelect.value, 0);
-            localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
-            updateIndicators();
-            if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false);
-            }
         });
 
         casterWeatherLocationInput.addEventListener('input', () => {
@@ -1464,7 +1593,7 @@ ${likedSummary}
             });
         }
 
-        async function buildSlotFromUploadedFiles(files, prevSlot = null, defaultPick = 1) {
+        async function buildSlotFromUploadedFiles(files, prevSlot = null) {
             const parsedFiles = await Promise.all(Array.from(files).map(f => readFileUnified(f)));
             const textParts = [];
             const attachments = [];
@@ -1496,7 +1625,6 @@ ${likedSummary}
                 originalContent: combinedText,
                 currentContent: combinedText,
                 casterMode: prevSlot ? prevSlot.casterMode : 'either',
-                pickCount: prevSlot ? normalizePickCount(prevSlot.pickCount, defaultPick) : defaultPick,
                 continuationMode: prevSlot ? normalizeContinuationMode(prevSlot.continuationMode) : 'sequel',
                 attachments
             };
@@ -1512,10 +1640,10 @@ ${likedSummary}
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'either',
-                pickCount: 3,
                 continuationMode: 'sequel',
                 attachments: []
             };
+            activeSelection.target = 'main';
             renderAllCharacterSlots(true);
             saveAllConfigs(false);
             showToast("メイン枠の手入力フォームを作成しました");
@@ -1524,7 +1652,8 @@ ${likedSummary}
         uploadMainCharInput.addEventListener('change', async (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
-            charStore.mainGroup = await buildSlotFromUploadedFiles(files, charStore.mainGroup, 3);
+            charStore.mainGroup = await buildSlotFromUploadedFiles(files, charStore.mainGroup);
+            activeSelection.target = 'main';
             uploadMainCharInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
@@ -1539,7 +1668,6 @@ ${likedSummary}
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'either',
-                pickCount: 1,
                 continuationMode: 'sequel',
                 attachments: []
             };
@@ -1551,7 +1679,7 @@ ${likedSummary}
         uploadCasterDayInput.addEventListener('change', async (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
-            charStore.casterDay = await buildSlotFromUploadedFiles(files, charStore.casterDay, 1);
+            charStore.casterDay = await buildSlotFromUploadedFiles(files, charStore.casterDay);
             uploadCasterDayInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
@@ -1566,7 +1694,6 @@ ${likedSummary}
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'either',
-                pickCount: 1,
                 continuationMode: 'sequel',
                 attachments: []
             };
@@ -1578,7 +1705,7 @@ ${likedSummary}
         uploadCasterNightInput.addEventListener('change', async (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
-            charStore.casterNight = await buildSlotFromUploadedFiles(files, charStore.casterNight, 1);
+            charStore.casterNight = await buildSlotFromUploadedFiles(files, charStore.casterNight);
             uploadCasterNightInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
@@ -1593,10 +1720,10 @@ ${likedSummary}
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'either',
-                pickCount: 1,
                 continuationMode: 'sequel',
                 attachments: []
             });
+            activeSelection.target = `sub:${charStore.subChars.length - 1}`;
             renderAllCharacterSlots(true);
             saveAllConfigs(false);
             showToast("新しいキャラクター欄を追加しました");
@@ -1613,8 +1740,9 @@ ${likedSummary}
                     : !confirm(`複数ファイル（${files.length}件）が選択されました。\n\n[OK] ファイルごとに別々のキャラクターとして個別追加\n[キャンセル] 1つのキャラクターにまとめて参照`);
 
                 if (bundleAsOne) {
-                    const newSlot = await buildSlotFromUploadedFiles(files, null, 1);
+                    const newSlot = await buildSlotFromUploadedFiles(files, null);
                     charStore.subChars.push(newSlot);
+                    activeSelection.target = `sub:${charStore.subChars.length - 1}`;
                     uploadSubCharsInput.value = '';
                     renderAllCharacterSlots(true);
                     saveAllConfigs(false);
@@ -1625,23 +1753,26 @@ ${likedSummary}
 
             let addedCount = 0;
             let updatedCount = 0;
+            let lastIdx = -1;
 
             for (const file of files) {
-                const newSlot = await buildSlotFromUploadedFiles([file], null, 1);
+                const newSlot = await buildSlotFromUploadedFiles([file], null);
                 const existingIdx = charStore.subChars.findIndex(c => c.fileName === file.name);
                 if (existingIdx !== -1) {
                     const prev = charStore.subChars[existingIdx];
                     newSlot.casterMode = prev.casterMode || 'either';
-                    newSlot.pickCount = normalizePickCount(prev.pickCount, 1);
                     newSlot.continuationMode = normalizeContinuationMode(prev.continuationMode);
                     charStore.subChars[existingIdx] = newSlot;
                     updatedCount++;
+                    lastIdx = existingIdx;
                 } else {
                     charStore.subChars.push(newSlot);
                     addedCount++;
+                    lastIdx = charStore.subChars.length - 1;
                 }
             }
 
+            if (lastIdx !== -1) activeSelection.target = `sub:${lastIdx}`;
             uploadSubCharsInput.value = '';
             renderAllCharacterSlots();
             saveAllConfigs(false);
@@ -1654,16 +1785,9 @@ ${likedSummary}
         function createCharacterEditorCard(slotObj, slotType, index = 0, forceOpenDetails = false) {
             const card = document.createElement('div');
             const isCasterSlot = (slotType === 'casterDay' || slotType === 'casterNight');
-            const defaultPick = slotType === 'main' ? 3 : 1;
-            const currentPick = isCasterSlot ? 1 : normalizePickCount(slotObj.pickCount, defaultPick);
-            if (!isCasterSlot) slotObj.pickCount = currentPick;
             if (!Array.isArray(slotObj.attachments)) slotObj.attachments = [];
 
-            card.className = `bg-white dark:bg-[#2C2C2E] rounded-lg p-3 border transition-opacity flex flex-col gap-2 shadow-xs ${
-                (!isCasterSlot && currentPick === 0)
-                    ? 'border-gray-200/70 dark:border-gray-800 opacity-65'
-                    : 'border-gray-200 dark:border-gray-700'
-            }`;
+            card.className = 'bg-white dark:bg-[#2C2C2E] rounded-lg p-3 border border-gray-200 dark:border-gray-700 flex flex-col gap-2 shadow-xs';
 
             const isModified = slotObj.currentContent !== slotObj.originalContent;
             const isManualEmpty = slotObj.originalContent === '' && slotObj.currentContent === '' && slotObj.attachments.length === 0;
@@ -1686,7 +1810,7 @@ ${likedSummary}
             nameInput.addEventListener('input', (e) => {
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
-                updateIndicators();
+                renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
@@ -1746,45 +1870,10 @@ ${likedSummary}
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
+            // メイン枠とサブキャラ枠のオプション行（展開スタイル・キャスター共演）
             if (!isCasterSlot) {
                 const controlsRow = document.createElement('div');
                 controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
-
-                const pickWrap = document.createElement('div');
-                pickWrap.className = 'flex items-center gap-1.5';
-                const pickLabel = document.createElement('span');
-                pickLabel.className = 'font-bold text-gray-700 dark:text-gray-200';
-                pickLabel.textContent = '🎯 回数:';
-
-                const pickSelect = document.createElement('select');
-                pickSelect.className = `px-2 py-1 rounded border text-[12px] font-semibold outline-none cursor-pointer ${
-                    currentPick === 0
-                        ? 'bg-gray-200 dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400'
-                        : 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300'
-                }`;
-
-                [
-                    { v: 0, t: '0回（出さない）' },
-                    { v: 1, t: '1回' },
-                    { v: 2, t: '2回' },
-                    { v: 3, t: '3回' }
-                ].forEach(o => {
-                    const opt = document.createElement('option');
-                    opt.value = String(o.v);
-                    opt.textContent = o.t;
-                    if (currentPick === o.v) opt.selected = true;
-                    pickSelect.appendChild(opt);
-                });
-
-                pickSelect.onchange = (e) => {
-                    slotObj.pickCount = Number(e.target.value);
-                    renderAllCharacterSlots();
-                    saveAllConfigs(false);
-                };
-
-                pickWrap.appendChild(pickLabel);
-                pickWrap.appendChild(pickSelect);
-                controlsRow.appendChild(pickWrap);
 
                 if (slotType === 'sub') {
                     const contMode = normalizeContinuationMode(slotObj.continuationMode);
@@ -1813,6 +1902,7 @@ ${likedSummary}
                     contSelect.onchange = (e) => {
                         slotObj.continuationMode = e.target.value;
                         saveAllConfigs(false);
+                        updateQuickCharOptionsUI();
                         if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
                     };
 
@@ -1887,7 +1977,7 @@ ${likedSummary}
                 try {
                     localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
                 } catch (err) {}
-                updateIndicators();
+                renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
             });
 
@@ -2022,7 +2112,7 @@ ${likedSummary}
                 subCharsContainer.innerHTML = '<div class="text-[12px] text-gray-400 py-1">未登録（「✏️ 手入力でキャラ追加」または複数ファイル選択で登録できます）</div>';
             }
 
-            updateIndicators();
+            renderMainCharacterSelector();
             if (!useCustomFinalPromptCheckbox.checked) {
                 refreshFinalPromptPreview(false);
             }
@@ -2032,11 +2122,12 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 7,
+                version: 8,
                 exportedAt: new Date().toISOString(),
                 userProfile,
                 casterShiftConfig,
                 casterWeatherLocation,
+                activeSelection,
                 charStore,
                 embeddedCommands,
                 finalPromptOverride,
@@ -2068,26 +2159,30 @@ ${likedSummary}
                 if (parsed.casterShiftConfig) {
                     casterShiftConfig = {
                         dayStart: parsed.casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
-                        nightStart: parsed.casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart,
-                        soloPickCount: normalizePickCount(parsed.casterShiftConfig.soloPickCount, 0)
+                        nightStart: parsed.casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
                     };
                     casterDayStartInput.value = casterShiftConfig.dayStart;
                     casterNightStartInput.value = casterShiftConfig.nightStart;
-                    casterSoloPickSelect.value = String(casterShiftConfig.soloPickCount);
                 }
                 if (typeof parsed.casterWeatherLocation === 'string') {
                     casterWeatherLocation = parsed.casterWeatherLocation;
                     casterWeatherLocationInput.value = casterWeatherLocation;
                 }
+                if (parsed.activeSelection) {
+                    activeSelection = {
+                        target: parsed.activeSelection.target || '',
+                        count: normalizeSlotCount(parsed.activeSelection.count, 1)
+                    };
+                }
                 if (parsed.charStore) {
-                    charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup, 3);
-                    charStore.casterDay = ensureSlotSchema(parsed.charStore.casterDay, 0);
-                    charStore.casterNight = ensureSlotSchema(parsed.charStore.casterNight, 0);
+                    charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup);
+                    charStore.casterDay = ensureSlotSchema(parsed.charStore.casterDay);
+                    charStore.casterNight = ensureSlotSchema(parsed.charStore.casterNight);
                     if (!charStore.casterDay && !charStore.casterNight && parsed.charStore.caster) {
-                        charStore.casterDay = ensureSlotSchema(parsed.charStore.caster, 0);
+                        charStore.casterDay = ensureSlotSchema(parsed.charStore.caster);
                     }
                     charStore.subChars = Array.isArray(parsed.charStore.subChars)
-                        ? parsed.charStore.subChars.map(s => ensureSlotSchema(s, 1))
+                        ? parsed.charStore.subChars.map(s => ensureSlotSchema(s))
                         : [];
                 }
                 if (parsed.embeddedCommands) {
@@ -2518,7 +2613,75 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 1: 動的スロット構築＆Geminiマルチモーダル生成
+        // JSONサニタイズ＆抽出（生の改行コード・制御文字対策）
+        // ==========================================
+        function sanitizeJsonStringNewlines(jsonStr) {
+            let result = '';
+            let inString = false;
+            let escaped = false;
+
+            for (let i = 0; i < jsonStr.length; i++) {
+                const ch = jsonStr[i];
+                if (escaped) {
+                    result += ch;
+                    escaped = false;
+                    continue;
+                }
+                if (ch === '\\') {
+                    result += ch;
+                    escaped = true;
+                    continue;
+                }
+                if (ch === '"') {
+                    inString = !inString;
+                    result += ch;
+                    continue;
+                }
+                if (inString) {
+                    if (ch === '\n') {
+                        result += '\\n';
+                        continue;
+                    }
+                    if (ch === '\r') {
+                        // \r\n の場合は \r を無視して次の \n で \\n にする
+                        if (jsonStr[i + 1] !== '\n') {
+                            result += '\\n';
+                        }
+                        continue;
+                    }
+                    if (ch === '\t') {
+                        result += '\\t';
+                        continue;
+                    }
+                    const code = ch.charCodeAt(0);
+                    if (code < 0x20) {
+                        result += '\\u' + code.toString(16).padStart(4, '0');
+                        continue;
+                    }
+                }
+                result += ch;
+            }
+            return result;
+        }
+
+        function extractJsonArray(text) {
+            let cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const firstBracket = cleaned.indexOf('[');
+            const lastBracket = cleaned.lastIndexOf(']');
+            if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+                cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+            }
+            try {
+                return JSON.parse(cleaned);
+            } catch (firstErr) {
+                // 文字列リテラル内の生の改行・制御文字をエスケープして再パース
+                const sanitized = sanitizeJsonStringNewlines(cleaned);
+                return JSON.parse(sanitized);
+            }
+        }
+
+        // ==========================================
+        // Step 1: 選択中1キャラクター枠でGemini生成
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -2533,13 +2696,8 @@ ${likedSummary}
             const built = buildFinalRequestPayloadData(targetSession.mood);
             const isOverridden = useCustomFinalPromptCheckbox.checked;
 
-            if (!isOverridden && built.totalSlots === 0) {
-                showError("生成する枠数が0件になっています。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」を開き、いずれかのキャラクター（メイン枠・キャスター単体枠・他キャラ枠）の回数を1回以上に設定してください。");
-                return;
-            }
-
-            if (!isOverridden && normalizePickCount(casterShiftConfig.soloPickCount, 0) > 0 && !resolveActiveCasterContext().selectedSlot) {
-                showError("キャスター単体番組枠が1回以上に設定されていますが、昼担当・夜担当のどちらにもキャスター設定が登録されていません。");
+            if (!isOverridden && (!activeSelection.target || built.totalSlots === 0)) {
+                showError("登場するキャラクターが選択されていません。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」からキャラクターを登録し、メイン画面のプルダウンから選択してください。");
                 return;
             }
 
@@ -2558,7 +2716,7 @@ ${likedSummary}
 
             const loadingLabel = isOverridden
                 ? '手動固定プロンプトでトピック生成中...'
-                : `全${built.totalSlots}枠のトピックを生成中...`;
+                : `選択中キャラでトピック生成中（${built.totalSlots}件）...`;
 
             targetSession.isProcessing = true;
             updateGenerateButtonState(true, loadingLabel);
@@ -2586,7 +2744,8 @@ ${likedSummary}
                         parts: [{ text: finalSystemText }]
                     },
                     generationConfig: {
-                        temperature: 0.78
+                        temperature: 0.78,
+                        responseMimeType: "application/json"
                     },
                     safetySettings: [
                         { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
@@ -2660,16 +2819,6 @@ ${likedSummary}
             }
         }
 
-        function extractJsonArray(text) {
-            let cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-            const firstBracket = cleaned.indexOf('[');
-            const lastBracket = cleaned.lastIndexOf(']');
-            if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
-                cleaned = cleaned.slice(firstBracket, lastBracket + 1);
-            }
-            return JSON.parse(cleaned);
-        }
-
         // ==========================================
         // Step 2: 後付け日英対訳生成
         // ==========================================
@@ -2704,6 +2853,7 @@ Translate each Japanese dialogue/narration block in the provided JSON array into
 CRITICAL RULES:
 - Return ONLY a valid JSON array matching the exact length and 'index' order of the input.
 - Each object must have: { "index": number, "en": "English translation" }.
+- Escape any newlines inside strings as \\n (never output raw unescaped newlines inside JSON strings).
 - Do not skip or merge any blocks.`;
 
                 const payload = {
@@ -2824,7 +2974,7 @@ CRITICAL RULES:
             resultsContainer.innerHTML = '';
             if (!session.topics || session.topics.length === 0) return;
 
-            outputSectionHeading.textContent = `生成トピック（全${session.topics.length}枠）`;
+            outputSectionHeading.textContent = `生成トピック（全${session.topics.length}件）`;
 
             if (session.usedModel) {
                 usedModelBadge.textContent = session.usedModel;
@@ -2969,8 +3119,10 @@ CRITICAL RULES:
             } else {
                 generateBtn.disabled = false;
                 generateBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                const total = getTotalPlannedSlots();
-                generateBtnText.textContent = total > 0 ? `${total}つの話題を生成する` : '話題を生成する（キャラ未選択）';
+                const count = normalizeSlotCount(activeSelection.count, 1);
+                generateBtnText.textContent = activeSelection.target
+                    ? `選択中のキャラで話題を生成する（${count}件）`
+                    : '話題を生成する（キャラ未選択）';
                 loadingSpinner.classList.add('hidden');
             }
         }
@@ -3135,7 +3287,7 @@ CRITICAL RULES:
 
             // 30秒ごとに現在時刻と昼夜シフト表示を自動更新
             setInterval(() => {
-                updateCasterShiftHeaderLabels();
+                renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) {
                     refreshFinalPromptPreview(false);
                 }
