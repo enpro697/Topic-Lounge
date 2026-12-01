@@ -2613,7 +2613,7 @@ ${likedSummary}
         }
 
         // ==========================================
-        // JSONサニタイズ＆抽出（生の改行コード・制御文字対策）
+        // JSONサニタイズ＆抽出（生の改行コード・末尾カンマ対策）
         // ==========================================
         function sanitizeJsonStringNewlines(jsonStr) {
             let result = '';
@@ -2643,7 +2643,6 @@ ${likedSummary}
                         continue;
                     }
                     if (ch === '\r') {
-                        // \r\n の場合は \r を無視して次の \n で \\n にする
                         if (jsonStr[i + 1] !== '\n') {
                             result += '\\n';
                         }
@@ -2674,8 +2673,8 @@ ${likedSummary}
             try {
                 return JSON.parse(cleaned);
             } catch (firstErr) {
-                // 文字列リテラル内の生の改行・制御文字をエスケープして再パース
-                const sanitized = sanitizeJsonStringNewlines(cleaned);
+                const sanitized = sanitizeJsonStringNewlines(cleaned)
+                    .replace(/,\s*([}\]])/g, '$1');
                 return JSON.parse(sanitized);
             }
         }
@@ -2745,7 +2744,32 @@ ${likedSummary}
                     },
                     generationConfig: {
                         temperature: 0.78,
-                        responseMimeType: "application/json"
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    slotNumber: { type: "INTEGER" },
+                                    categoryBadge: { type: "STRING" },
+                                    characterLabel: { type: "STRING" },
+                                    topicTitle: { type: "STRING" },
+                                    topicSummary: { type: "STRING" },
+                                    blocks: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                speaker: { type: "STRING" },
+                                                jp: { type: "STRING" }
+                                            },
+                                            required: ["speaker", "jp"]
+                                        }
+                                    }
+                                },
+                                required: ["slotNumber", "categoryBadge", "characterLabel", "topicTitle", "topicSummary", "blocks"]
+                            }
+                        }
                     },
                     safetySettings: [
                         { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
