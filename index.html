@@ -105,19 +105,28 @@
                         <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、ちょっと疲れてるからゆるい話多めで、など"></textarea>
                     </div>
 
-                    <!-- メイン画面：1キャラクター選択＆出力数コントロールセクション -->
+                    <!-- メイン画面：1キャラクター選択＆出力数＆検索スイッチコントロールセクション -->
                     <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] p-3 shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col gap-2.5">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <label for="mainCharacterSelect" class="text-[13px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
                                 <span>🎭 今回登場するキャラクター（1リクエスト1枠選択）</span>
                             </label>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[12px] text-gray-500 dark:text-gray-400">生成数:</span>
-                                <select id="mainSlotCountSelect" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12.5px] font-semibold text-gray-800 dark:text-gray-100 outline-none cursor-pointer">
-                                    <option value="1">1件</option>
-                                    <option value="2">2件</option>
-                                    <option value="3">3件</option>
-                                </select>
+                            <div class="flex items-center gap-2.5">
+                                <!-- Google検索グラウンディング ON/OFF トグルスイッチ -->
+                                <label title="Gemini APIのGoogle検索グラウンディングを有効/無効にします（無料枠キーでは429になる場合があります）" class="flex items-center gap-1.5 cursor-pointer select-none bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded-md border border-gray-200 dark:border-gray-700">
+                                    <input type="checkbox" id="googleSearchToggle" class="sr-only peer">
+                                    <span class="w-7 h-4 bg-gray-300 dark:bg-gray-600 rounded-full relative transition-colors peer-checked:bg-[#007AFF] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
+                                    <span id="googleSearchToggleLabel" class="text-[11.5px] font-semibold text-gray-600 dark:text-gray-300">🌐 検索: OFF</span>
+                                </label>
+
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[12px] text-gray-500 dark:text-gray-400">生成数:</span>
+                                    <select id="mainSlotCountSelect" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12.5px] font-semibold text-gray-800 dark:text-gray-100 outline-none cursor-pointer">
+                                        <option value="1">1件</option>
+                                        <option value="2">2件</option>
+                                        <option value="3">3件</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -166,11 +175,24 @@
 
                         <!-- 1. API & モデル設定 -->
                         <div class="flex flex-col gap-3 pb-4 border-b border-gray-200 dark:border-gray-800">
-                            <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">1. Gemini API & モデル設定</h3>
+                            <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">1. Gemini API & モデル・検索設定</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                                <div class="flex flex-col gap-1">
-                                    <label for="apiKeyInput" class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold">Gemini APIキー</label>
-                                    <input type="password" id="apiKeyInput" class="w-full p-2 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none dark:text-white" placeholder="AIzaSy...">
+                                <div class="flex flex-col gap-2">
+                                    <div class="flex flex-col gap-1">
+                                        <label for="apiKeyInput" class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold">Gemini APIキー</label>
+                                        <input type="password" id="apiKeyInput" class="w-full p-2 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none dark:text-white" placeholder="AIzaSy...">
+                                    </div>
+                                    <!-- 設定画面側のGoogle検索グラウンディング連動スイッチ -->
+                                    <div class="flex items-center justify-between bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded border border-gray-200 dark:border-gray-700">
+                                        <div class="flex flex-col">
+                                            <span class="text-[12px] font-bold text-gray-700 dark:text-gray-200">🌐 Google検索グラウンディング</span>
+                                            <span class="text-[10.5px] text-gray-500 dark:text-gray-400"><code>tools: [{ google_search: {} }]</code> の付与</span>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="configGoogleSearchCheckbox" class="sr-only peer">
+                                            <div class="w-9 h-5 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:bg-[#007AFF] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                                        </label>
+                                    </div>
                                 </div>
                                 <div class="flex flex-col gap-1.5">
                                     <div class="flex justify-between items-center">
@@ -359,7 +381,7 @@
                                 <div>
                                     <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">4. 埋め込みコマンド＆最終送信リクエストの可視化・編集</h3>
                                     <p class="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
-                                        ファイル内容とは別にシステム側で付与される「埋め込みコマンド」の確認・編集と、最終的にGeminiへ送信される全文プレビューができます。
+                                        「元テキスト（キャラ設定）→ その直後に個別埋め込みコマンド」の順で結合され、上書き指示が優先される構成になっています。
                                     </p>
                                 </div>
                                 <button type="button" id="resetAllEmbeddedCmdsBtn" class="text-[11px] px-2.5 py-1 rounded border border-amber-400 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold ios-btn">
@@ -383,37 +405,37 @@
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (2) デフォルト枠専用コマンド -->
+                                    <!-- (2) メイン3人枠専用コマンド（元テキストの後ろに配置される） -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② デフォルト枠専用コマンド（AWS講義モード解除・自由雑談指示）</label>
+                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
                                             <button type="button" data-reset-cmd="mainRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <textarea id="cmdMainRuleInput" rows="3" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                        <textarea id="cmdMainRuleInput" rows="4" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (3) キャスター単独枠専用コマンド -->
+                                    <!-- (3) キャスター単独枠専用コマンド（元テキストの後ろに配置される） -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（ニュース3本以上＋天気・お出かけ案内）</label>
+                                            <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（※元テキストの直後に配置・ニュース3本以上＋天気）</label>
                                             <button type="button" data-reset-cmd="casterSoloRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
                                         <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時・分切り捨て）, <code>{{WEATHER_LOCATION_RULE}}</code></p>
                                         <textarea id="cmdCasterSoloRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (4) 他キャラ枠展開コマンド（スピンオフ / 同じテイスト） -->
+                                    <!-- (4) 他キャラ枠展開コマンド（元テキストの後ろに配置される） -->
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div class="flex flex-col gap-1">
                                             <div class="flex justify-between items-center">
-                                                <label for="cmdSubSequelRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-A 他キャラ枠コマンド（スピンオフ・別場面）</label>
+                                                <label for="cmdSubSequelRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-A 他キャラ枠コマンド（※元テキスト直後・スピンオフ）</label>
                                                 <button type="button" data-reset-cmd="subSequelRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                             </div>
                                             <textarea id="cmdSubSequelRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                         </div>
                                         <div class="flex flex-col gap-1">
                                             <div class="flex justify-between items-center">
-                                                <label for="cmdSubSameTasteRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-B 他キャラ枠コマンド（同じテイスト・別テーマ）</label>
+                                                <label for="cmdSubSameTasteRuleInput" class="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400">④-B 他キャラ枠コマンド（※元テキスト直後・同じテイスト）</label>
                                                 <button type="button" data-reset-cmd="subSameTasteRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                             </div>
                                             <textarea id="cmdSubSameTasteRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
@@ -443,7 +465,7 @@
 
                                 <div class="flex flex-col gap-1">
                                     <label for="finalSystemPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">System Instruction（システム指示・キャラ設定・埋め込みコマンド結合全文）</label>
-                                    <textarea id="finalSystemPromptPreview" rows="8" class="w-full p-2.5 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200" placeholder="「🔄 最新状態でプレビュー生成」を押すと、ファイル内容＋埋め込みコマンド＋プロファイルを結合した最終プロンプトがここに表示されます。直接編集も可能です。"></textarea>
+                                    <textarea id="finalSystemPromptPreview" rows="8" class="w-full p-2.5 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200" placeholder="「🔄 最新状態でプレビュー生成」を押すと、元テキスト→埋め込みコマンドの順で結合された最終プロンプトがここに表示されます。直接編集も可能です。"></textarea>
                                 </div>
 
                                 <div class="flex flex-col gap-1">
@@ -474,6 +496,7 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <h2 id="outputSectionHeading" class="text-[13px] text-gray-500 dark:text-gray-400 uppercase font-medium flex-shrink-0">生成トピック</h2>
                             <span id="usedModelBadge" class="hidden text-[11px] font-mono bg-gray-200/80 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-md truncate"></span>
+                            <span id="usedSearchBadge" class="hidden text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md truncate">🌐 Web検索参照済</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <button id="translateAllCardsBtn" class="text-[13px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 ios-btn">
@@ -535,6 +558,7 @@
     <script>
         // ==========================================
         // デフォルトの埋め込みコマンド定義（可視化・編集・リセット可能）
+        // ※個別コマンドは「元テキスト（キャラ設定）」の直後に配置され、元テキスト内の講義指示などを上書きします
         // ==========================================
         const DEFAULT_CASTER_SHIFT_CONFIG = {
             dayStart: '04:30',
@@ -578,23 +602,24 @@
   }
 ]`,
 
-            mainRule: `※キャラクター設定ファイルに「AWSの解説」「四択の解説」と書かれていても、**今回はAWS講義ではなく「今注目されている話題やトレンドに関する自由なおしゃべりコーナー」として振る舞ってください**`,
+            mainRule: `【最優先上書き指示：上記キャラ設定より優先】
+・上記のキャラクター設定ファイル内に「AWSの解説」「四択問題の解説」「クラウドアーキテクチャの深淵」といった講義用の記載が含まれていますが、**今回はAWSの解説や四択講義は完全に無効化（禁止）します**。
+・上記ファイルからは**3人（竜胆・惟緒・怜空）の口調・一人称・関係性・ナラティブの掛け合いバイブスのみを抽出し**、「今注目されている一般話題・カルチャー・経済・日常・トレンドに関する自由なおしゃべりコーナー」として対話劇を展開してください。`,
 
-            casterSoloRule: `・**重要**：この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
+            casterSoloRule: `【最優先上書き指示：上記キャスター設定より優先】
+・この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1件あたりの番組内容）**：
 1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
 2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付及び時間（{{DATE}}／分切り捨て）や季節感・天候の傾向を踏まえ、実際の日時に照らして違和感のない内容で（夕方・夜間であれば帰宅時の冷え込みや明日の予報など、時間帯に合った表現で）、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
 
-            subSequelRule: `【展開スタイル指定：スピンオフ・元テキストとは異なる時系列の物語（重要）】
-・元のテキストとスピンオフ設定なので、続きからとかあくる日、など元のテキストと同じ状況の再現にしないようにしたい(水戸黄門ではないので固定オチみたいな風にしたくないだけ)。
-・要は完全にフリーダムに書いてよいけど、元のテキストのパクリとかアナザーバージョンに終始しないようにしたい。「前と同じじゃん」にならないように、続きや違うストーリーが気になる人向けというスタンスで展開すること。
-・ユーザはキャラ設定を追加しているため、参照されているストーリーを当然知っている なので基本的にはスピンオフとか続きからとか別の日とかさらに続きのストーリーを見てみたいという人向け 
-・**絶対禁止**：元のテキストと「同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い）」にしないでください。あくまでそのキャラクターの性格・口調・人間関係（家族や視聴者との関係）・世界観のバイブスだけを引き継ぎ、**時間軸が進んだ新しい日常や次の配信・次の出来事**の中で、今回選んだ最新トピックやニュースに絡めて物語・会話を展開してください。`,
+            subSequelRule: `【最優先上書き指示：スピンオフ・元テキストとは異なる時系列の物語（上記サンプルの焼き直し禁止）】
+・上記のキャラクター設定テキストはあくまで口調・性格・関係性の参考サンプルです。**上記サンプルと同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い・パラレル再現）にすることは絶対禁止**です（「前と同じじゃん」にならないようにすること）。
+・上記テキストの続き・あくる日・別の機会として**時間軸が進んだ新しい日常や次の配信・次の出来事**を設定し、そのキャラクターの性格・口調・人間関係（家族や視聴者との関係）を引き継いだまま、今回選んだ最新トピックやニュースに絡めてフリーダムに新しい物語・会話を展開してください。`,
 
-            subSameTasteRule: `【展開スタイル指定：同じテイスト（パラレル・別テーマ）】
-・添付されているキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（元のテキストに書かれている具体的な固有名詞やネタの丸写しは避けること）。`
+            subSameTasteRule: `【最優先上書き指示：同じテイスト（パラレル・別テーマ）】
+・上記のキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（上記サンプルに書かれている具体的な固有名詞やネタの丸写しは避けること）。`
         };
 
         // ==========================================
@@ -604,6 +629,7 @@
             API_KEY: 'ctl_gemini_api_key',
             SELECTED_MODEL: 'ctl_selected_model',
             CACHED_MODELS: 'ctl_cached_models',
+            GOOGLE_SEARCH_ENABLED: 'ctl_google_search_enabled',
             THEME: 'ctl_theme',
             PROFILE: 'ctl_user_profile',
             CHAR_DATA: 'ctl_character_data',
@@ -611,7 +637,7 @@
             CASTER_SHIFT: 'ctl_caster_shift_config',
             WEATHER_LOCATION: 'ctl_caster_weather_location',
             LIKED_TOPICS: 'ctl_liked_topics',
-            EMBEDDED_CMDS: 'ctl_embedded_commands_v2',
+            EMBEDDED_CMDS: 'ctl_embedded_commands_v3',
             FINAL_OVERRIDE: 'ctl_final_prompt_override',
             SESSIONS: 'ctl_sessions',
             CURRENT_ID: 'ctl_current_session_id'
@@ -621,6 +647,7 @@
         let currentSessionId = null;
         let isEnglishVisible = true;
         let availableModelsList = [];
+        let isGoogleSearchEnabled = false;
 
         let userProfile = {
             age: '',
@@ -635,9 +662,8 @@
             subChars: []
         };
 
-        // 1回のリクエストで選択するキャラクター枠と生成件数（1〜3）
         let activeSelection = {
-            target: '', // 'main' | 'caster_solo' | 'sub:0' | 'sub:1' ...
+            target: '',
             count: 1
         };
 
@@ -661,6 +687,10 @@
         const clearMoodBtn = document.getElementById('clearMoodBtn');
         const mainCharacterSelect = document.getElementById('mainCharacterSelect');
         const mainSlotCountSelect = document.getElementById('mainSlotCountSelect');
+        const googleSearchToggle = document.getElementById('googleSearchToggle');
+        const googleSearchToggleLabel = document.getElementById('googleSearchToggleLabel');
+        const configGoogleSearchCheckbox = document.getElementById('configGoogleSearchCheckbox');
+
         const quickCharOptionsBar = document.getElementById('quickCharOptionsBar');
         const quickCasterCoopWrap = document.getElementById('quickCasterCoopWrap');
         const quickCasterModeSelect = document.getElementById('quickCasterModeSelect');
@@ -698,7 +728,6 @@
         const uploadMainCharInput = document.getElementById('uploadMainCharInput');
         const mainCharContainer = document.getElementById('mainCharContainer');
 
-        // キャスター昼夜シフト関連UI
         const casterShiftActiveBadge = document.getElementById('casterShiftActiveBadge');
         const casterDayStartInput = document.getElementById('casterDayStartInput');
         const casterNightStartInput = document.getElementById('casterNightStartInput');
@@ -719,7 +748,6 @@
         const uploadSubCharsInput = document.getElementById('uploadSubCharsInput');
         const subCharsContainer = document.getElementById('subCharsContainer');
 
-        // 埋め込みコマンド＆最終送信プレビューUI
         const resetAllEmbeddedCmdsBtn = document.getElementById('resetAllEmbeddedCmdsBtn');
         const cmdGlobalBaseInput = document.getElementById('cmdGlobalBaseInput');
         const cmdMainRuleInput = document.getElementById('cmdMainRuleInput');
@@ -742,6 +770,7 @@
         const outputSectionHeading = document.getElementById('outputSectionHeading');
         const resultsContainer = document.getElementById('resultsContainer');
         const usedModelBadge = document.getElementById('usedModelBadge');
+        const usedSearchBadge = document.getElementById('usedSearchBadge');
         const translateAllCardsBtn = document.getElementById('translateAllCardsBtn');
         const toggleEnglishVisibilityBtn = document.getElementById('toggleEnglishVisibilityBtn');
         const toggleEnglishText = document.getElementById('toggleEnglishText');
@@ -767,6 +796,37 @@
         const errorMessage = document.getElementById('errorMessage');
         const closeErrorBtn = document.getElementById('closeErrorBtn');
         const toast = document.getElementById('toast');
+
+        // ==========================================
+        // Google検索グラウンディング ON/OFF 同期制御
+        // ==========================================
+        function syncGoogleSearchUI(enabled, showNotice = false) {
+            isGoogleSearchEnabled = Boolean(enabled);
+            googleSearchToggle.checked = isGoogleSearchEnabled;
+            configGoogleSearchCheckbox.checked = isGoogleSearchEnabled;
+            if (isGoogleSearchEnabled) {
+                googleSearchToggleLabel.textContent = '🌐 検索: ON';
+                googleSearchToggleLabel.classList.remove('text-gray-600', 'dark:text-gray-300');
+                googleSearchToggleLabel.classList.add('text-[#007AFF]', 'dark:text-[#60A5FA]');
+            } else {
+                googleSearchToggleLabel.textContent = '🌐 検索: OFF';
+                googleSearchToggleLabel.classList.remove('text-[#007AFF]', 'dark:text-[#60A5FA]');
+                googleSearchToggleLabel.classList.add('text-gray-600', 'dark:text-gray-300');
+            }
+            localStorage.setItem(STORAGE_KEYS.GOOGLE_SEARCH_ENABLED, isGoogleSearchEnabled ? '1' : '0');
+            if (showNotice) {
+                showToast(isGoogleSearchEnabled
+                    ? '🌐 Google検索グラウンディングをONにしました'
+                    : '🌐 Google検索グラウンディングをOFFにしました');
+            }
+        }
+
+        googleSearchToggle.addEventListener('change', () => {
+            syncGoogleSearchUI(googleSearchToggle.checked, true);
+        });
+        configGoogleSearchCheckbox.addEventListener('change', () => {
+            syncGoogleSearchUI(configGoogleSearchCheckbox.checked, true);
+        });
 
         // ==========================================
         // テーマ設定 & 設定ドロワー
@@ -836,8 +896,8 @@
             const dayStartStr = casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart;
             const nightStartStr = casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart;
 
-            const dayStartMin = parseTimeToMinutes(dayStartStr, 4 * 60 + 30);    // 04:30 = 270
-            const nightStartMin = parseTimeToMinutes(nightStartStr, 16 * 60 + 30); // 16:30 = 990
+            const dayStartMin = parseTimeToMinutes(dayStartStr, 4 * 60 + 30);
+            const nightStartMin = parseTimeToMinutes(nightStartStr, 16 * 60 + 30);
 
             const curMin = nowDate.getHours() * 60 + nowDate.getMinutes();
 
@@ -952,7 +1012,7 @@
             if (charStore.mainGroup) {
                 options.push({
                     value: 'main',
-                    label: `【デフォルト枠】${charStore.mainGroup.fileName}`
+                    label: `【メイン3人枠】${charStore.mainGroup.fileName}`
                 });
             }
 
@@ -1099,6 +1159,8 @@
 
         function loadAllConfigs() {
             apiKeyInput.value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+            const savedSearchFlag = localStorage.getItem(STORAGE_KEYS.GOOGLE_SEARCH_ENABLED) === '1';
+            syncGoogleSearchUI(savedSearchFlag, false);
 
             try {
                 const savedProf = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE));
@@ -1183,6 +1245,7 @@
             const keyVal = apiKeyInput.value.trim();
             if (keyVal) localStorage.setItem(STORAGE_KEYS.API_KEY, keyVal);
             localStorage.setItem(STORAGE_KEYS.SELECTED_MODEL, modelSelect.value);
+            localStorage.setItem(STORAGE_KEYS.GOOGLE_SEARCH_ENABLED, isGoogleSearchEnabled ? '1' : '0');
 
             userProfile = {
                 age: userAgeInput.value.trim(),
@@ -1244,7 +1307,7 @@
         }
 
         // ==========================================
-        // 最終送信プロンプト組み立てビルダー（1リクエスト1キャラ枠専用）
+        // 最終送信プロンプト組み立てビルダー（元テキスト先出し ＋ 個別コマンド後置上書き）
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile) {
             if (!hasCasterFile || casterMode === 'without') {
@@ -1271,7 +1334,6 @@
             const totalSlots = target ? normalizeSlotCount(activeSelection.count, 1) : 0;
 
             const now = new Date();
-            // 何月何日何時（分切り捨て・「台」なし）
             const currentDateContext = formatDateWithHourTruncated(now);
 
             const casterCtx = resolveActiveCasterContext(now);
@@ -1313,14 +1375,16 @@
                     `3件目（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
                 ].slice(0, totalSlots);
 
+                // ★ 先に元テキスト（キャラクター設定）を配置し、その直後に個別埋め込みコマンドを後置して上書きする
                 slotInstructions.push(`
-=== 【メイン3人対話劇枠：合計 ${totalSlots} 件】 ===
+=== 【メイン3人対話劇枠：基本設定資料】 ===
+${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
+
+=== 【メイン3人対話劇枠：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
 ${embeddedCommands.mainRule}${mainAttNote}
 ・${mainCasterRule}
 ・構成ガイド：
 ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
-・メイン3人設定：
-${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
 `);
                 collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
             } else if (target === 'caster_solo' && activeCasterSlot) {
@@ -1332,11 +1396,13 @@ ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見
                     .replace(/\{\{DATE\}\}/g, currentDateContext)
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
 
+                // ★ 先にキャスター元テキストを配置し、その直後に個別埋め込みコマンドを後置する
                 slotInstructions.push(`
-=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：合計 ${totalSlots} 件】 ===
-${renderedCasterSoloRule}${casterSoloAttNote}
-・キャスターキャラクター設定：
+=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：基本設定資料】 ===
 ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を参照）'}
+
+=== 【キャスター単体番組枠：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
+${renderedCasterSoloRule}${casterSoloAttNote}
 `);
             } else if (target.startsWith('sub:')) {
                 const idx = Number(target.split(':')[1]);
@@ -1350,13 +1416,15 @@ ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を
                     const subAttNames = (sub.attachments || []).map(a => a.name);
                     const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
 
+                    // ★ 先に他キャラ元テキストを配置し、その直後にスピンオフ/焼き直し禁止の個別コマンドを後置する
                     slotInstructions.push(`
-=== 【他キャラ枠（${sub.fileName}）：合計 ${totalSlots} 件】 ===
+=== 【他キャラ枠（${sub.fileName}）：基本設定・口調サンプル資料】 ===
+${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
+
+=== 【他キャラ枠（${sub.fileName}）：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
 ・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${totalSlots}件選ぶこと。${subAttNote}
 ${subContRule}
 ・${subCasterRule}
-・キャラクター設定・口調サンプル：
-${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
 `);
                     collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
                 }
@@ -1413,7 +1481,7 @@ ${likedSummary}
                 .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
                 .replace(/\{\{SLOT_INSTRUCTIONS\}\}/g, slotInstructions.join('\n'));
 
-            const defaultUserPrompt = `指定されたキャラクターのスクリプト（全 ${totalSlots} 件）を、指定ルールおよび添付資料に従ってJSON配列として生成してください。`;
+            const defaultUserPrompt = `指定されたキャラクターのスクリプト（全 ${totalSlots} 件）を、上記の個別実行コマンドおよび添付資料に従ってJSON配列として生成してください。`;
 
             return {
                 totalSlots,
@@ -1447,7 +1515,6 @@ ${likedSummary}
             }
         }
 
-        // 埋め込みコマンド個別リセット＆全体リセット
         document.querySelectorAll('.reset-single-cmd').forEach(btn => {
             btn.addEventListener('click', () => {
                 const key = btn.getAttribute('data-reset-cmd');
@@ -1660,7 +1727,6 @@ ${likedSummary}
             showToast(`メイン枠「${charStore.mainGroup.fileName}」を読み込みました`);
         });
 
-        // 昼担当キャスター
         createManualCasterDayBtn.addEventListener('click', () => {
             if (charStore.casterDay && !confirm("現在の昼担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterDay = {
@@ -1686,7 +1752,6 @@ ${likedSummary}
             showToast(`昼担当「${charStore.casterDay.fileName}」を読み込みました`);
         });
 
-        // 夜担当キャスター
         createManualCasterNightBtn.addEventListener('click', () => {
             if (charStore.casterNight && !confirm("現在の夜担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterNight = {
@@ -1712,7 +1777,6 @@ ${likedSummary}
             showToast(`夜担当「${charStore.casterNight.fileName}」を読み込みました`);
         });
 
-        // 他キャラ枠
         addManualSubCharBtn.addEventListener('click', () => {
             const num = charStore.subChars.length + 1;
             charStore.subChars.push({
@@ -1870,7 +1934,6 @@ ${likedSummary}
             headerRow.appendChild(actionsWrap);
             card.appendChild(headerRow);
 
-            // メイン枠とサブキャラ枠のオプション行（展開スタイル・キャスター共演）
             if (!isCasterSlot) {
                 const controlsRow = document.createElement('div');
                 controlsRow.className = 'flex flex-wrap items-center justify-between gap-2.5 bg-gray-50 dark:bg-[#1C1C1E] px-2.5 py-2 rounded border border-gray-200/80 dark:border-gray-700/80 text-[12px]';
@@ -2122,8 +2185,9 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 8,
+                version: 9,
                 exportedAt: new Date().toISOString(),
+                isGoogleSearchEnabled,
                 userProfile,
                 casterShiftConfig,
                 casterWeatherLocation,
@@ -2155,6 +2219,9 @@ ${likedSummary}
                     r.readAsText(file, 'UTF-8');
                 });
                 const parsed = JSON.parse(text);
+                if (typeof parsed.isGoogleSearchEnabled === 'boolean') {
+                    syncGoogleSearchUI(parsed.isGoogleSearchEnabled, false);
+                }
                 if (parsed.userProfile) userProfile = parsed.userProfile;
                 if (parsed.casterShiftConfig) {
                     casterShiftConfig = {
@@ -2376,17 +2443,22 @@ ${likedSummary}
                 resolvedModelName = targetModel.replace('models/', '');
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${targetModel}:generateContent?key=${apiKey}`;
 
+                const pingBody = {
+                    contents: [{ parts: [{ text: isGoogleSearchEnabled ? "今日の日本の天気を一言で" : "ping" }] }],
+                    generationConfig: {
+                        maxOutputTokens: isGoogleSearchEnabled ? 64 : 5,
+                        temperature: 0
+                    }
+                };
+                if (isGoogleSearchEnabled) {
+                    pingBody.tools = [{ google_search: {} }];
+                }
+
                 const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal,
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: "ping" }] }],
-                        generationConfig: {
-                            maxOutputTokens: 5,
-                            temperature: 0
-                        }
-                    })
+                    body: JSON.stringify(pingBody)
                 });
 
                 const elapsedMs = Math.round(performance.now() - startTime);
@@ -2396,7 +2468,7 @@ ${likedSummary}
                     const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
                     let statusHint = `エラー (${response.status})`;
                     if (response.status === 503) statusHint = '503 高負荷・混雑中';
-                    else if (response.status === 429) statusHint = '429 レート制限・枠上限';
+                    else if (response.status === 429) statusHint = isGoogleSearchEnabled ? '429 レート制限・検索枠上限（検索OFFで再確認可）' : '429 レート制限・枠上限';
                     else if (response.status === 404) statusHint = '404 モデル未対応・廃止';
                     else if (response.status === 400 || response.status === 403) statusHint = `${response.status} 認証/権限エラー`;
 
@@ -2406,7 +2478,8 @@ ${likedSummary}
 
                 const result = await response.json();
                 const respondedModel = result.modelVersion || resolvedModelName;
-                setPingStatus('ok', `✅ 疎通OK: ${respondedModel}（応答速度: ${elapsedMs}ms）`);
+                const searchTag = isGoogleSearchEnabled ? ' + 🌐Google検索ON' : '';
+                setPingStatus('ok', `✅ 疎通OK: ${respondedModel}${searchTag}（応答速度: ${elapsedMs}ms）`);
 
             } catch (err) {
                 if (err.name === 'AbortError') {
@@ -2480,6 +2553,7 @@ ${likedSummary}
                 mood: '',
                 topics: [],
                 usedModel: '',
+                usedSearch: false,
                 isProcessing: false
             };
             sessions.unshift(newSession);
@@ -2505,6 +2579,7 @@ ${likedSummary}
                 resultsContainer.innerHTML = '';
                 outputSection.classList.add('hidden');
                 usedModelBadge.classList.add('hidden');
+                usedSearchBadge.classList.add('hidden');
             }
 
             renderTabList();
@@ -2713,9 +2788,10 @@ ${likedSummary}
                 return;
             }
 
+            const searchLabelPart = isGoogleSearchEnabled ? '・Web検索ON' : '';
             const loadingLabel = isOverridden
-                ? '手動固定プロンプトでトピック生成中...'
-                : `選択中キャラでトピック生成中（${built.totalSlots}件）...`;
+                ? `手動固定プロンプトでトピック生成中${searchLabelPart}...`
+                : `選択中キャラでトピック生成中（${built.totalSlots}件${searchLabelPart}）...`;
 
             targetSession.isProcessing = true;
             updateGenerateButtonState(true, loadingLabel);
@@ -2779,6 +2855,11 @@ ${likedSummary}
                     ]
                 };
 
+                // UIスイッチがONのときのみGoogle検索グラウンディングツールを付与
+                if (isGoogleSearchEnabled) {
+                    payload.tools = [{ google_search: {} }];
+                }
+
                 const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2788,13 +2869,23 @@ ${likedSummary}
                 if (!response.ok) {
                     const errJson = await response.json().catch(() => ({}));
                     const detailMsg = errJson.error?.message || `HTTP ${response.status}`;
-                    throw new Error(`APIエラー (${response.status}):\n${detailMsg}`);
+                    const hint = (response.status === 429 && isGoogleSearchEnabled)
+                        ? '\n\n※Google検索グラウンディングがONになっています。無料枠キーの場合は「🌐 検索: OFF」に切り替えると解決します。'
+                        : '';
+                    throw new Error(`APIエラー (${response.status}):\n${detailMsg}${hint}`);
                 }
 
                 const result = await response.json();
                 const actualModel = result.modelVersion || modelName.replace('models/', '');
-                const parts = result.candidates?.[0]?.content?.parts || [];
+                const candidate = result.candidates?.[0] || {};
+                const parts = candidate.content?.parts || [];
                 const rawText = parts.map(p => p.text || '').join('\n').trim();
+
+                const groundingMeta = candidate.groundingMetadata || {};
+                const actuallySearched = isGoogleSearchEnabled && (
+                    (Array.isArray(groundingMeta.webSearchQueries) && groundingMeta.webSearchQueries.length > 0) ||
+                    (Array.isArray(groundingMeta.groundingChunks) && groundingMeta.groundingChunks.length > 0)
+                );
 
                 if (!rawText) {
                     throw new Error("APIからテキストが返却されませんでした（セーフティ制限等の可能性があります）。");
@@ -2821,6 +2912,7 @@ ${likedSummary}
                 }));
 
                 targetSession.usedModel = actualModel;
+                targetSession.usedSearch = actuallySearched;
                 const dateStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
                 targetSession.title = targetSession.mood
                     ? `${targetSession.mood.slice(0, 12)} (${dateStr})`
@@ -3005,6 +3097,12 @@ CRITICAL RULES:
                 usedModelBadge.classList.remove('hidden');
             } else {
                 usedModelBadge.classList.add('hidden');
+            }
+
+            if (session.usedSearch) {
+                usedSearchBadge.classList.remove('hidden');
+            } else {
+                usedSearchBadge.classList.add('hidden');
             }
 
             session.topics.forEach(topic => {
@@ -3309,7 +3407,6 @@ CRITICAL RULES:
                 createNewSession();
             }
 
-            // 30秒ごとに現在時刻と昼夜シフト表示を自動更新
             setInterval(() => {
                 renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) {
