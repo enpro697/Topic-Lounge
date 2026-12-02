@@ -205,11 +205,11 @@
                                     <select id="modelSelect" class="w-full p-2 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none dark:text-white cursor-pointer">
                                         <option value="auto">自動選択（標準Flash-Lite系を優先）</option>
                                     </select>
-                                    <!-- 疎通確認コントロール＆結果表示（40秒タイムアウト対応） -->
+                                    <!-- 疎通確認コントロール＆結果表示（指数バックオフリトライ＆40秒タイムアウト対応） -->
                                     <div class="flex flex-col gap-1.5 pt-0.5">
                                         <button type="button" id="pingModelBtn" class="w-full py-1.5 px-2.5 text-[12px] font-medium rounded border border-gray-300 dark:border-gray-600 bg-gray-100/80 dark:bg-[#2C2C2E] hover:bg-gray-200/70 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 flex items-center justify-center gap-1.5 transition-colors ios-btn">
                                             <span id="pingBtnIcon">⚡</span>
-                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認（40秒制限）</span>
+                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認（自動リトライ付）</span>
                                         </button>
                                         <div id="pingStatusBox" class="hidden text-[11.5px] leading-snug p-2 rounded border break-words"></div>
                                     </div>
@@ -1343,7 +1343,9 @@
             updateIndicators();
             if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
         }
-        function updateIndicators() {
+
+
+function updateIndicators() {
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
 
@@ -1426,7 +1428,6 @@
         function buildNotableWeatherMetricsLines(cur, daily) {
             const notes = [];
 
-            // 1. 湿度（40%以下の乾燥、または75%以上の多湿のときだけ言及）
             const hum = Number(cur.relative_humidity_2m);
             if (!Number.isNaN(hum)) {
                 if (hum <= 40) {
@@ -1436,7 +1437,6 @@
                 }
             }
 
-            // 2. 降水量・雨量（現在0.1mm以上、または今日・明日の積算降水量が1mm以上のときだけ言及）
             const curPrecip = Number(cur.precipitation || 0);
             const todayPrecipSum = Number(daily.precipitation_sum?.[0] || 0);
             const tomorrowPrecipSum = Number(daily.precipitation_sum?.[1] || 0);
@@ -1448,7 +1448,6 @@
                 notes.push(`降水量（${parts.join(' / ')}）`);
             }
 
-            // 3. 積雪量（現在雪コード、または今日・明日の降雪量が0.1cm以上のときだけ言及）
             const curCode = Number(cur.weather_code);
             const isSnowNow = [71, 73, 75, 77, 85, 86].includes(curCode);
             const todaySnow = Number(daily.snowfall_sum?.[0] || 0);
@@ -1461,7 +1460,6 @@
                 notes.push(`積雪・降雪情報（${sParts.join(' / ')}）`);
             }
 
-            // 4. 気圧（1005hPa以下の低気圧、または1022hPa以上の高気圧のときだけ言及）
             const press = Number(cur.surface_pressure);
             if (!Number.isNaN(press) && press > 0) {
                 const pressRounded = Math.round(press);
@@ -1472,7 +1470,6 @@
                 }
             }
 
-            // 5. UV指数（日中の時間帯かつ今日の最大UV指数が3以上、特に6以上なら紫外線対策に言及）
             const uvToday = Number(daily.uv_index_max?.[0] || 0);
             const uvTomorrow = Number(daily.uv_index_max?.[1] || 0);
             const curHour = new Date().getHours();
@@ -1532,7 +1529,6 @@
                 const lats = queryPoints.map(p => p.lat).join(',');
                 const lons = queryPoints.map(p => p.lon).join(',');
 
-                // 湿度・降水量・積雪量・気圧・UV指数を含めて一括取得
                 const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,surface_pressure,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=2`;
                 const fRes = await fetch(forecastUrl);
                 if (!fRes.ok) throw new Error(`Weather API HTTP ${fRes.status}`);
@@ -1628,7 +1624,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
         // ==========================================
         // 最終送信プロンプト組み立てビルダー
-        // ※TV視聴時は「キャスター → 現場リポーター → キャスター問いかけ」の導入固定構成（リポーター登録時）
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile, hasReporterFile = false, extraCasterSettingText = '', shiftLabel = '') {
             const normalizedMode = normalizeCasterMode(casterMode);
@@ -2198,7 +2193,6 @@ ${likedSummary}
             showToast(`夜担当「${charStore.casterNight.fileName}」を読み込みました`);
         });
 
-        // ★ 現場リポーター枠の手入力＆ファイル読込
         createManualReporterBtn.addEventListener('click', () => {
             if (charStore.reporter && !confirm("現在の現場リポーター設定を上書きして、手入力で新規作成しますか？")) return;
             charStore.reporter = {
@@ -2709,7 +2703,7 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 13,
+                version: 14,
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
                 userProfile,
@@ -2848,7 +2842,7 @@ ${likedSummary}
         });
 
         // ==========================================
-        // Gemini モデル一覧取得 & エンドポイント疎通確認（40秒タイムアウト）
+        // Gemini モデル一覧取得 & 指数バックオフ付きAPIリクエスト共通基盤
         // ==========================================
         async function fetchAndPopulateModels(apiKey, silent = false) {
             if (!apiKey) {
@@ -2934,6 +2928,145 @@ ${likedSummary}
             return preferred.name;
         }
 
+        function isRetryableHttpStatus(status, errMessage = '') {
+            if ([408, 429, 500, 502, 503, 504].includes(status)) {
+                if (status === 429 && isGoogleSearchEnabled && /search|grounding/i.test(errMessage)) {
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function waitWithCountdown(waitMs, attempt, maxRetries, reasonLabel, externalSignal, onStatusUpdate) {
+            return new Promise((resolve, reject) => {
+                const start = Date.now();
+                const notify = () => {
+                    const remainSec = Math.max(1, Math.ceil((waitMs - (Date.now() - start)) / 1000));
+                    if (typeof onStatusUpdate === 'function') {
+                        onStatusUpdate(`⏳ ${reasonLabel}検知：リトライ待機中 (${attempt}/${maxRetries}回目・あと${remainSec}秒)...`);
+                    }
+                };
+                notify();
+
+                const intervalId = setInterval(() => {
+                    if (externalSignal && externalSignal.aborted) {
+                        clearInterval(intervalId);
+                        clearTimeout(timeoutId);
+                        const abortErr = new Error('中断されました');
+                        abortErr.name = 'AbortError';
+                        reject(abortErr);
+                        return;
+                    }
+                    notify();
+                }, 500);
+
+                const timeoutId = setTimeout(() => {
+                    clearInterval(intervalId);
+                    if (typeof onStatusUpdate === 'function') {
+                        onStatusUpdate(`🔄 再試行リクエスト送信中 (${attempt}/${maxRetries}回目)...`);
+                    }
+                    resolve();
+                }, waitMs);
+            });
+        }
+
+        async function fetchGeminiWithBackoff(apiUrl, payload, options = {}) {
+            const {
+                maxRetries = 3,
+                baseDelayMs = 1500,
+                timeoutMs = 45000,
+                externalSignal = null,
+                onStatusUpdate = null
+            } = options;
+
+            let attempt = 0;
+
+            while (true) {
+                if (externalSignal && externalSignal.aborted) {
+                    const abortErr = new Error('ユーザーまたはタイムアウトにより中断されました');
+                    abortErr.name = 'AbortError';
+                    throw abortErr;
+                }
+
+                const perAttemptController = new AbortController();
+                let timedOutThisAttempt = false;
+                const attemptTimer = setTimeout(() => {
+                    timedOutThisAttempt = true;
+                    perAttemptController.abort();
+                }, timeoutMs);
+
+                const onExternalAbort = () => perAttemptController.abort();
+                if (externalSignal) {
+                    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: perAttemptController.signal,
+                        body: JSON.stringify(payload)
+                    });
+
+                    clearTimeout(attemptTimer);
+                    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+
+                    if (response.ok) {
+                        const json = await response.json();
+                        return { data: json, attemptsUsed: attempt + 1 };
+                    }
+
+                    const errJson = await response.json().catch(() => ({}));
+                    const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
+
+                    if (attempt < maxRetries && isRetryableHttpStatus(response.status, rawMsg)) {
+                        attempt++;
+                        const retryAfterSec = Number(response.headers.get('Retry-After'));
+                        const jitterMs = Math.floor(Math.random() * 600);
+                        const waitMs = (!Number.isNaN(retryAfterSec) && retryAfterSec > 0 && retryAfterSec <= 20)
+                            ? retryAfterSec * 1000
+                            : (baseDelayMs * Math.pow(2, attempt - 1)) + jitterMs;
+
+                        await waitWithCountdown(waitMs, attempt, maxRetries, `HTTP ${response.status}`, externalSignal, onStatusUpdate);
+                        continue;
+                    }
+
+                    const finalErr = new Error(rawMsg);
+                    finalErr.httpStatus = response.status;
+                    finalErr.attemptsUsed = attempt + 1;
+                    throw finalErr;
+
+                } catch (err) {
+                    clearTimeout(attemptTimer);
+                    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+
+                    if (externalSignal && externalSignal.aborted) {
+                        const abortErr = new Error('全体タイムアウトに達しました');
+                        abortErr.name = 'AbortError';
+                        throw abortErr;
+                    }
+
+                    const isTransientNetworkErr = timedOutThisAttempt || err.name === 'TypeError' || err.name === 'AbortError';
+                    if (attempt < maxRetries && isTransientNetworkErr) {
+                        attempt++;
+                        const jitterMs = Math.floor(Math.random() * 600);
+                        const waitMs = (baseDelayMs * Math.pow(2, attempt - 1)) + jitterMs;
+                        const reasonLabel = timedOutThisAttempt ? '応答遅延タイムアウト' : '通信エラー';
+                        await waitWithCountdown(waitMs, attempt, maxRetries, reasonLabel, externalSignal, onStatusUpdate);
+                        continue;
+                    }
+
+                    if (timedOutThisAttempt) {
+                        const toErr = new Error(`応答タイムアウト（${Math.round(timeoutMs / 1000)}秒 × ${attempt + 1}回試行）`);
+                        toErr.name = 'TimeoutError';
+                        throw toErr;
+                    }
+                    throw err;
+                }
+            }
+        }
+
         async function testSelectedModelEndpoint() {
             const apiKey = apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEYS.API_KEY);
             if (!apiKey) {
@@ -2941,9 +3074,10 @@ ${likedSummary}
                 return;
             }
 
-            const TIMEOUT_MS = 40000;
+            const TOTAL_TIMEOUT_MS = 40000;
             const controller = new AbortController();
             let elapsedSec = 0;
+            let retryStatusNote = '';
 
             pingModelBtn.disabled = true;
             pingModelBtn.classList.add('opacity-70', 'cursor-not-allowed');
@@ -2953,12 +3087,13 @@ ${likedSummary}
 
             const timerInterval = setInterval(() => {
                 elapsedSec += 1;
-                pingBtnText.textContent = `疎通確認中... (${elapsedSec}秒 / 40秒)`;
+                const suffix = retryStatusNote ? ` | ${retryStatusNote}` : '';
+                pingBtnText.textContent = `疎通確認中... (${elapsedSec}秒 / 40秒)${suffix}`;
             }, 1000);
 
             const timeoutId = setTimeout(() => {
                 controller.abort();
-            }, TIMEOUT_MS);
+            }, TOTAL_TIMEOUT_MS);
 
             const startTime = performance.now();
             let resolvedModelName = '';
@@ -2980,37 +3115,36 @@ ${likedSummary}
                     pingBody.tools = [{ google_search: {} }];
                 }
 
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    signal: controller.signal,
-                    body: JSON.stringify(pingBody)
+                const { data: result, attemptsUsed } = await fetchGeminiWithBackoff(apiUrl, pingBody, {
+                    maxRetries: 3,
+                    baseDelayMs: 1200,
+                    timeoutMs: 15000,
+                    externalSignal: controller.signal,
+                    onStatusUpdate: (msg) => {
+                        retryStatusNote = msg.replace(/^⏳ |^🔄 /, '');
+                        pingBtnText.textContent = `(${elapsedSec}秒) ${msg}`;
+                    }
                 });
 
                 const elapsedMs = Math.round(performance.now() - startTime);
-
-                if (!response.ok) {
-                    const errJson = await response.json().catch(() => ({}));
-                    const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
-                    let statusHint = `エラー (${response.status})`;
-                    if (response.status === 503) statusHint = '503 高負荷・混雑中';
-                    else if (response.status === 429) statusHint = isGoogleSearchEnabled ? '429 レート制限・検索枠上限（検索OFFで再確認可）' : '429 レート制限・枠上限';
-                    else if (response.status === 404) statusHint = '404 モデル未対応・廃止';
-                    else if (response.status === 400 || response.status === 403) statusHint = `${response.status} 認証/権限エラー`;
-
-                    setPingStatus('error', `❌ ${statusHint} [${resolvedModelName}] (${elapsedMs}ms)\n${rawMsg}`);
-                    return;
-                }
-
-                const result = await response.json();
                 const respondedModel = result.modelVersion || resolvedModelName;
                 const searchTag = isGoogleSearchEnabled ? ' + 🌐Google検索ON' : '';
-                setPingStatus('ok', `✅ 疎通OK: ${respondedModel}${searchTag}（応答速度: ${elapsedMs}ms）`);
+                const retryTag = attemptsUsed > 1 ? `（${attemptsUsed}回目の試行で成功）` : '';
+                setPingStatus('ok', `✅ 疎通OK: ${respondedModel}${searchTag}${retryTag}（応答速度: ${elapsedMs}ms）`);
 
             } catch (err) {
-                if (err.name === 'AbortError') {
+                const status = err.httpStatus;
+                if (err.name === 'AbortError' || err.name === 'TimeoutError') {
                     const modelLabel = resolvedModelName ? ` [${resolvedModelName}]` : '';
-                    setPingStatus('error', `❌ タイムアウト (40秒経過)${modelLabel}\nサーバーが混雑しているか、エンドポイントからの応答が返ってきませんでした。別のモデルを選択してお試しください。`);
+                    setPingStatus('error', `❌ タイムアウト (40秒経過・リトライ上限)${modelLabel}\nサーバーが混雑しているか、エンドポイントからの応答が返ってきませんでした。別のモデルを選択してお試しください。`);
+                } else if (status) {
+                    let statusHint = `エラー (${status})`;
+                    if (status === 503) statusHint = '503 高負荷・混雑中（リトライ後も復旧せず）';
+                    else if (status === 429) statusHint = isGoogleSearchEnabled ? '429 レート制限・検索枠上限（検索OFFで再確認可）' : '429 レート制限・枠上限';
+                    else if (status === 404) statusHint = '404 モデル未対応・廃止';
+                    else if (status === 400 || status === 403) statusHint = `${status} 認証/権限エラー`;
+                    const elapsedMs = Math.round(performance.now() - startTime);
+                    setPingStatus('error', `❌ ${statusHint} [${resolvedModelName}] (${elapsedMs}ms)\n${err.message}`);
                 } else {
                     setPingStatus('error', `❌ 通信失敗: ${err.message}`);
                 }
@@ -3020,7 +3154,7 @@ ${likedSummary}
                 pingModelBtn.disabled = false;
                 pingModelBtn.classList.remove('opacity-70', 'cursor-not-allowed');
                 pingBtnIcon.textContent = '⚡';
-                pingBtnText.textContent = '選択中のエンドポイントに疎通確認（40秒制限）';
+                pingBtnText.textContent = '選択中のエンドポイントに疎通確認（自動リトライ付）';
             }
         }
 
@@ -3281,8 +3415,7 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 1: 選択中1キャラクター枠でGemini生成
-        // ※天気APIはキャスター単独番組（caster_solo）選択時のみ実行する
+        // Step 1: 選択中1キャラクター枠でGemini生成（指数バックオフリトライ対応）
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -3404,22 +3537,32 @@ ${likedSummary}
                     payload.tools = [{ google_search: {} }];
                 }
 
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) {
-                    const errJson = await response.json().catch(() => ({}));
-                    const detailMsg = errJson.error?.message || `HTTP ${response.status}`;
-                    const hint = (response.status === 429 && isGoogleSearchEnabled)
-                        ? '\n\n※Google検索グラウンディングがONになっています。無料枠キーの場合は「🌐 検索: OFF」に切り替えると解決します。'
-                        : '';
-                    throw new Error(`APIエラー (${response.status}):\n${detailMsg}${hint}`);
+                let result;
+                let attemptsUsed = 1;
+                try {
+                    const resObj = await fetchGeminiWithBackoff(apiUrl, payload, {
+                        maxRetries: 3,
+                        baseDelayMs: 2000,
+                        timeoutMs: 65000,
+                        onStatusUpdate: (statusText) => {
+                            if (currentSessionId === targetSession.id) {
+                                updateGenerateButtonState(true, statusText);
+                            }
+                        }
+                    });
+                    result = resObj.data;
+                    attemptsUsed = resObj.attemptsUsed;
+                } catch (apiErr) {
+                    const status = apiErr.httpStatus;
+                    if (status) {
+                        const hint = (status === 429 && isGoogleSearchEnabled)
+                            ? '\n\n※Google検索グラウンディングがONになっています。無料枠キーの場合は「🌐 検索: OFF」に切り替えると解決します。'
+                            : (status === 503 ? '\n\n※サーバー混雑のため自動リトライ（計4回）を行いましたが解消しませんでした。少し時間を置くか別モデルをお試しください。' : '');
+                        throw new Error(`APIエラー (${status}):\n${apiErr.message}${hint}`);
+                    }
+                    throw apiErr;
                 }
 
-                const result = await response.json();
                 const actualModel = result.modelVersion || modelName.replace('models/', '');
                 const candidate = result.candidates?.[0] || {};
                 const parts = candidate.content?.parts || [];
@@ -3455,7 +3598,9 @@ ${likedSummary}
                     })) : [{ speaker: '', jp: String(item), en: '' }]
                 }));
 
-                targetSession.usedModel = actualModel;
+                targetSession.usedModel = attemptsUsed > 1
+                    ? `${actualModel} (リトライ${attemptsUsed - 1}回で成功)`
+                    : actualModel;
                 if (actuallySearched) {
                     targetSession.searchBadgeLabel = '🌐 Web検索参照済';
                 } else if (isCasterSolo && fetchedWeather && fetchedWeather.shortLabel && fetchedWeather.shortLabel !== '取得失敗') {
@@ -3471,6 +3616,9 @@ ${likedSummary}
 
                 if (currentSessionId === targetSession.id) {
                     renderTopics(targetSession);
+                    if (attemptsUsed > 1) {
+                        showToast(`混雑を突破し、${attemptsUsed}回目の試行で生成に成功しました！`);
+                    }
                 }
                 saveSessionsToStorage();
 
@@ -3487,7 +3635,7 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 2: 後付け日英対訳生成
+        // Step 2: 後付け日英対訳生成（指数バックオフリトライ対応）
         // ==========================================
         async function translateSingleTopic(topicId) {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -3536,17 +3684,12 @@ CRITICAL RULES:
                     }
                 };
 
-                const res = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                const { data } = await fetchGeminiWithBackoff(apiUrl, payload, {
+                    maxRetries: 3,
+                    baseDelayMs: 1500,
+                    timeoutMs: 45000
                 });
 
-                if (!res.ok) {
-                    const errJson = await res.json().catch(() => ({}));
-                    throw new Error(`翻訳APIエラー (${res.status}): ${errJson.error?.message || ''}`);
-                }
-                const data = await res.json();
                 const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
                 const translatedArray = extractJsonArray(rawText);
 
@@ -3565,7 +3708,8 @@ CRITICAL RULES:
                 showToast(`「${topic.topicTitle}」の英語対訳を追加しました`);
             } catch (err) {
                 console.error(err);
-                showError(`対訳生成に失敗しました: ${err.message}`);
+                const statusPrefix = err.httpStatus ? `(${err.httpStatus}) ` : '';
+                showError(`対訳生成に失敗しました: ${statusPrefix}${err.message}`);
             } finally {
                 topic.isTranslating = false;
                 if (currentSessionId === session.id) {
