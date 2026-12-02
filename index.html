@@ -111,12 +111,12 @@
                             <label for="mainCharacterSelect" class="text-[13px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
                                 <span>🎭 今回登場するキャラクター（1リクエスト1枠選択）</span>
                             </label>
-                            <div class="flex items-center gap-2.5">
-                                <!-- Google検索グラウンディング ON/OFF トグルスイッチ -->
-                                <label title="Gemini APIのGoogle検索グラウンディングを有効/無効にします（無料枠キーでは429になる場合があります）" class="flex items-center gap-1.5 cursor-pointer select-none bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded-md border border-gray-200 dark:border-gray-700">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <!-- Google検索グラウンディング ON/OFF トグルスイッチ（キャスター単独枠のときは外部気象APIで全国＋地域天気取得） -->
+                                <label title="キャスター単独番組選択時は、検索OFFでも外部気象API(Open-Meteo)で全国＋指定地域のリアル天気を自動取得します" class="flex items-center gap-1.5 cursor-pointer select-none bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded-md border border-gray-200 dark:border-gray-700">
                                     <input type="checkbox" id="googleSearchToggle" class="sr-only peer">
                                     <span class="w-7 h-4 bg-gray-300 dark:bg-gray-600 rounded-full relative transition-colors peer-checked:bg-[#007AFF] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
-                                    <span id="googleSearchToggleLabel" class="text-[11.5px] font-semibold text-gray-600 dark:text-gray-300">🌐 検索: OFF</span>
+                                    <span id="googleSearchToggleLabel" class="text-[11px] font-semibold text-gray-600 dark:text-gray-300">🌐 検索: OFF (単独番組時は🌤️天気リアル取得)</span>
                                 </label>
 
                                 <div class="flex items-center gap-1">
@@ -134,14 +134,13 @@
                             <option value="">（キャラクター未登録：右下の⚙️設定から追加してください）</option>
                         </select>
 
-                        <!-- 選択中キャラに応じたクイックオプション（キャスター共演 / 展開スタイル） -->
+                        <!-- 選択中キャラに応じたクイックオプション（TV番組視聴：あり/なし ＆ 展開スタイル） -->
                         <div id="quickCharOptionsBar" class="hidden flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-gray-100 dark:border-gray-800 text-[12px]">
                             <div id="quickCasterCoopWrap" class="hidden flex items-center gap-2">
-                                <span class="font-semibold text-gray-600 dark:text-gray-300">📺 キャスター共演:</span>
+                                <span class="font-semibold text-gray-600 dark:text-gray-300">📺 TV番組視聴（画面越し・ニュースのみ）:</span>
                                 <select id="quickCasterModeSelect" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12px] dark:text-white outline-none cursor-pointer">
-                                    <option value="either">AI判断</option>
-                                    <option value="with">あり</option>
-                                    <option value="without">なし</option>
+                                    <option value="with">あり（話題のニュースを伝える）</option>
+                                    <option value="without">なし（キャラのみ）</option>
                                 </select>
                             </div>
                             <div id="quickSubContWrap" class="hidden flex items-center gap-2">
@@ -161,6 +160,8 @@
                             <span id="activeModelIndicator"></span>
                             <span>|</span>
                             <span id="activeCasterStatusIndicator"></span>
+                            <span>|</span>
+                            <span id="weatherModeIndicator">🌤️ 天気: キャスター単独時のみ取得</span>
                             <span>|</span>
                             <span id="likedCountIndicator">👍履歴: 0件</span>
                             <span id="promptOverrideBadge" class="hidden text-[11px] bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 px-1.5 py-0.5 rounded font-semibold">🔒 送信プロンプト手動固定中</span>
@@ -184,11 +185,11 @@
                                     </div>
                                     <!-- 設定画面側のGoogle検索グラウンディング連動スイッチ -->
                                     <div class="flex items-center justify-between bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded border border-gray-200 dark:border-gray-700">
-                                        <div class="flex flex-col">
+                                        <div class="flex flex-col pr-2">
                                             <span class="text-[12px] font-bold text-gray-700 dark:text-gray-200">🌐 Google検索グラウンディング</span>
-                                            <span class="text-[10.5px] text-gray-500 dark:text-gray-400"><code>tools: [{ google_search: {} }]</code> の付与</span>
+                                            <span class="text-[10.5px] text-gray-500 dark:text-gray-400">OFF時でもキャスター単独番組枠の天気は外部API(Open-Meteo)で全国＋地域リアル取得します</span>
                                         </div>
-                                        <label class="relative inline-flex items-center cursor-pointer">
+                                        <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
                                             <input type="checkbox" id="configGoogleSearchCheckbox" class="sr-only peer">
                                             <div class="w-9 h-5 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:bg-[#007AFF] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
                                         </label>
@@ -257,7 +258,7 @@
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
-                                ここでキャラクターを登録しておくと、メイン画面のプルダウンから<strong>1回のリクエストにつき1キャラクター枠</strong>を選んで生成できます。
+                                キャラクターを登録すると、メイン画面のプルダウンから<strong>1リクエストにつき1キャラクター枠</strong>を選んで生成できます。各キャラごとに「📺 TV番組視聴時のキャスター追加設定（昼担当用 / 夜担当用）」も個別に設定できます。
                             </p>
 
                             <!-- A. メイン3人劇スロット -->
@@ -309,15 +310,15 @@
                                     </div>
                                 </div>
 
-                                <!-- 天気予報用の大体の住所入力欄 -->
+                                <!-- 天気予報用の大体の住所入力欄（キャスター単独番組枠でのみ使用） -->
                                 <div class="flex flex-col gap-1 bg-white/80 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40">
-                                    <div class="flex justify-between items-center gap-2">
+                                    <div class="flex flex-wrap justify-between items-center gap-2">
                                         <label for="casterWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
-                                            🌤️ 天気予報の基準地域（大体の住所・任意）
+                                            🌤️ 天気予報の基準地域（キャスター単独番組枠でのみ使用）
                                         </label>
-                                        <span class="text-[10.5px] text-gray-500 dark:text-gray-400">空欄でも全国区予報＋服装案内を実施</span>
+                                        <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時に「全国主要都市＋指定地域」のリアル天気を取得</span>
                                     </div>
-                                    <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク（外国ならその国の全国区＋地域予報）">
+                                    <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク">
                                 </div>
 
                                 <!-- 昼担当キャスター（04:30〜16:30 デフォルト） -->
@@ -401,11 +402,11 @@
                                             <label for="cmdGlobalBaseInput" class="text-[11.5px] font-bold text-gray-700 dark:text-gray-300">① 共通ベース指示（全スロット共通の絶対ルール・出力JSON形式）</label>
                                             <button type="button" data-reset-cmd="globalBase" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時）, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{LOCAL_TIME_BLOCK}}</code>, <code>{{WEATHER_DATA_BLOCK}}</code>, <code>{{TOTAL_SLOTS}}</code>, <code>{{CASTER_BLOCK}}</code>, <code>{{PROFILE_BLOCK}}</code>, <code>{{SLOT_INSTRUCTIONS}}</code></p>
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (2) メイン3人枠専用コマンド（元テキストの後ろに配置される） -->
+                                    <!-- (2) メイン3人枠専用コマンド -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
                                             <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
@@ -414,17 +415,17 @@
                                         <textarea id="cmdMainRuleInput" rows="4" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (3) キャスター単独枠専用コマンド（元テキストの後ろに配置される） -->
+                                    <!-- (3) キャスター単独枠専用コマンド -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（※元テキストの直後に配置・ニュース3本以上＋天気）</label>
+                                            <label for="cmdCasterSoloRuleInput" class="text-[11.5px] font-bold text-purple-700 dark:text-purple-400">③ キャスター単独枠専用コマンド（※元テキストの直後に配置・ニュース3本以上＋全国＆地域リアル天気）</label>
                                             <button type="button" data-reset-cmd="casterSoloRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
-                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>（何月何日何時・分切り捨て）, <code>{{WEATHER_LOCATION_RULE}}</code></p>
+                                        <p class="text-[10.5px] text-gray-500 dark:text-gray-400">変数: <code>{{DATE}}</code>, <code>{{WEATHER_LOCATION_RULE}}</code></p>
                                         <textarea id="cmdCasterSoloRuleInput" rows="5" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (4) 他キャラ枠展開コマンド（元テキストの後ろに配置される） -->
+                                    <!-- (4) 他キャラ枠展開コマンド -->
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div class="flex flex-col gap-1">
                                             <div class="flex justify-between items-center">
@@ -493,10 +494,10 @@
                 <!-- 出力エリア -->
                 <section id="outputSection" class="flex flex-col gap-4 pb-12 hidden">
                     <div class="flex flex-wrap justify-between items-center px-1 mt-2 gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0 flex-wrap">
                             <h2 id="outputSectionHeading" class="text-[13px] text-gray-500 dark:text-gray-400 uppercase font-medium flex-shrink-0">生成トピック</h2>
                             <span id="usedModelBadge" class="hidden text-[11px] font-mono bg-gray-200/80 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-md truncate"></span>
-                            <span id="usedSearchBadge" class="hidden text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md truncate">🌐 Web検索参照済</span>
+                            <span id="usedSearchBadge" class="hidden text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md truncate"></span>
                         </div>
                         <div class="flex items-center gap-3">
                             <button id="translateAllCardsBtn" class="text-[13px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 ios-btn">
@@ -557,8 +558,7 @@
 
     <script>
         // ==========================================
-        // デフォルトの埋め込みコマンド定義（可視化・編集・リセット可能）
-        // ※個別コマンドは「元テキスト（キャラ設定）」の直後に配置され、元テキスト内の講義指示などを上書きします
+        // デフォルトの埋め込みコマンド定義
         // ==========================================
         const DEFAULT_CASTER_SHIFT_CONFIG = {
             dayStart: '04:30',
@@ -569,6 +569,7 @@
             globalBase: `あなたは個性豊かなキャラクターになりきり、注目トピックやトレンドをもとに「知的好奇心とユーモアに満ちたトーク番組・ニュース番組風スクリプト」を生成する脚本家AIです。
 現在の日時コンテキスト：{{DATE}}
 {{LOCAL_TIME_BLOCK}}
+{{WEATHER_DATA_BLOCK}}
 
 【最優先・絶対遵守ルール】
 1. **出力言語は「100%日本語のみ」とすること**。キャラクター設定ファイル内に「下に英語を入れる」「対訳形式にする」といった記述が含まれていても、**今回は絶対に英語訳を混ぜないでください**（英語翻訳は後から別ボタンで行うため、ここで英語を出すと重複して壊れます）。
@@ -604,22 +605,25 @@
 
             mainRule: `【最優先上書き指示：上記キャラ設定より優先】
 ・上記のキャラクター設定ファイル内に「AWSの解説」「四択問題の解説」「クラウドアーキテクチャの深淵」といった講義用の記載が含まれていますが、**今回はAWSの解説や四択講義は完全に無効化（禁止）します**。
-・上記ファイルからは**3人（竜胆・惟緒・怜空）の口調・一人称・関係性・ナラティブの掛け合いバイブスのみを抽出し**、「今注目されている一般話題・カルチャー・経済・日常・トレンドに関する自由なおしゃべりコーナー」として対話劇を展開してください。`,
+・上記ファイルからは**3人（竜胆・惟緒・怜空）の口調・一人称・関係性・ナラティブの掛け合いバイブスのみを抽出し**、「今注目されている一般話題・カルチャー・経済・日常・トレンドに関する自由なおしゃべりコーナー」として対話劇を展開してください。
+・【トピック選定の主体】：話題のテーマはキャスターの好みではなく、**必ずこの3人（竜胆・惟緒・怜空）の興味・掛け合いの面白さ・ユーザープロファイル・今回の気分リクエストを基準に選定**してください。`,
 
             casterSoloRule: `【最優先上書き指示：上記キャスター設定より優先】
 ・この枠は他キャラクターの茶々入れや視聴リアクションを挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1件あたりの番組内容）**：
 1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
-2. **番組の終盤に必ず「お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：現在の日付及び時間（{{DATE}}／分切り捨て）や季節感・天候の傾向を踏まえ、実際の日時に照らして違和感のない内容で（夕方・夜間であれば帰宅時の冷え込みや明日の予報など、時間帯に合った表現で）、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
+2. **番組の終盤に必ず「全国＆地域お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：上記の【取得済みリアルタイム気象データ（全国主要都市＋対象エリア）】が渡されている場合は**必ずその実測値・予報数値に忠実に基づいて**全国概況と対象地域の天気・気温を伝えてください。そのうえで現在の日付及び時間（{{DATE}}／分切り捨て）や時間帯に合った表現で、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
 
             subSequelRule: `【最優先上書き指示：スピンオフ・元テキストとは異なる時系列の物語（上記サンプルの焼き直し禁止）】
 ・上記のキャラクター設定テキストはあくまで口調・性格・関係性の参考サンプルです。**上記サンプルと同じ時間・同じ出来事・似たような設定の焼き直し（バージョン違い・パラレル再現）にすることは絶対禁止**です（「前と同じじゃん」にならないようにすること）。
-・上記テキストの続き・あくる日・別の機会として**時間軸が進んだ新しい日常や次の配信・次の出来事**を設定し、そのキャラクターの性格・口調・人間関係（家族や視聴者との関係）を引き継いだまま、今回選んだ最新トピックやニュースに絡めてフリーダムに新しい物語・会話を展開してください。`,
+・上記テキストの続き・あくる日・別の機会として**時間軸が進んだ新しい日常や次の配信・次の出来事**を設定し、そのキャラクターの性格・口調・人間関係（家族や視聴者との関係）を引き継いだまま、今回選んだ最新トピックやニュースに絡めてフリーダムに新しい物語・会話を展開してください。
+・【トピック選定の主体と本編必須】：話題のテーマはキャスターではなく**必ずこのキャラクター自身の性格・関心・立ち位置・ユーザープロファイル・今回の気分リクエストを基準に選定**し、天気予報ではなく「最新の社会ニュース・経済・テクノロジー・カルチャー等の具体的な注目トピック（1〜2本）」を本編のメイン話題として扱ってください。`,
 
             subSameTasteRule: `【最優先上書き指示：同じテイスト（パラレル・別テーマ）】
-・上記のキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（上記サンプルに書かれている具体的な固有名詞やネタの丸写しは避けること）。`
+・上記のキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（上記サンプルに書かれている具体的な固有名詞やネタの丸写しは避けること）。
+・【トピック選定の主体】：話題のテーマはキャスターではなく**必ずこのキャラクター自身の性格・関心・ユーザープロファイル・今回の気分リクエストを基準に選定**してください。`
         };
 
         // ==========================================
@@ -637,7 +641,7 @@
             CASTER_SHIFT: 'ctl_caster_shift_config',
             WEATHER_LOCATION: 'ctl_caster_weather_location',
             LIKED_TOPICS: 'ctl_liked_topics',
-            EMBEDDED_CMDS: 'ctl_embedded_commands_v3',
+            EMBEDDED_CMDS: 'ctl_embedded_commands_v6',
             FINAL_OVERRIDE: 'ctl_final_prompt_override',
             SESSIONS: 'ctl_sessions',
             CURRENT_ID: 'ctl_current_session_id'
@@ -648,6 +652,7 @@
         let isEnglishVisible = true;
         let availableModelsList = [];
         let isGoogleSearchEnabled = false;
+        let cachedWeatherInfo = { queryKey: '', summaryText: '', shortLabel: '', fetchedAt: 0 };
 
         let userProfile = {
             age: '',
@@ -704,6 +709,7 @@
 
         const activeModelIndicator = document.getElementById('activeModelIndicator');
         const activeCasterStatusIndicator = document.getElementById('activeCasterStatusIndicator');
+        const weatherModeIndicator = document.getElementById('weatherModeIndicator');
         const likedCountIndicator = document.getElementById('likedCountIndicator');
         const promptOverrideBadge = document.getElementById('promptOverrideBadge');
 
@@ -805,27 +811,41 @@
             googleSearchToggle.checked = isGoogleSearchEnabled;
             configGoogleSearchCheckbox.checked = isGoogleSearchEnabled;
             if (isGoogleSearchEnabled) {
-                googleSearchToggleLabel.textContent = '🌐 検索: ON';
+                googleSearchToggleLabel.textContent = '🌐 検索: ON (Web＋天気)';
                 googleSearchToggleLabel.classList.remove('text-gray-600', 'dark:text-gray-300');
                 googleSearchToggleLabel.classList.add('text-[#007AFF]', 'dark:text-[#60A5FA]');
             } else {
-                googleSearchToggleLabel.textContent = '🌐 検索: OFF';
+                googleSearchToggleLabel.textContent = '🌐 検索: OFF (単独番組時は🌤️天気リアル取得)';
                 googleSearchToggleLabel.classList.remove('text-[#007AFF]', 'dark:text-[#60A5FA]');
                 googleSearchToggleLabel.classList.add('text-gray-600', 'dark:text-gray-300');
             }
             localStorage.setItem(STORAGE_KEYS.GOOGLE_SEARCH_ENABLED, isGoogleSearchEnabled ? '1' : '0');
+            updateWeatherModeIndicator();
             if (showNotice) {
                 showToast(isGoogleSearchEnabled
                     ? '🌐 Google検索グラウンディングをONにしました'
-                    : '🌐 Google検索グラウンディングをOFFにしました');
+                    : '🌐 検索OFF（キャスター単独番組枠のときのみ外部APIで全国＋地域天気を取得します）');
+            }
+        }
+
+        function updateWeatherModeIndicator() {
+            const isSolo = activeSelection.target === 'caster_solo';
+            if (isSolo) {
+                weatherModeIndicator.textContent = isGoogleSearchEnabled
+                    ? '🌤️ 天気: Google検索経由（単独枠）'
+                    : '🌤️ 天気: 全国＋地域リアル連動（単独枠）';
+            } else {
+                weatherModeIndicator.textContent = '🌤️ 天気: なし（ニュース本編集中）';
             }
         }
 
         googleSearchToggle.addEventListener('change', () => {
             syncGoogleSearchUI(googleSearchToggle.checked, true);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
         });
         configGoogleSearchCheckbox.addEventListener('change', () => {
             syncGoogleSearchUI(configGoogleSearchCheckbox.checked, true);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
         });
 
         // ==========================================
@@ -863,7 +883,7 @@
         settingsDrawerOverlay.addEventListener('click', closeSettingsDrawer);
 
         // ==========================================
-        // 日時フォーマット（何月何日何時・分切り捨て、「台」なし）＆昼夜シフト判定
+        // 日時フォーマット（何月何日何時・分切り捨て）＆昼夜シフト判定
         // ==========================================
         function formatDateWithHourTruncated(nowDate = new Date()) {
             const datePart = nowDate.toLocaleDateString('ja-JP', {
@@ -988,6 +1008,10 @@
             return defaultVal;
         }
 
+        function normalizeCasterMode(val) {
+            return val === 'without' ? 'without' : 'with';
+        }
+
         function normalizeContinuationMode(val) {
             return val === 'same_taste' ? 'same_taste' : 'sequel';
         }
@@ -998,7 +1022,9 @@
                 fileName: slot.fileName || '無題キャラクター',
                 originalContent: slot.originalContent ?? '',
                 currentContent: slot.currentContent ?? '',
-                casterMode: slot.casterMode || 'either',
+                casterMode: normalizeCasterMode(slot.casterMode),
+                casterExtraDay: slot.casterExtraDay ?? '',
+                casterExtraNight: slot.casterExtraNight ?? '',
                 continuationMode: normalizeContinuationMode(slot.continuationMode),
                 attachments: Array.isArray(slot.attachments) ? slot.attachments : []
             };
@@ -1021,7 +1047,7 @@
                 const shiftIcon = casterCtx.isDayShift ? '☀️' : '🌙';
                 options.push({
                     value: 'caster_solo',
-                    label: `【キャスター単独番組】${shiftIcon} ${casterCtx.selectedSlot.fileName}（現在 ${casterCtx.hourTruncatedLabel} 担当）`
+                    label: `【キャスター単独番組】${shiftIcon} ${casterCtx.selectedSlot.fileName}（現在 ${casterCtx.hourTruncatedLabel} 担当・ニュース＋全国＆地域天気）`
                 });
             }
 
@@ -1079,18 +1105,18 @@
 
             if (target === 'main' && charStore.mainGroup) {
                 quickCasterCoopWrap.classList.remove('hidden');
-                quickCasterModeSelect.value = charStore.mainGroup.casterMode || 'either';
+                quickCasterModeSelect.value = normalizeCasterMode(charStore.mainGroup.casterMode);
             } else if (target === 'caster_solo') {
                 const ctx = resolveActiveCasterContext(new Date());
                 quickCasterInfoText.textContent = ctx.selectedSlot
-                    ? `🎙️ ニュース3本以上＋天気・お出かけ案内（${ctx.shiftReason}）`
+                    ? `🎙️ ニュース3本以上＋全国＆地域リアル天気（${ctx.shiftReason}）`
                     : '';
             } else if (target.startsWith('sub:')) {
                 const idx = Number(target.split(':')[1]);
                 const sub = charStore.subChars[idx];
                 if (sub) {
                     quickCasterCoopWrap.classList.remove('hidden');
-                    quickCasterModeSelect.value = sub.casterMode || 'either';
+                    quickCasterModeSelect.value = normalizeCasterMode(sub.casterMode);
                     quickSubContWrap.classList.remove('hidden');
                     quickSubContSelect.value = normalizeContinuationMode(sub.continuationMode);
                 }
@@ -1102,23 +1128,23 @@
             localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
             updateQuickCharOptionsUI();
             updateIndicators();
-            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, activeSelection.target === 'caster_solo' && !isGoogleSearchEnabled);
         });
 
         mainSlotCountSelect.addEventListener('change', () => {
             activeSelection.count = normalizeSlotCount(mainSlotCountSelect.value, 1);
             localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
             updateIndicators();
-            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
         });
 
         quickCasterModeSelect.addEventListener('change', () => {
             const target = activeSelection.target;
             if (target === 'main' && charStore.mainGroup) {
-                charStore.mainGroup.casterMode = quickCasterModeSelect.value;
+                charStore.mainGroup.casterMode = normalizeCasterMode(quickCasterModeSelect.value);
             } else if (target.startsWith('sub:')) {
                 const idx = Number(target.split(':')[1]);
-                if (charStore.subChars[idx]) charStore.subChars[idx].casterMode = quickCasterModeSelect.value;
+                if (charStore.subChars[idx]) charStore.subChars[idx].casterMode = normalizeCasterMode(quickCasterModeSelect.value);
             }
             saveAllConfigs(false);
             renderAllCharacterSlots();
@@ -1282,7 +1308,6 @@
             updateIndicators();
             if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
         }
-
         function updateIndicators() {
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
@@ -1290,6 +1315,7 @@
             likedCountIndicator.textContent = `👍傾向: ${likedTopics.length}件`;
 
             updateCasterShiftHeaderLabels();
+            updateWeatherModeIndicator();
 
             if (useCustomFinalPromptCheckbox.checked) {
                 promptOverrideBadge.classList.remove('hidden');
@@ -1307,30 +1333,226 @@
         }
 
         // ==========================================
-        // 最終送信プロンプト組み立てビルダー（元テキスト先出し ＋ 個別コマンド後置上書き）
+        // 外部気象API（Open-Meteo：完全無料・キー不要）リアルタイム天気取得
+        // ※キャスター単独番組（caster_solo）選択時のみ実行・注入する
+        // ※1回のバッチ通信で「指定地域 ＋ 日本全国主要6都市（札幌・仙台・東京・名古屋・大阪・福岡）」を同時取得
         // ==========================================
-        function getCasterDirectiveText(casterMode, hasCasterFile) {
-            if (!hasCasterFile || casterMode === 'without') {
-                return `【テレビキャスター共演：なし】\nこの枠ではテレビキャスター（画面越しのニュース読み上げ役）は一切登場させず、キャラクター自身（またはグループ）が最初から直接トピックについて語り始めてください。`;
+        const JAPAN_NATIONAL_POINTS = [
+            { label: '札幌（北海道）', lat: 43.0621, lon: 141.3544 },
+            { label: '仙台（東北）', lat: 38.2682, lon: 140.8694 },
+            { label: '東京（関東）', lat: 35.6895, lon: 139.6917 },
+            { label: '名古屋（東海）', lat: 35.1815, lon: 136.9066 },
+            { label: '大阪（近畿）', lat: 34.6937, lon: 135.5023 },
+            { label: '福岡（九州）', lat: 33.5904, lon: 130.4017 }
+        ];
+
+        function decodeWmoWeatherCode(code) {
+            const c = Number(code);
+            if (c === 0) return '快晴';
+            if (c === 1) return '晴れ';
+            if (c === 2) return '一部曇り';
+            if (c === 3) return '曇り';
+            if (c === 45 || c === 48) return '霧';
+            if ([51, 53, 55, 56, 57].includes(c)) return '霧雨';
+            if ([61, 63, 65, 66, 67].includes(c)) return '雨';
+            if ([71, 73, 75, 77].includes(c)) return '雪';
+            if ([80, 81, 82].includes(c)) return 'にわか雨';
+            if ([85, 86].includes(c)) return 'にわか雪';
+            if ([95, 96, 99].includes(c)) return '雷雨';
+            return '曇り/晴れ';
+        }
+
+        function buildGeoSearchCandidates(rawLoc) {
+            const clean = (rawLoc || '').trim();
+            if (!clean) return [];
+            const list = [clean];
+
+            const noPref = clean.replace(/^(北海道|東京都|(?:京都|大阪)府|.{2,3}県)/, '').trim();
+            if (noPref && noPref !== clean) list.push(noPref);
+
+            const cityMatch = noPref.match(/^(.+?[市区町村郡])/);
+            if (cityMatch && cityMatch[1]) {
+                const cityOnly = cityMatch[1];
+                if (!list.includes(cityOnly)) list.push(cityOnly);
+                const strippedCity = cityOnly.replace(/[市区町村郡]$/, '');
+                if (strippedCity && !list.includes(strippedCity)) list.push(strippedCity);
             }
-            if (casterMode === 'with') {
-                return `【テレビキャスター共演：あり（必須）】\n冒頭または会話の起点として、必ず以下の「テレビキャスター設定」のキャラクターが画面越し（テレビや配信画面）で該当ニュース・トピックを真面目に伝え、それを見ているキャラクター（および周辺人物）が反応・コメント・展開する構成にしてください。`;
+
+            const prefMatch = clean.match(/^(北海道|東京都|(?:京都|大阪)府|.{2,3}県)/);
+            if (prefMatch && prefMatch[1]) {
+                const prefStripped = prefMatch[1].replace(/[都府県]$/, '');
+                if (prefStripped && !list.includes(prefStripped)) list.push(prefStripped);
             }
-            return `【テレビキャスター共演：AI自律判断】\nトピックの性質やキャラクターの得意分野に応じて、画面越しの「テレビキャスター設定」のキャラクターにニュースを伝えさせてからキャラクターが反応する形式にするか、キャラクター自身が最初からMCとして喋り始めるかを最も自然で面白くなるように自動判断してください。`;
+
+            return list;
+        }
+
+        async function fetchRealWeatherForLocation(rawLoc, forceRefresh = false) {
+            const trimmedLoc = (rawLoc || '').trim();
+            const cacheKey = trimmedLoc || '__DEFAULT_JP_ONLY__';
+            const nowMs = Date.now();
+
+            if (!forceRefresh && cachedWeatherInfo.queryKey === cacheKey && (nowMs - cachedWeatherInfo.fetchedAt) < 15 * 60 * 1000 && cachedWeatherInfo.summaryText) {
+                return cachedWeatherInfo;
+            }
+
+            try {
+                let geoPlace = null;
+                if (trimmedLoc) {
+                    const candidates = buildGeoSearchCandidates(trimmedLoc);
+                    for (const cand of candidates) {
+                        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cand)}&count=3&language=ja&format=json`;
+                        const gRes = await fetch(geoUrl);
+                        if (!gRes.ok) continue;
+                        const gData = await gRes.json();
+                        if (Array.isArray(gData.results) && gData.results.length > 0) {
+                            geoPlace = gData.results[0];
+                            break;
+                        }
+                    }
+                    if (!geoPlace) {
+                        geoPlace = {
+                            name: '東京',
+                            admin1: '東京都',
+                            country: '日本',
+                            latitude: 35.6895,
+                            longitude: 139.6917
+                        };
+                    }
+                }
+
+                // 全国主要6都市 ＋ 指定地域（あれば）を1回のバッチリクエストで取得
+                const queryPoints = [...JAPAN_NATIONAL_POINTS];
+                if (geoPlace) {
+                    queryPoints.push({
+                        label: trimmedLoc,
+                        lat: geoPlace.latitude,
+                        lon: geoPlace.longitude
+                    });
+                }
+
+                const lats = queryPoints.map(p => p.lat).join(',');
+                const lons = queryPoints.map(p => p.lon).join(',');
+
+                const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`;
+                const fRes = await fetch(forecastUrl);
+                if (!fRes.ok) throw new Error(`Weather API HTTP ${fRes.status}`);
+                const rawJson = await fRes.json();
+                const resultsArray = Array.isArray(rawJson) ? rawJson : [rawJson];
+
+                // 全国主要6都市のサマリー組み立て
+                const nationalLines = JAPAN_NATIONAL_POINTS.map((pt, idx) => {
+                    const item = resultsArray[idx];
+                    if (!item) return `  - ${pt.label}: 取得不可`;
+                    const c = item.current || {};
+                    const d = item.daily || {};
+                    const cw = decodeWmoWeatherCode(c.weather_code);
+                    const ct = c.temperature_2m !== undefined ? `${c.temperature_2m}℃` : '-';
+                    const tmax = d.temperature_2m_max?.[0] !== undefined ? `${d.temperature_2m_max[0]}℃` : '-';
+                    const tmin = d.temperature_2m_min?.[0] !== undefined ? `${d.temperature_2m_min[0]}℃` : '-';
+                    const pop = d.precipitation_probability_max?.[0] !== undefined ? `${d.precipitation_probability_max[0]}%` : '-';
+                    return `  - ${pt.label}: 現在 ${cw} ${ct}（今日最高 ${tmax} / 最低 ${tmin} / 降水確率 ${pop}）`;
+                });
+
+                let localBlockText = '';
+                let shortLabel = '';
+
+                if (geoPlace && resultsArray[JAPAN_NATIONAL_POINTS.length]) {
+                    const localData = resultsArray[JAPAN_NATIONAL_POINTS.length];
+                    const cur = localData.current || {};
+                    const daily = localData.daily || {};
+
+                    const resolvedAreaLabel = `${trimmedLoc}（気象観測地点: ${geoPlace.country || ''} ${geoPlace.admin1 || ''} ${geoPlace.name || ''}）`;
+                    const curWeather = decodeWmoWeatherCode(cur.weather_code);
+                    const curTemp = cur.temperature_2m !== undefined ? `${cur.temperature_2m}℃` : '不明';
+                    const appTemp = cur.apparent_temperature !== undefined ? `${cur.apparent_temperature}℃` : '不明';
+                    const windSpd = cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m}km/h` : '不明';
+
+                    const todayWeather = daily.weather_code?.[0] !== undefined ? decodeWmoWeatherCode(daily.weather_code[0]) : curWeather;
+                    const todayMax = daily.temperature_2m_max?.[0] !== undefined ? `${daily.temperature_2m_max[0]}℃` : '不明';
+                    const todayMin = daily.temperature_2m_min?.[0] !== undefined ? `${daily.temperature_2m_min[0]}℃` : '不明';
+                    const todayPop = daily.precipitation_probability_max?.[0] !== undefined ? `${daily.precipitation_probability_max[0]}%` : '不明';
+
+                    const tomorrowWeather = daily.weather_code?.[1] !== undefined ? decodeWmoWeatherCode(daily.weather_code[1]) : '不明';
+                    const tomorrowMax = daily.temperature_2m_max?.[1] !== undefined ? `${daily.temperature_2m_max[1]}℃` : '不明';
+                    const tomorrowMin = daily.temperature_2m_min?.[1] !== undefined ? `${daily.temperature_2m_min[1]}℃` : '不明';
+                    const tomorrowPop = daily.precipitation_probability_max?.[1] !== undefined ? `${daily.precipitation_probability_max[1]}%` : '不明';
+
+                    localBlockText = `\n【指定地域の詳細リアルタイム気象データ】
+・対象エリア: ${resolvedAreaLabel}
+・現在の天気と気温: ${curWeather} / 気温 ${curTemp}（体感温度 ${appTemp} / 風速 ${windSpd}）
+・今日の予報: ${todayWeather}（最高気温 ${todayMax} / 最低気温 ${todayMin} / 最大降水確率 ${todayPop}）
+・明日の予報: ${tomorrowWeather}（最高気温 ${tomorrowMax} / 最低気温 ${tomorrowMin} / 最大降水確率 ${tomorrowPop}）`;
+
+                    shortLabel = `全国＋${geoPlace.name}: ${curWeather} ${curTemp}`;
+                } else {
+                    const tokyoCur = resultsArray[2]?.current || {};
+                    const tw = decodeWmoWeatherCode(tokyoCur.weather_code);
+                    const tt = tokyoCur.temperature_2m !== undefined ? `${tokyoCur.temperature_2m}℃` : '';
+                    shortLabel = `全国主要都市（東京: ${tw} ${tt}）`;
+                }
+
+                const summaryText = `=== 【取得済みリアルタイム気象データ（外部気象API：Open-Meteo 全国主要都市＋対象エリア）】 ===
+※Web検索がOFFの場合でも、以下の気象データだけはリアルタイムAPIから取得した本物の数値です。全国概況および対象エリアの天気に言及する際は必ずこの実測・予報数値に忠実に話してください（数値の創作・改変は禁止）。
+【日本全国主要都市の現在実況＆今日予報】
+${nationalLines.join('\n')}${localBlockText}`;
+
+                cachedWeatherInfo = {
+                    queryKey: cacheKey,
+                    summaryText,
+                    shortLabel,
+                    fetchedAt: nowMs
+                };
+                return cachedWeatherInfo;
+            } catch (e) {
+                console.warn('Open-Meteo weather fetch failed:', e);
+                return {
+                    queryKey: cacheKey,
+                    summaryText: '（外部気象APIの取得が一時的にタイムアウトしたため、季節感に合わせた一般的な天気案内を行ってください）',
+                    shortLabel: '取得失敗',
+                    fetchedAt: 0
+                };
+            }
+        }
+
+        // ==========================================
+        // 最終送信プロンプト組み立てビルダー
+        // ※TV視聴時は「キャラクター側の興味・関心・気分を基準にトピックを先に選び、テレビで都合よくそのニュースが流れてきた」舞台にする
+        // ==========================================
+        function getCasterDirectiveText(casterMode, hasCasterFile, extraCasterSettingText = '', shiftLabel = '') {
+            const normalizedMode = normalizeCasterMode(casterMode);
+
+            if (!hasCasterFile || normalizedMode === 'without') {
+                return `【📺 TV番組視聴（画面越し）：なし】\nこの枠ではテレビキャスター（ニュース番組の映像・音声）は一切登場させず、キャラクター自身（またはグループ）の関心・性格・ユーザープロファイル・今回の気分リクエストを基準に選んだトピックについて、最初から直接語り始めてください。`;
+            }
+
+            const extraBlock = extraCasterSettingText && extraCasterSettingText.trim()
+                ? `\n・**【このキャラクター視聴時のキャスター専用追加属性・振る舞い（${shiftLabel}用）】**：\n${extraCasterSettingText.trim()}`
+                : '';
+
+            const tvCompositionRule = `
+・**【舞台設定・トピック選定と構図の絶対厳守】**：
+  1. **トピック選定の基準は、**必ず「テレビを見ている登場キャラクターの性格・関心・立ち位置・ユーザープロファイル・今回の気分リクエスト」的に最も刺さる、要はその見ているキャラクターまたはキャラクター達の関心の的になるような(良い意味・悪い意味どちらかは関係なく関心のあるであろうトピック)注目ニュースやトレンドトピックを先に選定**し、**「キャラクターたちが話題にしていた（あるいは気にしていた）まさにそのタイミングで、テレビ画面から都合よくそのニュースが流れてきた」**という舞台構成にしてください。
+  2. **スタジオ同席禁止・テレビ画面越しの視聴**：キャスターは**テレビ局のスタジオから画面越し（テレビ・スマホ・配信モニター）でニュースを伝えている存在**であり、キャラクターたちと同じ部屋・同じスタジオに同席させること（スタジオ共演）は**絶対禁止**です。
+  3. **スタンスがAIキャスターなので基本は報道、リポートという仕事だが、まれに見ているキャラクターが話しかける、あるいはツッコミまちの状態だとレスポンスしたりできる。AIキャスターは視聴しているキャラクターを理解しているのでときにユーモラス、慇懃無礼、ため口、辛口、辛辣、ツッコミなどぬけぬけと口をはさんだりレスポンス出来たりもする。
+  4. **天気予報不要（ニュース本編特化）**：この枠では天気予報コーナーや気象情報の読み上げは不要（禁止）です。キャスターは選定された注目ニュース・社会トレンド・話題のトピックを報道し、それを見ているキャラクターたちが自由にコメント・ツッコミ・議論を展開してください。${extraBlock}`;
+
+            return `【📺 TV番組視聴（画面越し）：あり（必須）】\n登場キャラクターの興味・性格・気分リクエストに合致する注目トピックを基準に、テレビ／配信画面越しに「テレビキャスター設定」のキャスターがまさにそのニュースを報道し、画面を見ているキャラクター（および周辺人物）が反応・展開する構成にしてください。${tvCompositionRule}`;
         }
 
         function buildWeatherLocationRuleText(rawLocation) {
             const loc = (rawLocation || '').trim();
             if (!loc) {
-                return `   - 視聴者地域指定：なし（全国区モード）\n   - まず日本全国の天気概況（太平洋側・日本海側・北日本〜西日本の傾向）を簡潔に伝えたうえで、現在の日時（何月何日何時）や季節感に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えてください。`;
+                return `   - 視聴者地域指定：なし（全国区モード）\n   - 渡されている【日本全国主要都市の現在実況＆今日予報】の実測値・予報数値をもとに日本全国の天気概況（北日本〜東日本〜西日本の天気と気温差）を具体的に伝えたうえで、現在の日時（何月何日何時）に応じた服装選び・傘の要否・寒暖差や乾燥対策など、視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えてください。`;
             }
-            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず**日本全国の天気概況**を伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、${loc}エリアの天気傾向と現在の日時（何月何日何時）に合わせた「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
+            return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず渡されている【日本全国主要都市の現在実況＆今日予報】の実測数値をもとに**日本全国の天気概況（札幌・仙台・東京・名古屋・大阪・福岡などの傾向）**を具体的に伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、【指定地域の詳細リアルタイム気象データ】の数値と現在の日時（何月何日何時）に合わせて、${loc}エリアの天気と「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、【指定地域の詳細リアルタイム気象データ】の数値をもとに${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
         }
 
-        function buildFinalRequestPayloadData(moodOverride = null) {
+        function buildFinalRequestPayloadData(moodOverride = null, weatherSummaryOverride = null) {
             readEmbeddedCommandInputsFromUI();
 
             const target = activeSelection.target;
+            const isCasterSolo = (target === 'caster_solo');
             const totalSlots = target ? normalizeSlotCount(activeSelection.count, 1) : 0;
 
             const now = new Date();
@@ -1339,9 +1561,11 @@
             const casterCtx = resolveActiveCasterContext(now);
             const activeCasterSlot = casterCtx.selectedSlot;
             const hasCaster = Boolean(activeCasterSlot);
+            const activeShiftLabel = casterCtx.isDayShift ? '☀️昼担当' : '🌙夜担当';
 
             let slotInstructions = [];
             let casterMayAppear = false;
+            let activeExtraCasterNote = '';
 
             const attachmentParts = [];
             const attachmentLabels = [];
@@ -1364,18 +1588,27 @@
             };
 
             if (target === 'main' && charStore.mainGroup) {
-                casterMayAppear = hasCaster && (charStore.mainGroup.casterMode !== 'without');
-                const mainCasterRule = getCasterDirectiveText(charStore.mainGroup.casterMode, hasCaster);
+                const mode = normalizeCasterMode(charStore.mainGroup.casterMode);
+                casterMayAppear = hasCaster && (mode === 'with');
+                activeExtraCasterNote = casterCtx.isDayShift
+                    ? (charStore.mainGroup.casterExtraDay || '')
+                    : (charStore.mainGroup.casterExtraNight || '');
+
+                const mainCasterRule = getCasterDirectiveText(
+                    mode,
+                    hasCaster,
+                    activeExtraCasterNote,
+                    activeShiftLabel
+                );
                 const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
                 const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
 
                 const slotFocusLabels = [
-                    `1件目（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴に最もフィットする話題・最新トレンド。`,
+                    `1件目（フィット枠① / メイン3人）：ユーザープロファイルと👍履歴、および3人の掛け合いに最もフィットする話題・最新トレンド。`,
                     `2件目（フィット枠② / メイン3人）：ユーザープロファイルと👍履歴にフィットする別の切り口の話題。`,
                     `3件目（拡張・レコメンド枠 / メイン3人）：ユーザーの現在の興味から少し視野を広げた「これもきっと好きそう・面白がりそう」という隣接ジャンルの話題。`
                 ].slice(0, totalSlots);
 
-                // ★ 先に元テキスト（キャラクター設定）を配置し、その直後に個別埋め込みコマンドを後置して上書きする
                 slotInstructions.push(`
 === 【メイン3人対話劇枠：基本設定資料】 ===
 ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
@@ -1387,7 +1620,7 @@ ${embeddedCommands.mainRule}${mainAttNote}
 ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
 `);
                 collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
-            } else if (target === 'caster_solo' && activeCasterSlot) {
+            } else if (isCasterSolo && activeCasterSlot) {
                 casterMayAppear = true;
                 const casterSoloAttNames = (activeCasterSlot.attachments || []).map(a => a.name);
                 const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
@@ -1396,7 +1629,6 @@ ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
                     .replace(/\{\{DATE\}\}/g, currentDateContext)
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
 
-                // ★ 先にキャスター元テキストを配置し、その直後に個別埋め込みコマンドを後置する
                 slotInstructions.push(`
 === 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：基本設定資料】 ===
 ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を参照）'}
@@ -1408,21 +1640,30 @@ ${renderedCasterSoloRule}${casterSoloAttNote}
                 const idx = Number(target.split(':')[1]);
                 const sub = charStore.subChars[idx];
                 if (sub) {
-                    casterMayAppear = hasCaster && (sub.casterMode !== 'without');
-                    const subCasterRule = getCasterDirectiveText(sub.casterMode, hasCaster);
+                    const mode = normalizeCasterMode(sub.casterMode);
+                    casterMayAppear = hasCaster && (mode === 'with');
+                    activeExtraCasterNote = casterCtx.isDayShift
+                        ? (sub.casterExtraDay || '')
+                        : (sub.casterExtraNight || '');
+
+                    const subCasterRule = getCasterDirectiveText(
+                        mode,
+                        hasCaster,
+                        activeExtraCasterNote,
+                        activeShiftLabel
+                    );
                     const subContRule = sub.continuationMode === 'same_taste'
                         ? embeddedCommands.subSameTasteRule
                         : embeddedCommands.subSequelRule;
                     const subAttNames = (sub.attachments || []).map(a => a.name);
                     const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
 
-                    // ★ 先に他キャラ元テキストを配置し、その直後にスピンオフ/焼き直し禁止の個別コマンドを後置する
                     slotInstructions.push(`
 === 【他キャラ枠（${sub.fileName}）：基本設定・口調サンプル資料】 ===
 ${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
 
 === 【他キャラ枠（${sub.fileName}）：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
-・トピック選定基準：このキャラクター自身の性格・立場・関心領域に最も合いそうな注目ニュースやトレンド話題を${totalSlots}件選ぶこと。${subAttNote}
+・トピック選定基準：このキャラクター自身の性格・立場・関心領域およびユーザープロファイル・気分リクエストに最も合いそうな注目ニュースやトレンド話題を${totalSlots}件選ぶこと。${subAttNote}
 ${subContRule}
 ・${subCasterRule}
 `);
@@ -1438,11 +1679,22 @@ ${subContRule}
                 ? `現在のローカル時間：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
 
+            let weatherDataBlock = '';
+            if (isCasterSolo) {
+                weatherDataBlock = isGoogleSearchEnabled
+                    ? `=== 【気象データ取得モード：Google検索グラウンディングON】 ===\n※Web検索ツールを使用して、日本全国および対象地域（${casterWeatherLocationInput.value.trim() || '日本全国'}）の最新天気予報を検索・反映してください。`
+                    : (weatherSummaryOverride || cachedWeatherInfo.summaryText || '=== 【取得済みリアルタイム気象データ（外部気象API：Open-Meteo 全国主要都市＋対象エリア）】 ===\n（キャスター単独番組生成時に全国主要都市＋指定地域のリアルタイム気象データを自動注入します）');
+            }
+
             const casterAttNote = (activeCasterSlot && activeCasterSlot.attachments && activeCasterSlot.attachments.length > 0)
                 ? `（※添付ビジュアル/資料ファイル: ${activeCasterSlot.attachments.map(a => a.name).join(', ')} も参照すること）`
                 : '';
+            const extraCasterInBlock = (!isCasterSolo && activeExtraCasterNote && activeExtraCasterNote.trim())
+                ? `\n\n【このキャラクター視聴時の追加キャスター設定（${activeShiftLabel}）】\n${activeExtraCasterNote.trim()}`
+                : '';
+
             const casterInfoBlock = casterMayAppear && activeCasterSlot
-                ? `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}`
+                ? `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}${extraCasterInBlock}`
                 : '（テレビキャスター設定なし）';
 
             const likedSummary = likedTopics.length > 0
@@ -1459,10 +1711,13 @@ ${subContRule}
             const currentInterests = userInterestsInput.value.trim();
             const currentWeatherLoc = casterWeatherLocationInput.value.trim();
 
+            const weatherProfileLine = isCasterSolo
+                ? `\n・天気予報用基準地域（大体の住所）: ${currentWeatherLoc || '未指定（日本全国区）'}`
+                : '';
+
             const profileBlock = `=== 【ユーザープロファイル情報】 ===
 ・年齢層: ${currentAge || '未指定'}
-・性別: ${currentGender || '未指定'}
-・天気予報用基準地域（大体の住所）: ${currentWeatherLoc || '未指定（日本全国区）'}
+・性別: ${currentGender || '未指定'}${weatherProfileLine}
 ・興味・関心・背景: ${currentInterests || '未指定'}
 ・過去の「👍もっと見たい」トピック履歴:
 ${likedSummary}
@@ -1472,10 +1727,14 @@ ${likedSummary}
             if (!localTimeBlock) {
                 baseTemplate = baseTemplate.replace(/\{\{LOCAL_TIME_BLOCK\}\}\n?/g, '');
             }
+            if (!weatherDataBlock) {
+                baseTemplate = baseTemplate.replace(/\{\{WEATHER_DATA_BLOCK\}\}\n?/g, '');
+            }
 
             const assembledSystemInstruction = baseTemplate
                 .replace(/\{\{DATE\}\}/g, currentDateContext)
                 .replace(/\{\{LOCAL_TIME_BLOCK\}\}/g, localTimeBlock)
+                .replace(/\{\{WEATHER_DATA_BLOCK\}\}/g, weatherDataBlock)
                 .replace(/\{\{TOTAL_SLOTS\}\}/g, String(totalSlots))
                 .replace(/\{\{CASTER_BLOCK\}\}/g, casterInfoBlock)
                 .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
@@ -1492,8 +1751,14 @@ ${likedSummary}
             };
         }
 
-        function refreshFinalPromptPreview(forceOverwriteEvenIfLocked = false) {
-            const built = buildFinalRequestPayloadData();
+        async function refreshFinalPromptPreview(forceOverwriteEvenIfLocked = false, fetchWeatherToo = false) {
+            let weatherSummary = null;
+            const isCasterSolo = (activeSelection.target === 'caster_solo');
+            if (isCasterSolo && !isGoogleSearchEnabled && fetchWeatherToo) {
+                const wInfo = await fetchRealWeatherForLocation(casterWeatherLocationInput.value, true);
+                weatherSummary = wInfo.summaryText;
+            }
+            const built = buildFinalRequestPayloadData(null, weatherSummary);
             if (!useCustomFinalPromptCheckbox.checked || forceOverwriteEvenIfLocked) {
                 finalSystemPromptPreview.value = built.assembledSystemInstruction;
                 finalUserPromptPreview.value = built.defaultUserPrompt;
@@ -1521,7 +1786,7 @@ ${likedSummary}
                 if (!key || !DEFAULT_EMBEDDED_COMMANDS[key]) return;
                 embeddedCommands[key] = DEFAULT_EMBEDDED_COMMANDS[key];
                 syncEmbeddedCommandInputsToUI();
-                refreshFinalPromptPreview(false);
+                refreshFinalPromptPreview(false, false);
                 saveAllConfigs(false);
                 showToast("選択した埋め込みコマンドを初期値に戻しました");
             });
@@ -1531,7 +1796,7 @@ ${likedSummary}
             if (confirm("すべての埋め込みコマンド（共通ベース・メイン枠・キャスター枠・他キャラ枠）を初期値にリセットしますか？")) {
                 embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS };
                 syncEmbeddedCommandInputsToUI();
-                refreshFinalPromptPreview(false);
+                refreshFinalPromptPreview(false, false);
                 saveAllConfigs(false);
                 showToast("すべての埋め込みコマンドを初期値に戻しました");
             }
@@ -1542,7 +1807,7 @@ ${likedSummary}
                 readEmbeddedCommandInputsFromUI();
                 localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
                 if (!useCustomFinalPromptCheckbox.checked) {
-                    refreshFinalPromptPreview(false);
+                    refreshFinalPromptPreview(false, false);
                 }
             });
         });
@@ -1554,7 +1819,7 @@ ${likedSummary}
                 localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
                 renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) {
-                    refreshFinalPromptPreview(false);
+                    refreshFinalPromptPreview(false, false);
                 }
             });
         });
@@ -1567,7 +1832,7 @@ ${likedSummary}
             localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
             renderMainCharacterSelector();
             if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false);
+                refreshFinalPromptPreview(false, false);
             }
             showToast("昼夜の境目を初期値（04:30 / 16:30）に戻しました");
         });
@@ -1576,29 +1841,37 @@ ${likedSummary}
             casterWeatherLocation = casterWeatherLocationInput.value.trim();
             localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
             if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false);
+                refreshFinalPromptPreview(false, false);
             }
         });
 
-        refreshFinalPreviewBtn.addEventListener('click', () => {
+        refreshFinalPreviewBtn.addEventListener('click', async () => {
             if (useCustomFinalPromptCheckbox.checked) {
                 if (!confirm("現在「手動固定」がONになっています。最新の設定内容でプレビューを上書き再構築しますか？")) return;
             }
-            refreshFinalPromptPreview(true);
-            saveAllConfigs(false);
-            showToast("現在の設定から最終送信プロンプトを再構築しました");
+            refreshFinalPreviewBtn.disabled = true;
+            refreshFinalPreviewBtn.textContent = '⏳ 構築中...';
+            try {
+                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                await refreshFinalPromptPreview(true, needWeather);
+                saveAllConfigs(false);
+                showToast("現在の設定から送信プロンプトを再構築しました");
+            } finally {
+                refreshFinalPreviewBtn.disabled = false;
+                refreshFinalPreviewBtn.textContent = '🔄 最新状態でプレビュー生成';
+            }
         });
 
         useCustomFinalPromptCheckbox.addEventListener('change', () => {
             if (useCustomFinalPromptCheckbox.checked && !finalSystemPromptPreview.value.trim()) {
-                refreshFinalPromptPreview(true);
+                refreshFinalPromptPreview(true, false);
             }
             saveAllConfigs(false);
             updateIndicators();
             if (useCustomFinalPromptCheckbox.checked) {
                 showToast("🔒 編集した最終プロンプトを固定しました");
             } else {
-                refreshFinalPromptPreview(true);
+                refreshFinalPromptPreview(true, false);
                 showToast("自動組み立てモードに戻しました");
             }
         });
@@ -1691,7 +1964,9 @@ ${likedSummary}
                 fileName: displayTitle,
                 originalContent: combinedText,
                 currentContent: combinedText,
-                casterMode: prevSlot ? prevSlot.casterMode : 'either',
+                casterMode: prevSlot ? normalizeCasterMode(prevSlot.casterMode) : 'with',
+                casterExtraDay: prevSlot ? (prevSlot.casterExtraDay || '') : '',
+                casterExtraNight: prevSlot ? (prevSlot.casterExtraNight || '') : '',
                 continuationMode: prevSlot ? normalizeContinuationMode(prevSlot.continuationMode) : 'sequel',
                 attachments
             };
@@ -1706,7 +1981,9 @@ ${likedSummary}
                 fileName: '手入力メイン3人劇',
                 originalContent: '',
                 currentContent: '',
-                casterMode: 'either',
+                casterMode: 'with',
+                casterExtraDay: '',
+                casterExtraNight: '',
                 continuationMode: 'sequel',
                 attachments: []
             };
@@ -1733,7 +2010,9 @@ ${likedSummary}
                 fileName: '手入力・昼担当キャスター',
                 originalContent: '',
                 currentContent: '',
-                casterMode: 'either',
+                casterMode: 'with',
+                casterExtraDay: '',
+                casterExtraNight: '',
                 continuationMode: 'sequel',
                 attachments: []
             };
@@ -1758,7 +2037,9 @@ ${likedSummary}
                 fileName: '手入力・夜担当キャスター',
                 originalContent: '',
                 currentContent: '',
-                casterMode: 'either',
+                casterMode: 'with',
+                casterExtraDay: '',
+                casterExtraNight: '',
                 continuationMode: 'sequel',
                 attachments: []
             };
@@ -1783,7 +2064,9 @@ ${likedSummary}
                 fileName: `手入力キャラ#${num}`,
                 originalContent: '',
                 currentContent: '',
-                casterMode: 'either',
+                casterMode: 'with',
+                casterExtraDay: '',
+                casterExtraNight: '',
                 continuationMode: 'sequel',
                 attachments: []
             });
@@ -1824,7 +2107,9 @@ ${likedSummary}
                 const existingIdx = charStore.subChars.findIndex(c => c.fileName === file.name);
                 if (existingIdx !== -1) {
                     const prev = charStore.subChars[existingIdx];
-                    newSlot.casterMode = prev.casterMode || 'either';
+                    newSlot.casterMode = normalizeCasterMode(prev.casterMode);
+                    newSlot.casterExtraDay = prev.casterExtraDay || '';
+                    newSlot.casterExtraNight = prev.casterExtraNight || '';
                     newSlot.continuationMode = normalizeContinuationMode(prev.continuationMode);
                     charStore.subChars[existingIdx] = newSlot;
                     updatedCount++;
@@ -1875,7 +2160,7 @@ ${likedSummary}
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
                 renderMainCharacterSelector();
-                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
             });
 
             titleWrap.appendChild(iconSpan);
@@ -1966,7 +2251,7 @@ ${likedSummary}
                         slotObj.continuationMode = e.target.value;
                         saveAllConfigs(false);
                         updateQuickCharOptionsUI();
-                        if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                        if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
                     };
 
                     contWrap.appendChild(contLabel);
@@ -1979,21 +2264,24 @@ ${likedSummary}
 
                 const labelTitle = document.createElement('span');
                 labelTitle.className = 'font-semibold text-gray-600 dark:text-gray-300';
-                labelTitle.textContent = '📺 キャスター共演:';
+                labelTitle.textContent = '📺 TV番組視聴（画面越し・ニュースのみ）:';
                 casterControlWrap.appendChild(labelTitle);
 
+                // ★ 「あり」「なし」の2択のみ
                 const modes = [
                     { val: 'with', label: 'あり' },
-                    { val: 'without', label: 'なし' },
-                    { val: 'either', label: 'AI判断' }
+                    { val: 'without', label: 'なし' }
                 ];
+
+                const currentNormalizedMode = normalizeCasterMode(slotObj.casterMode);
+                slotObj.casterMode = currentNormalizedMode;
 
                 modes.forEach(m => {
                     const lbl = document.createElement('label');
                     lbl.className = 'flex items-center gap-1 cursor-pointer select-none text-gray-700 dark:text-gray-300';
                     const cb = document.createElement('input');
                     cb.type = 'checkbox';
-                    cb.checked = (slotObj.casterMode || 'either') === m.val;
+                    cb.checked = currentNormalizedMode === m.val;
                     cb.className = 'rounded text-[#007AFF] focus:ring-0 cursor-pointer';
                     cb.onchange = () => {
                         slotObj.casterMode = m.val;
@@ -2007,6 +2295,65 @@ ${likedSummary}
 
                 controlsRow.appendChild(casterControlWrap);
                 card.appendChild(controlsRow);
+
+                // キャラごとの「TV視聴時のキャスター追加設定（昼担当用 / 夜担当用）」入力セクション
+                const hasExtraCaster = Boolean((slotObj.casterExtraDay || '').trim() || (slotObj.casterExtraNight || '').trim());
+                const extraCasterDetails = document.createElement('details');
+                extraCasterDetails.className = 'bg-purple-50/40 dark:bg-purple-950/15 rounded border border-purple-200/80 dark:border-purple-900/40 px-2.5 py-1.5';
+                if (hasExtraCaster) extraCasterDetails.open = true;
+
+                const extraCasterSummary = document.createElement('summary');
+                extraCasterSummary.className = 'text-[11.5px] font-semibold text-purple-700 dark:text-purple-300 cursor-pointer select-none';
+                extraCasterSummary.textContent = `📺 TV番組視聴時のキャスター追加振る舞い・属性（昼担当用 / 夜担当用）${hasExtraCaster ? '【設定あり】' : ''}`;
+
+                const extraGrid = document.createElement('div');
+                extraGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2 mt-2';
+
+                const dayWrap = document.createElement('div');
+                dayWrap.className = 'flex flex-col gap-1';
+                const dayLbl = document.createElement('label');
+                dayLbl.className = 'text-[11px] font-semibold text-amber-800 dark:text-amber-300';
+                dayLbl.textContent = '☀️ 昼担当キャスター用 追加属性・振る舞い';
+                const dayTa = document.createElement('textarea');
+                dayTa.rows = 2;
+                dayTa.className = 'w-full p-2 text-[11.5px] bg-white dark:bg-[#1C1C1E] rounded border border-amber-200 dark:border-amber-800/60 outline-none resize-y leading-snug dark:text-gray-200';
+                dayTa.placeholder = '例：第四の壁を越えて、視聴者側の独り言に画面越しにボソッと辛辣なツッコミを入れて原稿読みに戻る、など';
+                dayTa.value = slotObj.casterExtraDay || '';
+                dayTa.addEventListener('input', (e) => {
+                    slotObj.casterExtraDay = e.target.value;
+                    const nowHas = Boolean((slotObj.casterExtraDay || '').trim() || (slotObj.casterExtraNight || '').trim());
+                    extraCasterSummary.textContent = `📺 TV番組視聴時のキャスター追加振る舞い・属性（昼担当用 / 夜担当用）${nowHas ? '【設定あり】' : ''}`;
+                    try { localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore)); } catch (err) {}
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
+                });
+                dayWrap.appendChild(dayLbl);
+                dayWrap.appendChild(dayTa);
+
+                const nightWrap = document.createElement('div');
+                nightWrap.className = 'flex flex-col gap-1';
+                const nightLbl = document.createElement('label');
+                nightLbl.className = 'text-[11px] font-semibold text-indigo-800 dark:text-indigo-300';
+                nightLbl.textContent = '🌙 夜担当キャスター用 追加属性・振る舞い';
+                const nightTa = document.createElement('textarea');
+                nightTa.rows = 2;
+                nightTa.className = 'w-full p-2 text-[11.5px] bg-white dark:bg-[#1C1C1E] rounded border border-indigo-200 dark:border-indigo-800/60 outline-none resize-y leading-snug dark:text-gray-200';
+                nightTa.placeholder = '例：深夜番組風の気だるいトーンで、このキャラの趣味に寄せた皮肉まじりのニュース読みをする、など';
+                nightTa.value = slotObj.casterExtraNight || '';
+                nightTa.addEventListener('input', (e) => {
+                    slotObj.casterExtraNight = e.target.value;
+                    const nowHas = Boolean((slotObj.casterExtraDay || '').trim() || (slotObj.casterExtraNight || '').trim());
+                    extraCasterSummary.textContent = `📺 TV番組視聴時のキャスター追加振る舞い・属性（昼担当用 / 夜担当用）${nowHas ? '【設定あり】' : ''}`;
+                    try { localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore)); } catch (err) {}
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
+                });
+                nightWrap.appendChild(nightLbl);
+                nightWrap.appendChild(nightTa);
+
+                extraGrid.appendChild(dayWrap);
+                extraGrid.appendChild(nightWrap);
+                extraCasterDetails.appendChild(extraCasterSummary);
+                extraCasterDetails.appendChild(extraGrid);
+                card.appendChild(extraCasterDetails);
             }
 
             const details = document.createElement('details');
@@ -2041,7 +2388,7 @@ ${likedSummary}
                     localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
                 } catch (err) {}
                 renderMainCharacterSelector();
-                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
             });
 
             innerEditorBox.appendChild(textarea);
@@ -2177,7 +2524,7 @@ ${likedSummary}
 
             renderMainCharacterSelector();
             if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false);
+                refreshFinalPromptPreview(false, false);
             }
         }
 
@@ -2185,7 +2532,7 @@ ${likedSummary}
         exportDataBtn.addEventListener('click', () => {
             saveAllConfigs(false);
             const backup = {
-                version: 9,
+                version: 12,
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
                 userProfile,
@@ -2270,7 +2617,8 @@ ${likedSummary}
                 saveAllConfigs(false);
                 renderAllCharacterSlots();
                 renderLikedTopics();
-                refreshFinalPromptPreview(false);
+                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                await refreshFinalPromptPreview(false, needWeather);
                 showToast("バックアップデータを復元しました");
             } catch (err) {
                 showError("JSONファイルの読み込みに失敗しました。形式を確認してください。");
@@ -2303,7 +2651,7 @@ ${likedSummary}
                     likedTopics.splice(idx, 1);
                     localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
                     renderLikedTopics();
-                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
                 };
                 chip.appendChild(delBtn);
                 likedTopicsList.appendChild(chip);
@@ -2316,7 +2664,7 @@ ${likedSummary}
                 likedTopics = [];
                 localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
                 renderLikedTopics();
-                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
                 showToast("傾向履歴をリセットしました");
             }
         });
@@ -2553,7 +2901,7 @@ ${likedSummary}
                 mood: '',
                 topics: [],
                 usedModel: '',
-                usedSearch: false,
+                searchBadgeLabel: '',
                 isProcessing: false
             };
             sessions.unshift(newSession);
@@ -2756,6 +3104,7 @@ ${likedSummary}
 
         // ==========================================
         // Step 1: 選択中1キャラクター枠でGemini生成
+        // ※天気APIはキャスター単独番組（caster_solo）選択時のみ実行する
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -2767,34 +3116,20 @@ ${likedSummary}
             const targetSession = sessions.find(s => s.id === currentSessionId);
             targetSession.mood = moodInput.value.trim();
 
-            const built = buildFinalRequestPayloadData(targetSession.mood);
             const isOverridden = useCustomFinalPromptCheckbox.checked;
+            const isCasterSolo = (activeSelection.target === 'caster_solo');
+            const totalCheck = activeSelection.target ? normalizeSlotCount(activeSelection.count, 1) : 0;
 
-            if (!isOverridden && (!activeSelection.target || built.totalSlots === 0)) {
+            if (!isOverridden && (!activeSelection.target || totalCheck === 0)) {
                 showError("登場するキャラクターが選択されていません。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」からキャラクターを登録し、メイン画面のプルダウンから選択してください。");
                 return;
             }
 
-            const finalSystemText = isOverridden
-                ? finalSystemPromptPreview.value
-                : built.assembledSystemInstruction;
-
-            const finalUserText = isOverridden
-                ? finalUserPromptPreview.value
-                : built.defaultUserPrompt;
-
-            if (!finalSystemText.trim() && !finalUserText.trim()) {
-                showError("送信するプロンプトが空になっています。");
-                return;
-            }
-
-            const searchLabelPart = isGoogleSearchEnabled ? '・Web検索ON' : '';
-            const loadingLabel = isOverridden
-                ? `手動固定プロンプトでトピック生成中${searchLabelPart}...`
-                : `選択中キャラでトピック生成中（${built.totalSlots}件${searchLabelPart}）...`;
-
             targetSession.isProcessing = true;
-            updateGenerateButtonState(true, loadingLabel);
+            const initialLoadingMsg = isGoogleSearchEnabled
+                ? 'Web検索＋トピック生成中...'
+                : (isCasterSolo ? '全国＆地域リアル天気取得＋単独番組生成中...' : 'トピック生成中...');
+            updateGenerateButtonState(true, initialLoadingMsg);
             renderTabList();
 
             if (currentSessionId === targetSession.id) {
@@ -2803,6 +3138,38 @@ ${likedSummary}
             }
 
             try {
+                let fetchedWeather = null;
+                if (isCasterSolo && !isGoogleSearchEnabled) {
+                    fetchedWeather = await fetchRealWeatherForLocation(casterWeatherLocationInput.value, false);
+                }
+
+                const built = buildFinalRequestPayloadData(
+                    targetSession.mood,
+                    fetchedWeather ? fetchedWeather.summaryText : null
+                );
+
+                const finalSystemText = isOverridden
+                    ? finalSystemPromptPreview.value
+                    : built.assembledSystemInstruction;
+
+                const finalUserText = isOverridden
+                    ? finalUserPromptPreview.value
+                    : built.defaultUserPrompt;
+
+                if (!finalSystemText.trim() && !finalUserText.trim()) {
+                    throw new Error("送信するプロンプトが空になっています。");
+                }
+
+                const searchLabelPart = isGoogleSearchEnabled
+                    ? '・Web検索ON'
+                    : (isCasterSolo ? '・リアル天気取得済' : '');
+                const loadingLabel = isOverridden
+                    ? `手動固定プロンプトでトピック生成中${searchLabelPart}...`
+                    : `選択中キャラでトピック生成中（${built.totalSlots}件${searchLabelPart}）...`;
+                if (currentSessionId === targetSession.id) {
+                    updateGenerateButtonState(true, loadingLabel);
+                }
+
                 const modelName = await resolveTargetModel(apiKey);
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${apiKey}`;
 
@@ -2855,7 +3222,6 @@ ${likedSummary}
                     ]
                 };
 
-                // UIスイッチがONのときのみGoogle検索グラウンディングツールを付与
                 if (isGoogleSearchEnabled) {
                     payload.tools = [{ google_search: {} }];
                 }
@@ -2912,7 +3278,14 @@ ${likedSummary}
                 }));
 
                 targetSession.usedModel = actualModel;
-                targetSession.usedSearch = actuallySearched;
+                if (actuallySearched) {
+                    targetSession.searchBadgeLabel = '🌐 Web検索参照済';
+                } else if (isCasterSolo && fetchedWeather && fetchedWeather.shortLabel && fetchedWeather.shortLabel !== '取得失敗') {
+                    targetSession.searchBadgeLabel = `🌤️ リアル天気反映 (${fetchedWeather.shortLabel})`;
+                } else {
+                    targetSession.searchBadgeLabel = '';
+                }
+
                 const dateStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
                 targetSession.title = targetSession.mood
                     ? `${targetSession.mood.slice(0, 12)} (${dateStr})`
@@ -3066,7 +3439,7 @@ CRITICAL RULES:
 
             localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
             renderLikedTopics();
-            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
             saveSessionsToStorage();
             renderTopics(session);
         }
@@ -3099,7 +3472,8 @@ CRITICAL RULES:
                 usedModelBadge.classList.add('hidden');
             }
 
-            if (session.usedSearch) {
+            if (session.searchBadgeLabel) {
+                usedSearchBadge.textContent = session.searchBadgeLabel;
                 usedSearchBadge.classList.remove('hidden');
             } else {
                 usedSearchBadge.classList.add('hidden');
@@ -3254,7 +3628,8 @@ CRITICAL RULES:
                 configArea.classList.remove('hidden');
                 configArea.classList.add('flex');
                 updateCasterShiftHeaderLabels();
-                refreshFinalPromptPreview(false);
+                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                await refreshFinalPromptPreview(false, needWeather);
                 const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
                 if (availableModelsList.length === 0 && savedKey) {
                     await fetchAndPopulateModels(savedKey, true);
@@ -3284,7 +3659,7 @@ CRITICAL RULES:
                 session.mood = '';
                 saveSessionsToStorage();
             }
-            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
         });
 
         moodInput.addEventListener('input', () => {
@@ -3293,12 +3668,12 @@ CRITICAL RULES:
                 session.mood = moodInput.value;
                 saveSessionsToStorage();
             }
-            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
         });
 
         [userAgeInput, userGenderInput, userInterestsInput].forEach(el => {
             el.addEventListener('input', () => {
-                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false);
+                if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
             });
         });
 
@@ -3390,9 +3765,8 @@ CRITICAL RULES:
         // ==========================================
         // 初期化実行
         // ==========================================
-        (function init() {
+        (async function init() {
             loadAllConfigs();
-            refreshFinalPromptPreview(false);
             const cachedModelsStr = localStorage.getItem(STORAGE_KEYS.CACHED_MODELS);
             if (cachedModelsStr) {
                 try {
@@ -3407,10 +3781,13 @@ CRITICAL RULES:
                 createNewSession();
             }
 
+            const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+            await refreshFinalPromptPreview(false, needWeather);
+
             setInterval(() => {
                 renderMainCharacterSelector();
                 if (!useCustomFinalPromptCheckbox.checked) {
-                    refreshFinalPromptPreview(false);
+                    refreshFinalPromptPreview(false, false);
                 }
             }, 30000);
         })();
