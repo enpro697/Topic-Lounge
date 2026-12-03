@@ -134,6 +134,19 @@
                             <option value="">（キャラクター未登録：右下の⚙️設定から追加してください）</option>
                         </select>
 
+                        <!-- ★ キャスター単独番組選択時のみ出現する「天気予報対象地域」プルダウン -->
+                        <div id="mainWeatherLocationBar" class="hidden flex-col gap-1.5 pt-2 border-t border-purple-200/70 dark:border-purple-900/50">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="mainWeatherLocationSelect" class="text-[12px] font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1">
+                                    <span>🌤️ 天気予報の対象地域（キャスター単独番組用）</span>
+                                </label>
+                                <span class="text-[10.5px] text-gray-500 dark:text-gray-400">※⚙️設定から地域を追加・管理できます</span>
+                            </div>
+                            <select id="mainWeatherLocationSelect" class="w-full p-2 text-[13.5px] font-medium bg-purple-50/70 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-800/70 outline-none focus:border-purple-500 text-purple-950 dark:text-purple-100 cursor-pointer">
+                                <option value="">未指定（日本全国区のみ）</option>
+                            </select>
+                        </div>
+
                         <!-- 選択中キャラに応じたクイックオプション（TV番組視聴：あり/なし ＆ 展開スタイル） -->
                         <div id="quickCharOptionsBar" class="hidden flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-gray-100 dark:border-gray-800 text-[12px]">
                             <div id="quickCasterCoopWrap" class="hidden flex items-center gap-2">
@@ -176,7 +189,7 @@
                     <!-- 展開式設定パネル（最上部にスクロール固定ヘッダーバーを配置） -->
                     <div id="configArea" class="hidden flex-col gap-5 px-4 pb-4 pt-0 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800 relative">
 
-                        <!-- ★ スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に固定 -->
+                        <!-- スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に固定 -->
                         <div class="sticky top-0 z-20 -mx-4 px-4 py-3 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md border-b border-dashed border-blue-400/70 dark:border-blue-500/50 rounded-t-[12px] flex flex-wrap justify-between items-center gap-2 shadow-xs">
                             <span class="text-[12.5px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
                                 <span>⚙️ 詳細設定・キャラクター管理</span>
@@ -259,16 +272,13 @@
                             </div>
                         </div>
 
-                        <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 ＋ 構成エクスポート/インポート -->
+                        <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 ＋ 構成コピー/貼り付け読込 -->
                         <div class="flex flex-col gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
                             <div class="flex flex-wrap justify-between items-center gap-2">
                                 <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">3. キャラクター設定＆マルチモーダル参照管理</h3>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <button type="button" id="copyConfigJsonBtn" title="全キャラクター・プロファイル・コマンド構成をクリップボードにコピー" class="text-[11px] bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 px-2.5 py-1 rounded border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold ios-btn">📋 構成をコピー</button>
                                     <button type="button" id="openPasteImportModalBtn" title="コピーした構成データを貼り付けて取り込む" class="text-[11px] bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 px-2.5 py-1 rounded border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-semibold ios-btn">📥 貼り付けて読込</button>
-                                    <button type="button" id="exportDataBtn" title="JSONファイルとしてダウンロード" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn style="display:none;">JSON書出</button>
-                                    <button type="button" id="importDataBtn" title="JSONファイルから読み込み" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn" style="display:none;">JSON読込</button>
-                                    <input type="file" id="importJsonInput" accept=".json" class="hidden">
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
@@ -324,15 +334,21 @@
                                     </div>
                                 </div>
 
-                                <!-- 天気予報用の大体の住所入力欄（キャスター単独番組枠でのみ使用） -->
-                                <div class="flex flex-col gap-1 bg-white/80 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40">
+                                <!-- ★ 天気予報用の地域リスト登録＆選択管理（キャスター単独番組選択時にメイン画面のプルダウンに出現） -->
+                                <div class="flex flex-col gap-2 bg-white/80 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40">
                                     <div class="flex flex-wrap justify-between items-center gap-2">
-                                        <label for="casterWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
-                                            🌤️ 天気予報の基準地域（キャスター単独番組枠でのみ使用）
+                                        <label for="newWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
+                                            🌤️ 天気予報の基準地域リスト登録（キャスター単独番組選択時にプルダウン切替可能）
                                         </label>
-                                        <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時のみ使用（他キャラ絡み時は住所不要・現在時刻のみ送信）</span>
+                                        <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時のみ使用</span>
                                     </div>
-                                    <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク">
+                                    <div class="flex gap-1.5">
+                                        <input type="text" id="newWeatherLocationInput" class="flex-1 p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、ロンドン など">
+                                        <button type="button" id="addWeatherLocationBtn" class="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-[12px] font-semibold flex-shrink-0 ios-btn">
+                                            ＋ 登録
+                                        </button>
+                                    </div>
+                                    <div id="weatherLocationsListContainer" class="flex flex-wrap gap-1.5 pt-0.5"></div>
                                 </div>
 
                                 <!-- 昼担当キャスター（04:30〜16:30 デフォルト） -->
@@ -578,9 +594,9 @@
                 <button type="button" id="closePasteImportModalBtn" class="text-gray-400 hover:text-gray-700 dark:hover:text-white text-xl font-bold leading-none">&times;</button>
             </div>
             <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
-                別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・コマンド・プロファイルが復元されます。
+                別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・登録済み地域・コマンド・プロファイルが復元されます。
             </p>
-            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":16,"charStore":{...}}'></textarea>
+            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":17,"charStore":{...}}'></textarea>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
                 <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
@@ -688,6 +704,7 @@
             ACTIVE_SELECTION: 'ctl_active_char_selection',
             CASTER_SHIFT: 'ctl_caster_shift_config',
             WEATHER_LOCATION: 'ctl_caster_weather_location',
+            WEATHER_LOCATIONS_LIST: 'ctl_caster_weather_locations_list',
             LIKED_TOPICS: 'ctl_liked_topics',
             EMBEDDED_CMDS: 'ctl_embedded_commands_v7',
             FINAL_OVERRIDE: 'ctl_final_prompt_override',
@@ -723,6 +740,7 @@
 
         let casterShiftConfig = { ...DEFAULT_CASTER_SHIFT_CONFIG };
         let casterWeatherLocation = '';
+        let savedWeatherLocations = [];
 
         let embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS };
 
@@ -741,6 +759,8 @@
         const clearMoodBtn = document.getElementById('clearMoodBtn');
         const mainCharacterSelect = document.getElementById('mainCharacterSelect');
         const mainSlotCountSelect = document.getElementById('mainSlotCountSelect');
+        const mainWeatherLocationBar = document.getElementById('mainWeatherLocationBar');
+        const mainWeatherLocationSelect = document.getElementById('mainWeatherLocationSelect');
         const googleSearchToggle = document.getElementById('googleSearchToggle');
         const googleSearchToggleLabel = document.getElementById('googleSearchToggleLabel');
         const configGoogleSearchCheckbox = document.getElementById('configGoogleSearchCheckbox');
@@ -788,7 +808,9 @@
         const casterDayStartInput = document.getElementById('casterDayStartInput');
         const casterNightStartInput = document.getElementById('casterNightStartInput');
         const resetCasterShiftTimeBtn = document.getElementById('resetCasterShiftTimeBtn');
-        const casterWeatherLocationInput = document.getElementById('casterWeatherLocationInput');
+        const newWeatherLocationInput = document.getElementById('newWeatherLocationInput');
+        const addWeatherLocationBtn = document.getElementById('addWeatherLocationBtn');
+        const weatherLocationsListContainer = document.getElementById('weatherLocationsListContainer');
 
         const casterDaySlotHeaderLabel = document.getElementById('casterDaySlotHeaderLabel');
         const createManualCasterDayBtn = document.getElementById('createManualCasterDayBtn');
@@ -829,10 +851,6 @@
         const cancelPasteImportBtn = document.getElementById('cancelPasteImportBtn');
         const confirmPasteImportBtn = document.getElementById('confirmPasteImportBtn');
         const pasteImportTextarea = document.getElementById('pasteImportTextarea');
-
-        const exportDataBtn = document.getElementById('exportDataBtn');
-        const importDataBtn = document.getElementById('importDataBtn');
-        const importJsonInput = document.getElementById('importJsonInput');
 
         const outputSection = document.getElementById('outputSection');
         const outputSectionHeading = document.getElementById('outputSectionHeading');
@@ -875,6 +893,134 @@
         }
 
         // ==========================================
+        // 天気予報対象地域（複数登録・選択管理）UI制御
+        // ==========================================
+        function syncWeatherLocationsData() {
+            const cleaned = [];
+            savedWeatherLocations.forEach(loc => {
+                const t = (loc || '').trim();
+                if (t && !cleaned.includes(t)) cleaned.push(t);
+            });
+            const curTrimmed = (casterWeatherLocation || '').trim();
+            if (curTrimmed && !cleaned.includes(curTrimmed)) {
+                cleaned.unshift(curTrimmed);
+            }
+            savedWeatherLocations = cleaned;
+            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATIONS_LIST, JSON.stringify(savedWeatherLocations));
+            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
+        }
+
+        function renderWeatherLocationsUI() {
+            syncWeatherLocationsData();
+
+            // 1. メイン画面の地域選択プルダウンを更新
+            mainWeatherLocationSelect.innerHTML = '';
+            const noneOpt = document.createElement('option');
+            noneOpt.value = '';
+            noneOpt.textContent = '未指定（日本全国区のみ）';
+            mainWeatherLocationSelect.appendChild(noneOpt);
+
+            savedWeatherLocations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                mainWeatherLocationSelect.appendChild(opt);
+            });
+            mainWeatherLocationSelect.value = savedWeatherLocations.includes(casterWeatherLocation) ? casterWeatherLocation : '';
+
+            // 2. 設定画面内の登録済み地域チップリストを更新
+            weatherLocationsListContainer.innerHTML = '';
+            if (savedWeatherLocations.length === 0) {
+                weatherLocationsListContainer.innerHTML = '<span class="text-[11px] text-gray-400 py-0.5">登録済み地域なし（上の入力欄から「＋ 登録」で追加できます）</span>';
+                return;
+            }
+
+            savedWeatherLocations.forEach((loc, idx) => {
+                const isSelected = (loc === casterWeatherLocation);
+                const chip = document.createElement('div');
+                chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] border transition-colors cursor-pointer ${
+                    isSelected
+                        ? 'bg-purple-600 text-white border-purple-600 font-bold shadow-xs'
+                        : 'bg-gray-100 dark:bg-[#2C2C2E] text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-purple-50 dark:hover:bg-purple-950/30'
+                }`;
+
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = (isSelected ? '✓ ' : '') + loc;
+                labelSpan.title = 'クリックしてこの地域を選択';
+                labelSpan.onclick = async () => {
+                    casterWeatherLocation = loc;
+                    renderWeatherLocationsUI();
+                    if (!useCustomFinalPromptCheckbox.checked) {
+                        const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                        await refreshFinalPromptPreview(false, needWeather);
+                    }
+                    showToast(`天気対象地域を「${loc}」に切り替えました`);
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = `ml-0.5 font-bold ${isSelected ? 'text-purple-200 hover:text-white' : 'text-gray-400 hover:text-red-500'}`;
+                delBtn.textContent = '×';
+                delBtn.title = 'この地域をリストから削除';
+                delBtn.onclick = async (e) => {
+                    e.stopPropagation();
+                    savedWeatherLocations.splice(idx, 1);
+                    if (casterWeatherLocation === loc) {
+                        casterWeatherLocation = savedWeatherLocations[0] || '';
+                    }
+                    renderWeatherLocationsUI();
+                    if (!useCustomFinalPromptCheckbox.checked) {
+                        const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                        await refreshFinalPromptPreview(false, needWeather);
+                    }
+                };
+
+                chip.appendChild(labelSpan);
+                chip.appendChild(delBtn);
+                weatherLocationsListContainer.appendChild(chip);
+            });
+        }
+
+        async function handleAddWeatherLocation() {
+            const val = newWeatherLocationInput.value.trim();
+            if (!val) {
+                showToast("登録する地域名・住所を入力してください");
+                return;
+            }
+            if (!savedWeatherLocations.includes(val)) {
+                savedWeatherLocations.push(val);
+            }
+            casterWeatherLocation = val;
+            newWeatherLocationInput.value = '';
+            renderWeatherLocationsUI();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                await refreshFinalPromptPreview(false, needWeather);
+            }
+            showToast(`地域「${val}」を登録して選択しました`);
+        }
+
+        addWeatherLocationBtn.addEventListener('click', handleAddWeatherLocation);
+        newWeatherLocationInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddWeatherLocation();
+            }
+        });
+
+        mainWeatherLocationSelect.addEventListener('change', async () => {
+            casterWeatherLocation = mainWeatherLocationSelect.value;
+            renderWeatherLocationsUI();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+                await refreshFinalPromptPreview(false, needWeather);
+            }
+            showToast(casterWeatherLocation
+                ? `🌤️ 天気対象地域を「${casterWeatherLocation}」に変更しました`
+                : '🌤️ 天気対象地域を「未指定（全国区のみ）」に変更しました');
+        });
+
+        // ==========================================
         // Google検索グラウンディング ON/OFF 同期制御
         // ==========================================
         function syncGoogleSearchUI(enabled, showNotice = false) {
@@ -902,9 +1048,10 @@
         function updateWeatherModeIndicator() {
             const isSolo = activeSelection.target === 'caster_solo';
             if (isSolo) {
+                const locTag = casterWeatherLocation ? `: ${casterWeatherLocation}` : ': 全国区';
                 weatherModeIndicator.textContent = isGoogleSearchEnabled
-                    ? '🌤️ 天気: Google検索経由（単独枠）'
-                    : '🌤️ 天気: 全国＋地域リアル連動（単独枠）';
+                    ? `🌤️ 天気: Google検索経由${locTag}`
+                    : `🌤️ 天気: リアル連動${locTag}`;
             } else {
                 weatherModeIndicator.textContent = '🌤️ 天気: なし（現在時刻のみ送信）';
             }
@@ -1183,6 +1330,15 @@
             quickSubContWrap.classList.add('hidden');
             quickCasterInfoText.textContent = '';
 
+            // ★ キャスター単独番組のときだけ天気対象地域プルダウンを表示する
+            if (target === 'caster_solo') {
+                mainWeatherLocationBar.classList.remove('hidden');
+                mainWeatherLocationBar.classList.add('flex');
+            } else {
+                mainWeatherLocationBar.classList.add('hidden');
+                mainWeatherLocationBar.classList.remove('flex');
+            }
+
             if (!target) {
                 quickCharOptionsBar.classList.add('hidden');
                 quickCharOptionsBar.classList.remove('flex');
@@ -1296,7 +1452,13 @@
             } catch (e) {}
 
             casterWeatherLocation = localStorage.getItem(STORAGE_KEYS.WEATHER_LOCATION) || '';
-            casterWeatherLocationInput.value = casterWeatherLocation;
+            try {
+                const savedLocList = JSON.parse(localStorage.getItem(STORAGE_KEYS.WEATHER_LOCATIONS_LIST));
+                if (Array.isArray(savedLocList)) {
+                    savedWeatherLocations = savedLocList;
+                }
+            } catch (e) {}
+            renderWeatherLocationsUI();
 
             try {
                 const savedChars = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAR_DATA));
@@ -1372,7 +1534,17 @@
                 dayStart: casterDayStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
                 nightStart: casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
             };
-            casterWeatherLocation = casterWeatherLocationInput.value.trim();
+
+            // 未登録のまま入力欄に残っている地域文字があれば自動でリストにも取り込む
+            const pendingLoc = (newWeatherLocationInput.value || '').trim();
+            if (pendingLoc) {
+                if (!savedWeatherLocations.includes(pendingLoc)) savedWeatherLocations.push(pendingLoc);
+                casterWeatherLocation = pendingLoc;
+                newWeatherLocationInput.value = '';
+                renderWeatherLocationsUI();
+            } else {
+                syncWeatherLocationsData();
+            }
 
             readEmbeddedCommandInputsFromUI();
             finalPromptOverride = {
@@ -1383,7 +1555,6 @@
 
             localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
             localStorage.setItem(STORAGE_KEYS.CASTER_SHIFT, JSON.stringify(casterShiftConfig));
-            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
             localStorage.setItem(STORAGE_KEYS.ACTIVE_SELECTION, JSON.stringify(activeSelection));
             localStorage.setItem(STORAGE_KEYS.EMBEDDED_CMDS, JSON.stringify(embeddedCommands));
             localStorage.setItem(STORAGE_KEYS.FINAL_OVERRIDE, JSON.stringify(finalPromptOverride));
@@ -1802,7 +1973,7 @@ ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
                 reporterMayAppear = false;
                 const casterSoloAttNames = (activeCasterSlot.attachments || []).map(a => a.name);
                 const casterSoloAttNote = casterSoloAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${casterSoloAttNames.join(', ')}` : '';
-                const weatherLocRule = buildWeatherLocationRuleText(casterWeatherLocationInput.value);
+                const weatherLocRule = buildWeatherLocationRuleText(casterWeatherLocation);
                 const renderedCasterSoloRule = embeddedCommands.casterSoloRule
                     .replace(/\{\{DATE\}\}/g, currentDateContext)
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
@@ -1862,16 +2033,14 @@ ${subContRule}
                 collectAttachmentParts(charStore.reporter, `現場リポーター枠(${rLabel})`);
             }
 
-            // キャスターが登場する場合（単独枠・他キャラ絡み枠の両方）に「現在ローカル時間」を渡す
             const localTimeBlock = casterMayAppear
                 ? `現在のローカル時間：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
 
-            // 天気データは「キャスター単独番組枠（caster_solo）」のときのみ注入（他キャラ絡み時は不要）
             let weatherDataBlock = '';
             if (isCasterSolo) {
                 weatherDataBlock = isGoogleSearchEnabled
-                    ? `=== 【気象データ取得モード：Google検索グラウンディングON】 ===\n※Web検索ツールを使用して、日本全国および対象地域（${casterWeatherLocationInput.value.trim() || '日本全国'}）の最新天気予報を検索・反映してください。`
+                    ? `=== 【気象データ取得モード：Google検索グラウンディングON】 ===\n※Web検索ツールを使用して、日本全国および対象地域（${casterWeatherLocation || '日本全国'}）の最新天気予報を検索・反映してください。`
                     : (weatherSummaryOverride || cachedWeatherInfo.summaryText || '=== 【取得済みリアルタイム気象データ（外部気象API：Open-Meteo 全国主要都市＋対象エリア）】 ===\n（キャスター単独番組生成時に全国主要都市＋指定地域のリアルタイム気象データを自動注入します）');
             }
 
@@ -1908,11 +2077,9 @@ ${subContRule}
             const currentAge = userAgeInput.value.trim();
             const currentGender = userGenderInput.value.trim();
             const currentInterests = userInterestsInput.value.trim();
-            const currentWeatherLoc = casterWeatherLocationInput.value.trim();
 
-            // 住所はキャスター単独番組枠のときのみ含め、他キャラ絡み時は渡さない
             const weatherProfileLine = isCasterSolo
-                ? `\n・天気予報用基準地域（大体の住所）: ${currentWeatherLoc || '未指定（日本全国区）'}`
+                ? `\n・天気予報用基準地域（大体の住所）: ${casterWeatherLocation || '未指定（日本全国区）'}`
                 : '';
 
             const profileBlock = `=== 【ユーザープロファイル情報】 ===
@@ -1955,7 +2122,7 @@ ${likedSummary}
             let weatherSummary = null;
             const isCasterSolo = (activeSelection.target === 'caster_solo');
             if (isCasterSolo && !isGoogleSearchEnabled && fetchWeatherToo) {
-                const wInfo = await fetchRealWeatherForLocation(casterWeatherLocationInput.value, true);
+                const wInfo = await fetchRealWeatherForLocation(casterWeatherLocation, true);
                 weatherSummary = wInfo.summaryText;
             }
             const built = buildFinalRequestPayloadData(null, weatherSummary);
@@ -2035,14 +2202,6 @@ ${likedSummary}
                 refreshFinalPromptPreview(false, false);
             }
             showToast("昼夜の境目を初期値（04:30 / 16:30）に戻しました");
-        });
-
-        casterWeatherLocationInput.addEventListener('input', () => {
-            casterWeatherLocation = casterWeatherLocationInput.value.trim();
-            localStorage.setItem(STORAGE_KEYS.WEATHER_LOCATION, casterWeatherLocation);
-            if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false, false);
-            }
         });
 
         refreshFinalPreviewBtn.addEventListener('click', async () => {
@@ -2771,12 +2930,12 @@ ${likedSummary}
         }
 
         // ==========================================
-        // 全設定・構成データのエクスポート（コピー＆ファイル書出）＆インポート（貼り付け＆ファイル読込）
+        // 全設定・構成データのエクスポート（コピー）＆インポート（貼り付け読込）
         // ==========================================
         function buildFullConfigurationSnapshot() {
             saveAllConfigs(false);
             return {
-                version: 16,
+                version: 17,
                 app: 'CharacterTopicLounge',
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
@@ -2784,6 +2943,7 @@ ${likedSummary}
                 userProfile,
                 casterShiftConfig,
                 casterWeatherLocation,
+                savedWeatherLocations,
                 activeSelection,
                 charStore,
                 embeddedCommands,
@@ -2814,10 +2974,14 @@ ${likedSummary}
                 casterDayStartInput.value = casterShiftConfig.dayStart;
                 casterNightStartInput.value = casterShiftConfig.nightStart;
             }
+            if (Array.isArray(parsed.savedWeatherLocations)) {
+                savedWeatherLocations = parsed.savedWeatherLocations;
+            }
             if (typeof parsed.casterWeatherLocation === 'string') {
                 casterWeatherLocation = parsed.casterWeatherLocation;
-                casterWeatherLocationInput.value = casterWeatherLocation;
             }
+            renderWeatherLocationsUI();
+
             if (parsed.activeSelection) {
                 activeSelection = {
                     target: parsed.activeSelection.target || '',
@@ -2895,39 +3059,6 @@ ${likedSummary}
                 showToast("貼り付けた構成データから全設定を復元しました！");
             } catch (err) {
                 showError(`JSONの解析または取り込みに失敗しました。\nコピーしたデータが途中で切れていないか確認してください。\n(${err.message})`);
-            }
-        });
-
-        exportDataBtn.addEventListener('click', () => {
-            const backup = buildFullConfigurationSnapshot();
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `topic_lounge_backup_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("設定・埋め込みコマンド・キャラデータをJSONで書き出しました");
-        });
-
-        importDataBtn.addEventListener('click', () => importJsonInput.click());
-        importJsonInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            try {
-                const text = await new Promise((res, rej) => {
-                    const r = new FileReader();
-                    r.onload = () => res(r.result);
-                    r.onerror = rej;
-                    r.readAsText(file, 'UTF-8');
-                });
-                const parsed = JSON.parse(text);
-                await applyImportedConfigurationObject(parsed);
-                showToast("バックアップファイルから全設定を復元しました");
-            } catch (err) {
-                showError("JSONファイルの読み込みに失敗しました。形式を確認してください。");
-            } finally {
-                importJsonInput.value = '';
             }
         });
 
@@ -3583,7 +3714,7 @@ ${likedSummary}
             try {
                 let fetchedWeather = null;
                 if (isCasterSolo && !isGoogleSearchEnabled) {
-                    fetchedWeather = await fetchRealWeatherForLocation(casterWeatherLocationInput.value, false);
+                    fetchedWeather = await fetchRealWeatherForLocation(casterWeatherLocation, false);
                 }
 
                 const built = buildFinalRequestPayloadData(
