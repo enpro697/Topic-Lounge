@@ -98,11 +98,30 @@
                 <!-- コントロール・設定エリア -->
                 <section class="flex flex-col gap-3">
                     <div class="flex justify-between items-end px-1">
-                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・気になるトピック（任意 / 空欄なら完全おまかせ）</label>
+                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・気になるトピック（任意 / 画像・PDF・フォト複数添付可）</label>
                         <button id="clearMoodBtn" class="text-[14px] text-[#007AFF] dark:text-[#60A5FA] ios-btn">クリア</button>
                     </div>
-                    <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all">
-                        <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、ちょっと疲れてるからゆるい話多めで、など"></textarea>
+                    <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all flex flex-col">
+                        <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、スクショの記事について語ってほしい、など（画像ペーストも可）"></textarea>
+
+                        <!-- ★ 気になるトピック用のマルチモーダル添付バー（画像・フォト・PDF・スクショ自動分割対応） -->
+                        <div class="px-3 py-2 bg-gray-50/90 dark:bg-[#161618] border-t border-gray-100 dark:border-gray-800 flex flex-col gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="cursor-pointer inline-flex items-center gap-1 bg-white dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-[#007AFF] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/70 px-2.5 py-1 rounded-md text-[12px] font-semibold shadow-2xs ios-btn">
+                                        <span>📎 画像・フォト・PDFを選択（複数可）</span>
+                                        <input type="file" id="moodFilesInput" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,application/pdf,text/*" class="hidden">
+                                    </label>
+                                    <button type="button" id="clearMoodFilesBtn" class="hidden text-[11px] text-red-500 hover:underline px-1.5 py-1 ios-btn">
+                                        添付全解除
+                                    </button>
+                                </div>
+                                <span id="moodFilesLimitBadge" class="text-[11px] font-mono text-gray-500 dark:text-gray-400">
+                                    送信パーツ: 0 / 最大30件（長尺スクショ自動分割）
+                                </span>
+                            </div>
+                            <div id="moodFilesPreviewList" class="hidden flex-wrap gap-2 pt-0.5"></div>
+                        </div>
                     </div>
 
                     <!-- メイン画面：1キャラクター選択＆出力数＆検索スイッチコントロールセクション -->
@@ -134,7 +153,7 @@
                             <option value="">（キャラクター未登録：右下の⚙️設定から追加してください）</option>
                         </select>
 
-                        <!-- ★ キャスター単独番組選択時のみ出現する「天気予報対象地域」プルダウン -->
+                        <!-- キャスター単独番組選択時のみ出現する「天気予報対象地域」プルダウン -->
                         <div id="mainWeatherLocationBar" class="hidden flex-col gap-1.5 pt-2 border-t border-purple-200/70 dark:border-purple-900/50">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="mainWeatherLocationSelect" class="text-[12px] font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1">
@@ -186,10 +205,10 @@
                         </button>
                     </div>
 
-                    <!-- 展開式設定パネル（最上部にスクロール固定ヘッダーバーを配置） -->
+                    <!-- 展開式設定パネル（最上部に不透明スクロール固定ヘッダーバーを配置） -->
                     <div id="configArea" class="hidden flex-col gap-5 px-4 pb-4 pt-0 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800 relative">
 
-                        <!-- スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に固定 -->
+                        <!-- スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に不透明固定 -->
                         <div class="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white dark:bg-[#1C1C1E] border-b border-dashed border-blue-400/70 dark:border-blue-500/50 rounded-t-[12px] flex flex-wrap justify-between items-center gap-2 shadow-sm">
                             <span class="text-[12.5px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
                                 <span>⚙️ 詳細設定・キャラクター管理</span>
@@ -334,7 +353,7 @@
                                     </div>
                                 </div>
 
-                                <!-- ★ 天気予報用の地域リスト登録＆選択管理（キャスター単独番組選択時にメイン画面のプルダウンに出現） -->
+                                <!-- 天気予報用の地域リスト登録＆選択管理（キャスター単独番組選択時にメイン画面のプルダウンに出現） -->
                                 <div class="flex flex-col gap-2 bg-white/80 dark:bg-[#1C1C1E] p-2.5 rounded-md border border-purple-200/80 dark:border-purple-900/40">
                                     <div class="flex flex-wrap justify-between items-center gap-2">
                                         <label for="newWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
@@ -343,7 +362,7 @@
                                         <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時のみ使用</span>
                                     </div>
                                     <div class="flex gap-1.5">
-                                        <input type="text" id="newWeatherLocationInput" class="flex-1 p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、ロンドン など">
+                                        <input type="text" id="newWeatherLocationInput" class="flex-1 min-w-0 p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、ロンドン など">
                                         <button type="button" id="addWeatherLocationBtn" class="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-[12px] font-semibold flex-shrink-0 ios-btn">
                                             ＋ 登録
                                         </button>
@@ -596,7 +615,7 @@
             <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・登録済み地域・コマンド・プロファイルが復元されます。
             </p>
-            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":17,"charStore":{...}}'></textarea>
+            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":18,"charStore":{...}}'></textarea>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
                 <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
@@ -675,7 +694,7 @@
             casterSoloRule: `【最優先上書き指示：上記キャスター設定より優先】
 ・この枠は他キャラクターや現場リポーターの登場・茶々入れを一切挟まない、**「ニュースキャスター単独のニュース番組（ミニ報道・情報番組）」**として構成してください。
 ・**必須構成ルール（1件あたりの番組内容）**：
-1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエストに関連する話題も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
+1. **ニュースは必ず最低3つ以上**（3〜4本の異なる最新ニュース・検索トレンド・社会話題）を取り上げ、キャスターらしい誠実さと程よい緩さ・ユーモアを交えながらテンポよく伝えてください（ユーザープロファイルや今日の気分リクエスト・添付された資料やスクリーンショットがある場合はその内容も織り交ぜること）。また、現在の日時（{{DATE}}）にふさわしい挨拶や時間帯の空気感も自然に盛り込んでください。
 2. **番組の終盤に必ず「全国＆地域お天気＆お出かけアドバイスコーナー（気象予報士風パート）」を入れること**：上記の【取得済みリアルタイム気象データ（全国主要都市＋対象エリア）】が渡されている場合は**必ずその実測値・予報数値に忠実に基づいて**全国概況と対象地域の天気・気温を伝えてください。また、湿度・降水量・積雪量・気圧・UV指数については、**データ内に「特筆・言及に値する数値」として記載されている項目がある場合のみ自然に言及し、記載がない項目（雪が降っていないのに積雪に触れる等）には触れないこと**。そのうえで現在の日付及び時間（{{DATE}}／分切り捨て）や時間帯に合った表現で、以下の地域ルールに沿って視聴者が気持ちよく過ごせるような気の利いた一言アドバイスを添えて番組を締めくくってください。
 {{WEATHER_LOCATION_RULE}}
 ・categoryBadge は「キャスター単独枠 / ニュース＆お天気」のように設定してください。`,
@@ -712,12 +731,18 @@
             CURRENT_ID: 'ctl_current_session_id'
         };
 
+        // 1リクエストあたりの最大許容添付パーツ数（Gemini Flash / Flash-Lite 共通の安定処理閾値）
+        const MAX_TOTAL_MULTIMODAL_PARTS = 30;
+
         let sessions = [];
         let currentSessionId = null;
         let isEnglishVisible = true;
         let availableModelsList = [];
         let isGoogleSearchEnabled = false;
         let cachedWeatherInfo = { queryKey: '', summaryText: '', shortLabel: '', fetchedAt: 0 };
+
+        // 今日の気分・気になるトピック欄に添付されたファイル群（長尺スクショ自動分割後のパーツを保持）
+        let moodAttachments = [];
 
         let userProfile = {
             age: '',
@@ -757,6 +782,11 @@
         // ==========================================
         const moodInput = document.getElementById('moodInput');
         const clearMoodBtn = document.getElementById('clearMoodBtn');
+        const moodFilesInput = document.getElementById('moodFilesInput');
+        const clearMoodFilesBtn = document.getElementById('clearMoodFilesBtn');
+        const moodFilesLimitBadge = document.getElementById('moodFilesLimitBadge');
+        const moodFilesPreviewList = document.getElementById('moodFilesPreviewList');
+
         const mainCharacterSelect = document.getElementById('mainCharacterSelect');
         const mainSlotCountSelect = document.getElementById('mainSlotCountSelect');
         const mainWeatherLocationBar = document.getElementById('mainWeatherLocationBar');
@@ -884,7 +914,7 @@
         const toast = document.getElementById('toast');
 
         // ==========================================
-        // キャラクター表示名の解決ヘルパー（名前ありなら名前、空欄なら数値ベース表示）
+        // キャラクター表示名の解決ヘルパー
         // ==========================================
         function getSlotDisplayLabel(slotObj, fallbackNumberLabel) {
             if (!slotObj) return fallbackNumberLabel;
@@ -913,7 +943,6 @@
         function renderWeatherLocationsUI() {
             syncWeatherLocationsData();
 
-            // 1. メイン画面の地域選択プルダウンを更新
             mainWeatherLocationSelect.innerHTML = '';
             const noneOpt = document.createElement('option');
             noneOpt.value = '';
@@ -928,7 +957,6 @@
             });
             mainWeatherLocationSelect.value = savedWeatherLocations.includes(casterWeatherLocation) ? casterWeatherLocation : '';
 
-            // 2. 設定画面内の登録済み地域チップリストを更新
             weatherLocationsListContainer.innerHTML = '';
             if (savedWeatherLocations.length === 0) {
                 weatherLocationsListContainer.innerHTML = '<span class="text-[11px] text-gray-400 py-0.5">登録済み地域なし（上の入力欄から「＋ 登録」で追加できます）</span>';
@@ -1330,7 +1358,6 @@
             quickSubContWrap.classList.add('hidden');
             quickCasterInfoText.textContent = '';
 
-            // ★ キャスター単独番組のときだけ天気対象地域プルダウンを表示する
             if (target === 'caster_solo') {
                 mainWeatherLocationBar.classList.remove('hidden');
                 mainWeatherLocationBar.classList.add('flex');
@@ -1535,7 +1562,6 @@
                 nightStart: casterNightStartInput.value || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
             };
 
-            // 未登録のまま入力欄に残っている地域文字があれば自動でリストにも取り込む
             const pendingLoc = (newWeatherLocationInput.value || '').trim();
             if (pendingLoc) {
                 if (!savedWeatherLocations.includes(pendingLoc)) savedWeatherLocations.push(pendingLoc);
@@ -1591,6 +1617,10 @@
                 generateBtnText.textContent = activeSelection.target
                     ? `選択中のキャラで話題を生成する（${count}件）`
                     : '話題を生成する（キャラ未選択）';
+            }
+
+            if (typeof updateMoodFilesUI === 'function') {
+                updateMoodFilesUI();
             }
         }
 
@@ -1846,8 +1876,340 @@ ${nationalLines.join('\n')}${localBlockText}`;
         }
 
         // ==========================================
+        // 長尺スクロールスクリーンショット自動分割＆トピック添付管理
+        // ==========================================
+        function countCurrentCharacterAttachmentParts() {
+            const target = activeSelection.target;
+            const now = new Date();
+            const casterCtx = resolveActiveCasterContext(now);
+            const activeCasterSlot = casterCtx.selectedSlot;
+            const hasCaster = Boolean(activeCasterSlot);
+            const hasReporter = isSlotPopulated(charStore.reporter);
+
+            let count = 0;
+            let casterMayAppear = false;
+            let reporterMayAppear = false;
+
+            const addSlotAttCount = (slotObj) => {
+                if (!slotObj || !Array.isArray(slotObj.attachments)) return;
+                slotObj.attachments.forEach(att => {
+                    if (!att.isText && att.base64Data) count++;
+                });
+            };
+
+            if (target === 'main' && charStore.mainGroup) {
+                addSlotAttCount(charStore.mainGroup);
+                casterMayAppear = hasCaster && (normalizeCasterMode(charStore.mainGroup.casterMode) === 'with');
+                reporterMayAppear = casterMayAppear && hasReporter;
+            } else if (target === 'caster_solo' && activeCasterSlot) {
+                casterMayAppear = true;
+            } else if (target && target.startsWith('sub:')) {
+                const idx = Number(target.split(':')[1]);
+                const sub = charStore.subChars[idx];
+                if (sub) {
+                    addSlotAttCount(sub);
+                    casterMayAppear = hasCaster && (normalizeCasterMode(sub.casterMode) === 'with');
+                    reporterMayAppear = casterMayAppear && hasReporter;
+                }
+            }
+
+            if (casterMayAppear && activeCasterSlot) addSlotAttCount(activeCasterSlot);
+            if (reporterMayAppear && charStore.reporter) addSlotAttCount(charStore.reporter);
+            return count;
+        }
+
+        function getTotalPendingMultimodalPartsCount() {
+            const charParts = countCurrentCharacterAttachmentParts();
+            const moodBinaryParts = moodAttachments.filter(a => !a.isText && a.base64Data).length;
+            return charParts + moodBinaryParts;
+        }
+
+        function updateMoodFilesUI() {
+            const totalParts = getTotalPendingMultimodalPartsCount();
+            const moodBinaryCount = moodAttachments.filter(a => !a.isText && a.base64Data).length;
+            const charBinaryCount = totalParts - moodBinaryCount;
+
+            if (charBinaryCount > 0) {
+                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts} / 最大${MAX_TOTAL_MULTIMODAL_PARTS}件（トピック添付${moodBinaryCount}件＋キャラ資料${charBinaryCount}件）`;
+            } else {
+                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts} / 最大${MAX_TOTAL_MULTIMODAL_PARTS}件（長尺スクショ自動分割）`;
+            }
+
+            if (totalParts >= MAX_TOTAL_MULTIMODAL_PARTS) {
+                moodFilesLimitBadge.classList.add('text-amber-600', 'dark:text-amber-400', 'font-bold');
+            } else {
+                moodFilesLimitBadge.classList.remove('text-amber-600', 'dark:text-amber-400', 'font-bold');
+            }
+
+            moodFilesPreviewList.innerHTML = '';
+            if (moodAttachments.length === 0) {
+                moodFilesPreviewList.classList.add('hidden');
+                moodFilesPreviewList.classList.remove('flex');
+                clearMoodFilesBtn.classList.add('hidden');
+                return;
+            }
+
+            moodFilesPreviewList.classList.remove('hidden');
+            moodFilesPreviewList.classList.add('flex');
+            clearMoodFilesBtn.classList.remove('hidden');
+
+            moodAttachments.forEach((att, idx) => {
+                const pill = document.createElement('div');
+                pill.className = 'flex items-center gap-1.5 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded-md px-2 py-1 text-[11.5px] max-w-full shadow-2xs';
+
+                if (att.mimeType && att.mimeType.startsWith('image/') && att.base64Data) {
+                    const thumb = document.createElement('img');
+                    thumb.src = `data:${att.mimeType};base64,${att.base64Data}`;
+                    thumb.alt = att.name;
+                    thumb.className = 'w-7 h-7 object-cover rounded flex-shrink-0 border border-gray-200 dark:border-gray-600';
+                    pill.appendChild(thumb);
+                } else {
+                    const icon = document.createElement('span');
+                    icon.textContent = att.isText ? '📝' : '📄';
+                    pill.appendChild(icon);
+                }
+
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'flex flex-col min-w-0 max-w-[170px]';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'truncate font-medium text-gray-800 dark:text-gray-100';
+                nameEl.textContent = att.name;
+                nameWrap.appendChild(nameEl);
+
+                if (att.sliceBadge) {
+                    const badgeEl = document.createElement('span');
+                    badgeEl.className = 'text-[9.5px] text-indigo-600 dark:text-indigo-400 font-semibold leading-tight';
+                    badgeEl.textContent = att.sliceBadge;
+                    nameWrap.appendChild(badgeEl);
+                }
+
+                pill.appendChild(nameWrap);
+
+                const rmBtn = document.createElement('button');
+                rmBtn.type = 'button';
+                rmBtn.className = 'text-gray-400 hover:text-red-500 font-bold ml-1 px-1';
+                rmBtn.textContent = '×';
+                rmBtn.title = 'この添付を削除';
+                rmBtn.onclick = () => {
+                    moodAttachments.splice(idx, 1);
+                    updateMoodFilesUI();
+                    if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
+                };
+                pill.appendChild(rmBtn);
+
+                moodFilesPreviewList.appendChild(pill);
+            });
+        }
+
+        // 極端に縦長・横長な画像を適切な比率にぶった斬るCanvasスライサー
+        function sliceLongImageIfNeeded(file) {
+            return new Promise((resolve) => {
+                if (!file.type || !file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') {
+                    resolve(null);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = () => resolve(null);
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    const img = new Image();
+                    img.onerror = () => resolve(null);
+                    img.onload = () => {
+                        const w = img.naturalWidth || img.width;
+                        const h = img.naturalHeight || img.height;
+                        if (!w || !h) {
+                            resolve(null);
+                            return;
+                        }
+
+                        // 縦長判定：高さが横幅の 2.2倍を超える場合はスクロールスクショとみなして分割
+                        const VERTICAL_TRIGGER_RATIO = 2.2;
+                        // 1スライスあたりの目標高さ比率（幅の 1.65倍 ずつ切り出し、10%オーバーラップさせて文字切れを防止）
+                        const TARGET_SLICE_RATIO = 1.65;
+
+                        if (h / w <= VERTICAL_TRIGGER_RATIO) {
+                            // 通常比率の画像：長辺が極端に巨大(2400px超)なら読みやすさを保ちつつ適度にリサイズ
+                            const MAX_DIM = 2200;
+                            if (Math.max(w, h) <= MAX_DIM) {
+                                const commaIdx = dataUrl.indexOf(',');
+                                resolve([{
+                                    name: file.name,
+                                    mimeType: file.type,
+                                    isText: false,
+                                    textContent: '',
+                                    base64Data: commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl,
+                                    sliceBadge: ''
+                                }]);
+                                return;
+                            }
+                            const scale = MAX_DIM / Math.max(w, h);
+                            const cw = Math.round(w * scale);
+                            const ch = Math.round(h * scale);
+                            const canvas = document.createElement('canvas');
+                            canvas.width = cw;
+                            canvas.height = ch;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, cw, ch);
+                            const outUrl = canvas.toDataURL('image/jpeg', 0.88);
+                            const commaIdx = outUrl.indexOf(',');
+                            resolve([{
+                                name: file.name,
+                                mimeType: 'image/jpeg',
+                                isText: false,
+                                textContent: '',
+                                base64Data: outUrl.slice(commaIdx + 1),
+                                sliceBadge: '最適化済'
+                            }]);
+                            return;
+                        }
+
+                        // 縦長スクロールスクリーンショットの分割処理
+                        const sliceHeightPx = Math.max(400, Math.round(w * TARGET_SLICE_RATIO));
+                        const overlapPx = Math.round(sliceHeightPx * 0.10);
+                        const stepPx = Math.max(200, sliceHeightPx - overlapPx);
+
+                        const slices = [];
+                        let y = 0;
+                        while (y < h) {
+                            const remaining = h - y;
+                            const currentSliceH = Math.min(sliceHeightPx, remaining);
+                            // 最後の切れ端が極端に薄い（sliceHeightPxの20%未満）場合は前のスライスに吸収済みとする
+                            if (slices.length > 0 && remaining < sliceHeightPx * 0.2) {
+                                break;
+                            }
+
+                            // 横幅が1400pxを超える超高解像度スクショは1400px幅に揃えて視認性と容量を両立
+                            const targetW = Math.min(w, 1400);
+                            const scale = targetW / w;
+                            const targetH = Math.round(currentSliceH * scale);
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = targetW;
+                            canvas.height = targetH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, y, w, currentSliceH, 0, 0, targetW, targetH);
+
+                            const outUrl = canvas.toDataURL('image/jpeg', 0.88);
+                            const commaIdx = outUrl.indexOf(',');
+                            slices.push({
+                                base64Data: outUrl.slice(commaIdx + 1),
+                                mimeType: 'image/jpeg'
+                            });
+
+                            if (y + currentSliceH >= h) break;
+                            y += stepPx;
+                        }
+
+                        const totalParts = slices.length;
+                        const baseName = file.name.replace(/\.[^.]+$/, '');
+                        const formatted = slices.map((s, idx) => ({
+                            name: `${baseName}_part${idx + 1}of${totalParts}.jpg`,
+                            mimeType: s.mimeType,
+                            isText: false,
+                            textContent: '',
+                            base64Data: s.base64Data,
+                            sliceBadge: `✂️ 長尺自動分割 (${idx + 1}/${totalParts})`
+                        }));
+                        resolve(formatted);
+                    };
+                    img.src = dataUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function processAndAppendMoodFiles(fileList) {
+            const files = Array.from(fileList || []);
+            if (files.length === 0) return;
+
+            let addedPartsCount = 0;
+            let slicedImageCount = 0;
+            let skippedOverLimitCount = 0;
+
+            for (const f of files) {
+                let itemsToAdd = [];
+
+                if (f.type && f.type.startsWith('image/')) {
+                    const sliced = await sliceLongImageIfNeeded(f);
+                    if (sliced && sliced.length > 0) {
+                        itemsToAdd = sliced;
+                        if (sliced.length > 1) slicedImageCount++;
+                    }
+                }
+
+                if (itemsToAdd.length === 0) {
+                    const parsed = await readFileUnified(f);
+                    itemsToAdd = [{
+                        name: parsed.name,
+                        mimeType: parsed.mimeType,
+                        isText: parsed.isText,
+                        textContent: parsed.textContent,
+                        base64Data: parsed.base64Data,
+                        sliceBadge: parsed.isText ? 'テキスト資料' : ''
+                    }];
+                }
+
+                // 切り出し後の増加枚数を含めて閾値（MAX_TOTAL_MULTIMODAL_PARTS）内かチェック
+                for (const item of itemsToAdd) {
+                    if (!item.isText) {
+                        const currentTotal = getTotalPendingMultimodalPartsCount();
+                        if (currentTotal >= MAX_TOTAL_MULTIMODAL_PARTS) {
+                            skippedOverLimitCount++;
+                            continue;
+                        }
+                    }
+                    moodAttachments.push(item);
+                    addedPartsCount++;
+                }
+            }
+
+            updateMoodFilesUI();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false, false);
+            }
+
+            if (skippedOverLimitCount > 0) {
+                showError(`1リクエストあたりの添付上限（最大 ${MAX_TOTAL_MULTIMODAL_PARTS} パーツ・分割後カウント含む）に達したため、超過した ${skippedOverLimitCount} パーツは追加を見送りました。`);
+            } else if (slicedImageCount > 0) {
+                showToast(`✂️ 縦長スクショを自動分割し、計 ${addedPartsCount} パーツを追加しました（上限 ${MAX_TOTAL_MULTIMODAL_PARTS} 件内）`);
+            } else if (addedPartsCount > 0) {
+                showToast(`📎 ${addedPartsCount} 件の資料・画像を追加しました`);
+            }
+        }
+
+        moodFilesInput.addEventListener('change', async (e) => {
+            await processAndAppendMoodFiles(e.target.files);
+            moodFilesInput.value = '';
+        });
+
+        clearMoodFilesBtn.addEventListener('click', () => {
+            moodAttachments = [];
+            updateMoodFilesUI();
+            if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
+            showToast("添付ファイルをすべて解除しました");
+        });
+
+        // テキスト欄への画像クリップボード貼り付け（Ctrl+V / スマホペースト）にも対応
+        moodInput.addEventListener('paste', async (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            const pastedFiles = [];
+            for (const item of items) {
+                if (item.kind === 'file') {
+                    const f = item.getAsFile();
+                    if (f) pastedFiles.push(f);
+                }
+            }
+            if (pastedFiles.length > 0) {
+                e.preventDefault();
+                await processAndAppendMoodFiles(pastedFiles);
+            }
+        });
+
+        // ==========================================
         // 最終送信プロンプト組み立てビルダー
-        // ※キャスターと他キャラ／メイン3人の絡み時は「現在時刻」のみ渡し、住所・天気予報は完全に除外する
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile, hasReporterFile = false, extraCasterSettingText = '', shiftLabel = '', currentDateContext = '') {
             const normalizedMode = normalizeCasterMode(casterMode);
@@ -2033,6 +2395,26 @@ ${subContRule}
                 collectAttachmentParts(charStore.reporter, `現場リポーター枠(${rLabel})`);
             }
 
+            // 「今日の気分・気になるトピック」欄に添付された画像・PDF・テキスト資料を収集
+            const moodTextAttachments = [];
+            moodAttachments.forEach(att => {
+                if (att.isText) {
+                    moodTextAttachments.push(`=== [トピック指定添付テキスト: ${att.name}] ===\n${att.textContent}`);
+                } else if (att.base64Data) {
+                    const sliceInfo = att.sliceBadge ? ` [${att.sliceBadge}]` : '';
+                    attachmentLabels.push(`トピック指定添付 -> ${att.name}${sliceInfo} (${att.mimeType})`);
+                    attachmentParts.push({
+                        text: `【今回のトピック指定資料（ファイル名: ${att.name}${sliceInfo}）】ユーザーがこの資料・画像の内容を題材として取り上げてほしいと添付しました。書かれている記事・画像・内容を読み取り、トピックや会話の中に自然に盛り込んでください。`
+                    });
+                    attachmentParts.push({
+                        inline_data: {
+                            mime_type: att.mimeType,
+                            data: att.base64Data
+                        }
+                    });
+                }
+            });
+
             const localTimeBlock = casterMayAppear
                 ? `現在のローカル時間：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
@@ -2070,9 +2452,16 @@ ${subContRule}
                 : '（まだ蓄積なし）';
 
             const activeMood = moodOverride !== null ? moodOverride : moodInput.value.trim();
-            const moodText = activeMood
+            const hasBinaryMoodAtt = moodAttachments.some(a => !a.isText && a.base64Data);
+            let moodText = activeMood
                 ? `今回のユーザーからの気分・リクエスト：「${activeMood}」`
-                : '今回の気分リクエスト：特になし（おまかせ）';
+                : (hasBinaryMoodAtt || moodTextAttachments.length > 0
+                    ? '今回の気分リクエスト：添付された画像・PDF・資料の内容をテーマに取り上げて展開すること'
+                    : '今回の気分リクエスト：特になし（おまかせ）');
+
+            if (moodTextAttachments.length > 0) {
+                moodText += `\n\n${moodTextAttachments.join('\n\n')}`;
+            }
 
             const currentAge = userAgeInput.value.trim();
             const currentGender = userGenderInput.value.trim();
@@ -2140,7 +2529,7 @@ ${likedSummary}
 
             if (attachmentLabels !== null) {
                 if (attachmentLabels.length > 0) {
-                    finalAttachmentsSummary.textContent = `📎 同封されるバイナリ/画像添付 (${attachmentLabels.length}件): ${attachmentLabels.join(' / ')}`;
+                    finalAttachmentsSummary.textContent = `📎 同封されるバイナリ/画像添付 (${attachmentLabels.length}パーツ / 上限${MAX_TOTAL_MULTIMODAL_PARTS}): ${attachmentLabels.join(' / ')}`;
                 } else {
                     finalAttachmentsSummary.textContent = '📎 同封されるバイナリ/画像添付: なし（テキストのみ）';
                 }
@@ -2514,7 +2903,7 @@ ${likedSummary}
         });
 
         // ==========================================
-        // 個別キャラクターカード描画ビルダー
+        // 個別キャラクターカード描画ビルダー（スマホ幅対応2段レイアウト）
         // ==========================================
         function createCharacterEditorCard(slotObj, slotType, index = 0, forceOpenDetails = false) {
             const card = document.createElement('div');
@@ -2530,7 +2919,7 @@ ${likedSummary}
                 ? `#${index + 1}`
                 : (slotType === 'main' ? '#1' : (slotType === 'casterDay' ? '昼担当#1' : (slotType === 'casterNight' ? '夜担当#1' : 'リポーター#1')));
 
-           const headerRow = document.createElement('div');
+            const headerRow = document.createElement('div');
             headerRow.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
 
             const titleWrap = document.createElement('div');
@@ -2773,9 +3162,9 @@ ${likedSummary}
                 const nowModified = slotObj.currentContent !== slotObj.originalContent;
                 revertBtn.disabled = !nowModified;
                 if (nowModified) {
-                    revertBtn.className = 'text-[11px] px-2 py-1 rounded border transition-colors ios-btn border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold';
+                    revertBtn.className = 'text-[11px] px-2 py-1 rounded border transition-colors whitespace-nowrap ios-btn border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold';
                 } else {
-                    revertBtn.className = 'text-[11px] px-2 py-1 rounded border transition-colors ios-btn border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50';
+                    revertBtn.className = 'text-[11px] px-2 py-1 rounded border transition-colors whitespace-nowrap ios-btn border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50';
                 }
                 summary.textContent = `設定テキスト編集 / 参照ファイル追加 (${slotObj.currentContent.length}文字 / 添付${slotObj.attachments.length}件)`;
                 try {
@@ -2935,7 +3324,7 @@ ${likedSummary}
         function buildFullConfigurationSnapshot() {
             saveAllConfigs(false);
             return {
-                version: 17,
+                version: 18,
                 app: 'CharacterTopicLounge',
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
@@ -3678,12 +4067,18 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 1: 選択中1キャラクター枠でGemini生成（指数バックオフリトライ対応）
+        // Step 1: 選択中1キャラクター枠でGemini生成（指数バックオフリトライ＆パーツ閾値チェック対応）
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
             if (!apiKey) {
                 showError("APIキーが設定されていません。「⚙️ キャラ設定 / 埋め込みコマンド / APIキー」からGemini APIキーを入力してください。");
+                return;
+            }
+
+            const totalPartsCheck = getTotalPendingMultimodalPartsCount();
+            if (totalPartsCheck > MAX_TOTAL_MULTIMODAL_PARTS) {
+                showError(`添付パーツ数の合計（${totalPartsCheck}件・長尺スクショ分割後）が上限の ${MAX_TOTAL_MULTIMODAL_PARTS} 件を超えています。添付ファイルを少し減らしてから実行してください。`);
                 return;
             }
 
@@ -3734,9 +4129,11 @@ ${likedSummary}
                     throw new Error("送信するプロンプトが空になっています。");
                 }
 
+                const attCount = built.attachmentLabels.length;
+                const attTag = attCount > 0 ? `・添付${attCount}パーツ` : '';
                 const searchLabelPart = isGoogleSearchEnabled
-                    ? '・Web検索ON'
-                    : (isCasterSolo ? '・リアル天気取得済' : '');
+                    ? `・Web検索ON${attTag}`
+                    : (isCasterSolo ? `・リアル天気取得済${attTag}` : attTag);
                 const loadingLabel = isOverridden
                     ? `手動固定プロンプトでトピック生成中${searchLabelPart}...`
                     : `選択中キャラでトピック生成中（${built.totalSlots}件${searchLabelPart}）...`;
@@ -4239,6 +4636,8 @@ CRITICAL RULES:
 
         clearMoodBtn.addEventListener('click', () => {
             moodInput.value = '';
+            moodAttachments = [];
+            updateMoodFilesUI();
             const session = sessions.find(s => s.id === currentSessionId);
             if (session) {
                 session.mood = '';
