@@ -190,7 +190,7 @@
                     <div id="configArea" class="hidden flex-col gap-5 px-4 pb-4 pt-0 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800 relative">
 
                         <!-- スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に固定 -->
-                        <div class="sticky top-0 z-20 -mx-4 px-4 py-3 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md border-b border-dashed border-blue-400/70 dark:border-blue-500/50 rounded-t-[12px] flex flex-wrap justify-between items-center gap-2 shadow-xs">
+                        <div class="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white dark:bg-[#1C1C1E] border-b border-dashed border-blue-400/70 dark:border-blue-500/50 rounded-t-[12px] flex flex-wrap justify-between items-center gap-2 shadow-sm">
                             <span class="text-[12.5px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
                                 <span>⚙️ 詳細設定・キャラクター管理</span>
                             </span>
@@ -2530,22 +2530,22 @@ ${likedSummary}
                 ? `#${index + 1}`
                 : (slotType === 'main' ? '#1' : (slotType === 'casterDay' ? '昼担当#1' : (slotType === 'casterNight' ? '夜担当#1' : 'リポーター#1')));
 
-            const headerRow = document.createElement('div');
-            headerRow.className = 'flex flex-wrap justify-between items-center gap-2';
+           const headerRow = document.createElement('div');
+            headerRow.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
 
             const titleWrap = document.createElement('div');
-            titleWrap.className = 'flex items-center gap-1.5 min-w-0 flex-1';
+            titleWrap.className = 'flex items-center gap-1.5 min-w-0 w-full sm:flex-1';
 
             const iconSpan = document.createElement('span');
-            iconSpan.className = 'text-[13px] flex-shrink-0';
+            iconSpan.className = 'text-[14px] flex-shrink-0';
             iconSpan.textContent = slotObj.attachments.length > 0 ? '🗂️' : (slotType === 'reporter' ? '🎤' : '📝');
 
             const nameInput = document.createElement('input');
             nameInput.type = 'text';
             nameInput.value = slotObj.fileName || '';
-            nameInput.placeholder = `キャラ表示名を記入（空欄なら「${fallbackNumTag}」で表示）`;
+            nameInput.placeholder = `キャラ表示名を記入（空欄なら「${fallbackNumTag}」）`;
             nameInput.title = 'プルダウンに表示されるキャラクター名を入力できます（空欄の場合は番号で表示されます）';
-            nameInput.className = 'text-[13px] font-bold text-gray-800 dark:text-gray-100 bg-gray-50/80 dark:bg-[#1C1C1E] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 focus:border-[#007AFF] outline-none min-w-[160px] flex-1';
+            nameInput.className = 'text-[13px] font-bold text-gray-800 dark:text-gray-100 bg-gray-50/80 dark:bg-[#1C1C1E] px-2.5 py-1.5 rounded border border-gray-200 dark:border-gray-600 focus:border-[#007AFF] outline-none min-w-0 w-full flex-1';
             nameInput.addEventListener('input', (e) => {
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
@@ -2556,26 +2556,26 @@ ${likedSummary}
             titleWrap.appendChild(iconSpan);
             titleWrap.appendChild(nameInput);
 
+            const actionsWrap = document.createElement('div');
+            actionsWrap.className = 'flex items-center justify-end gap-1.5 flex-wrap flex-shrink-0';
+
             if (isModified) {
                 const modBadge = document.createElement('span');
-                modBadge.className = 'text-[10px] bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium flex-shrink-0';
+                modBadge.className = 'text-[10.5px] bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-medium whitespace-nowrap';
                 modBadge.textContent = '編集済み';
-                titleWrap.appendChild(modBadge);
+                actionsWrap.appendChild(modBadge);
             }
 
             if (slotObj.attachments.length > 0) {
                 const attBadge = document.createElement('span');
-                attBadge.className = 'text-[10px] bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded font-medium flex-shrink-0';
+                attBadge.className = 'text-[10.5px] bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded font-medium whitespace-nowrap';
                 attBadge.textContent = `添付${slotObj.attachments.length}件`;
-                titleWrap.appendChild(attBadge);
+                actionsWrap.appendChild(attBadge);
             }
-
-            const actionsWrap = document.createElement('div');
-            actionsWrap.className = 'flex items-center gap-1.5 flex-shrink-0';
 
             const revertBtn = document.createElement('button');
             revertBtn.type = 'button';
-            revertBtn.className = `text-[11px] px-2 py-1 rounded border transition-colors ios-btn ${isModified ? 'border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold' : 'border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50'}`;
+            revertBtn.className = `text-[11px] px-2 py-1 rounded border transition-colors whitespace-nowrap ios-btn ${isModified ? 'border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold' : 'border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed opacity-50'}`;
             revertBtn.textContent = '↺ 元に戻す';
             revertBtn.disabled = !isModified;
             revertBtn.onclick = () => {
@@ -2590,7 +2590,7 @@ ${likedSummary}
 
             const deleteBtn = document.createElement('button');
             deleteBtn.type = 'button';
-            deleteBtn.className = 'text-[11px] px-2 py-1 rounded border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 ios-btn';
+            deleteBtn.className = 'text-[11px] px-2 py-1 rounded border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 whitespace-nowrap ios-btn';
             deleteBtn.textContent = '削除';
             deleteBtn.onclick = () => {
                 const label = getSlotDisplayLabel(slotObj, fallbackNumTag);
