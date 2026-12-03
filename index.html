@@ -249,18 +249,20 @@
                             </div>
                         </div>
 
-                        <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 -->
+                        <!-- 3. キャラクターファイル＆手入力＆マルチモーダル参照管理 ＋ 構成エクスポート/インポート -->
                         <div class="flex flex-col gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
-                            <div class="flex justify-between items-center">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
                                 <h3 class="text-[14px] font-bold text-gray-800 dark:text-gray-200">3. キャラクター設定＆マルチモーダル参照管理</h3>
-                                <div class="flex gap-2">
-                                    <button type="button" id="exportDataBtn" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON書出</button>
-                                    <button type="button" id="importDataBtn" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON読込</button>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" id="copyConfigJsonBtn" title="全キャラクター・プロファイル・コマンド構成をクリップボードにコピー" class="text-[11px] bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 px-2.5 py-1 rounded border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold ios-btn">📋 構成をコピー</button>
+                                    <button type="button" id="openPasteImportModalBtn" title="コピーした構成データを貼り付けて取り込む" class="text-[11px] bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 px-2.5 py-1 rounded border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-semibold ios-btn">📥 貼り付けて読込</button>
+                                    <button type="button" id="exportDataBtn" title="JSONファイルとしてダウンロード" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON書出</button>
+                                    <button type="button" id="importDataBtn" title="JSONファイルから読み込み" class="text-[11px] bg-gray-100 dark:bg-[#2C2C2E] px-2 py-1 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 ios-btn">JSON読込</button>
                                     <input type="file" id="importJsonInput" accept=".json" class="hidden">
                                 </div>
                             </div>
                             <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-snug">
-                                キャラクターを登録すると、メイン画面のプルダウンから<strong>1リクエストにつき1キャラクター枠</strong>を選んで生成できます。「現場リポーター」を登録しておくと、メイン3人／他キャラのTV視聴時に<strong>「キャスター → リポーター中継 → キャスター問いかけ」</strong>の順で報道が流れます。
+                                キャラクターを登録すると、メイン画面のプルダウンから<strong>1リクエストにつき1キャラクター枠</strong>を選んで生成できます。他の端末へ設定を移すときは「<strong>📋 構成をコピー</strong>」→別端末で「<strong>📥 貼り付けて読込</strong>」が使えます。
                             </p>
 
                             <!-- A. メイン3人劇スロット -->
@@ -562,6 +564,24 @@
         </div>
     </div>
 
+    <!-- 構成データ貼り付けインポートモーダル -->
+    <div id="pasteImportModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-4">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-[14px] p-5 max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col gap-3">
+            <div class="flex justify-between items-center">
+                <h3 class="text-[16px] font-bold text-gray-900 dark:text-white">📥 構成データの貼り付けインポート</h3>
+                <button type="button" id="closePasteImportModalBtn" class="text-gray-400 hover:text-gray-700 dark:hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
+                別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・コマンド・プロファイルが復元されます。
+            </p>
+            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":15,"charStore":{...}}'></textarea>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
+                <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
+            </div>
+        </div>
+    </div>
+
     <!-- カスタムエラーモーダル -->
     <div id="errorModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 px-4 opacity-0 transition-opacity duration-300">
         <div class="bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-xl rounded-[14px] p-6 max-w-md w-full text-center shadow-2xl transform scale-95 transition-transform duration-300" id="errorModalBox">
@@ -796,6 +816,14 @@
         const finalUserPromptPreview = document.getElementById('finalUserPromptPreview');
         const finalAttachmentsSummary = document.getElementById('finalAttachmentsSummary');
 
+        const copyConfigJsonBtn = document.getElementById('copyConfigJsonBtn');
+        const openPasteImportModalBtn = document.getElementById('openPasteImportModalBtn');
+        const pasteImportModal = document.getElementById('pasteImportModal');
+        const closePasteImportModalBtn = document.getElementById('closePasteImportModalBtn');
+        const cancelPasteImportBtn = document.getElementById('cancelPasteImportBtn');
+        const confirmPasteImportBtn = document.getElementById('confirmPasteImportBtn');
+        const pasteImportTextarea = document.getElementById('pasteImportTextarea');
+
         const exportDataBtn = document.getElementById('exportDataBtn');
         const importDataBtn = document.getElementById('importDataBtn');
         const importJsonInput = document.getElementById('importJsonInput');
@@ -830,6 +858,15 @@
         const errorMessage = document.getElementById('errorMessage');
         const closeErrorBtn = document.getElementById('closeErrorBtn');
         const toast = document.getElementById('toast');
+
+        // ==========================================
+        // キャラクター表示名の解決ヘルパー（名前ありなら名前、空欄なら数値ベース表示）
+        // ==========================================
+        function getSlotDisplayLabel(slotObj, fallbackNumberLabel) {
+            if (!slotObj) return fallbackNumberLabel;
+            const customName = (slotObj.fileName || '').trim();
+            return customName ? customName : fallbackNumberLabel;
+        }
 
         // ==========================================
         // Google検索グラウンディング ON/OFF 同期制御
@@ -937,7 +974,8 @@
             if (!slotObj) return false;
             const hasText = Boolean(slotObj.currentContent && slotObj.currentContent.trim().length > 0);
             const hasAtt = Array.isArray(slotObj.attachments) && slotObj.attachments.length > 0;
-            return hasText || hasAtt;
+            const hasName = Boolean(slotObj.fileName && slotObj.fileName.trim().length > 0);
+            return hasText || hasAtt || hasName;
         }
 
         function resolveActiveCasterContext(nowDate = new Date()) {
@@ -962,6 +1000,7 @@
             const hasNight = isSlotPopulated(charStore.casterNight);
 
             let selectedSlot = null;
+            let selectedFallbackLabel = '';
             let shiftReason = '';
 
             if (!hasDay && !hasNight) {
@@ -969,20 +1008,24 @@
                 shiftReason = 'キャスター未登録';
             } else if (hasDay && !hasNight) {
                 selectedSlot = charStore.casterDay;
+                selectedFallbackLabel = '昼担当#1';
                 shiftReason = isDayShift
                     ? `昼時間帯（${dayStartStr}〜${nightStartStr}）・昼担当`
                     : `夜時間帯（${nightStartStr}〜${dayStartStr}）・昼担当が終日兼任`;
             } else if (!hasDay && hasNight) {
                 selectedSlot = charStore.casterNight;
+                selectedFallbackLabel = '夜担当#1';
                 shiftReason = !isDayShift
                     ? `夜時間帯（${nightStartStr}〜${dayStartStr}）・夜担当`
                     : `昼時間帯（${dayStartStr}〜${nightStartStr}）・夜担当が終日兼任`;
             } else {
                 if (isDayShift) {
                     selectedSlot = charStore.casterDay;
+                    selectedFallbackLabel = '昼担当#1';
                     shiftReason = `昼時間帯（${dayStartStr}〜${nightStartStr}）・昼担当を自動選出`;
                 } else {
                     selectedSlot = charStore.casterNight;
+                    selectedFallbackLabel = '夜担当#1';
                     shiftReason = `夜時間帯（${nightStartStr}〜${dayStartStr}）・夜担当を自動選出`;
                 }
             }
@@ -1004,6 +1047,7 @@
                 hourTruncatedLabel,
                 partOfDayLabel,
                 selectedSlot,
+                selectedFallbackLabel,
                 shiftReason,
                 hasDay,
                 hasNight
@@ -1022,12 +1066,14 @@
                 activeCasterStatusIndicator.textContent = `🎙️ キャスター: 未登録`;
             } else {
                 const icon = ctx.isDayShift ? '☀️' : '🌙';
-                casterShiftActiveBadge.textContent = `現在 ${ctx.hourTruncatedLabel} → ${icon} ${ctx.selectedSlot.fileName}（${ctx.shiftReason}）`;
-                activeCasterStatusIndicator.textContent = `${icon} 稼働キャスター: ${ctx.selectedSlot.fileName}`;
+                const cName = getSlotDisplayLabel(ctx.selectedSlot, ctx.selectedFallbackLabel);
+                casterShiftActiveBadge.textContent = `現在 ${ctx.hourTruncatedLabel} → ${icon} ${cName}（${ctx.shiftReason}）`;
+                activeCasterStatusIndicator.textContent = `${icon} 稼働キャスター: ${cName}`;
             }
 
             if (isSlotPopulated(charStore.reporter)) {
-                activeReporterStatusIndicator.textContent = `🎤 リポーター: ${charStore.reporter.fileName}`;
+                const rName = getSlotDisplayLabel(charStore.reporter, 'リポーター#1');
+                activeReporterStatusIndicator.textContent = `🎤 リポーター: ${rName}`;
             } else {
                 activeReporterStatusIndicator.textContent = `🎤 リポーター: 未登録`;
             }
@@ -1053,7 +1099,7 @@
         function ensureSlotSchema(slot) {
             if (!slot) return null;
             return {
-                fileName: slot.fileName || '無題キャラクター',
+                fileName: slot.fileName ?? '',
                 originalContent: slot.originalContent ?? '',
                 currentContent: slot.currentContent ?? '',
                 casterMode: normalizeCasterMode(slot.casterMode),
@@ -1070,25 +1116,29 @@
 
             const options = [];
             if (charStore.mainGroup) {
+                const mainLabel = getSlotDisplayLabel(charStore.mainGroup, '#1');
                 options.push({
                     value: 'main',
-                    label: `【メイン3人枠】${charStore.mainGroup.fileName}`
+                    label: `【メイン3人枠】${mainLabel}`
                 });
             }
 
             const casterCtx = resolveActiveCasterContext(new Date());
             if (casterCtx.selectedSlot) {
                 const shiftIcon = casterCtx.isDayShift ? '☀️' : '🌙';
+                const casterLabel = getSlotDisplayLabel(casterCtx.selectedSlot, casterCtx.selectedFallbackLabel);
                 options.push({
                     value: 'caster_solo',
-                    label: `【キャスター単独番組】${shiftIcon} ${casterCtx.selectedSlot.fileName}（現在 ${casterCtx.hourTruncatedLabel} 担当・ニュース＋全国＆地域天気）`
+                    label: `【キャスター単独番組】${shiftIcon} ${casterLabel}（現在 ${casterCtx.hourTruncatedLabel} 担当・ニュース＋全国＆地域天気）`
                 });
             }
 
             charStore.subChars.forEach((sub, idx) => {
+                // 名前が記入されていればその名前を、空欄なら従来通り数値(#1, #2...)を表示
+                const subLabel = getSlotDisplayLabel(sub, `#${idx + 1}`);
                 options.push({
                     value: `sub:${idx}`,
-                    label: `【他キャラ枠】${sub.fileName}`
+                    label: `【他キャラ枠】${subLabel}`
                 });
             });
 
@@ -1344,8 +1394,7 @@
             if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
         }
 
-
-function updateIndicators() {
+        function updateIndicators() {
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
 
@@ -1371,8 +1420,6 @@ function updateIndicators() {
 
         // ==========================================
         // 外部気象API（Open-Meteo：完全無料・キー不要）リアルタイム天気取得
-        // ※キャスター単独番組（caster_solo）選択時のみ実行・注入する
-        // ※湿度・降水量・積雪量・気圧・UV指数も取得し、「言及に値する条件」を満たした項目だけを抽出する
         // ==========================================
         const JAPAN_NATIONAL_POINTS = [
             { label: '札幌（北海道）', lat: 43.0621, lon: 141.3544 },
@@ -1424,7 +1471,6 @@ function updateIndicators() {
             return list;
         }
 
-        // 「言及するに値する特筆指標」だけを抽出するスマート気象フィルタ
         function buildNotableWeatherMetricsLines(cur, daily) {
             const notes = [];
 
@@ -1707,6 +1753,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
             };
 
             if (target === 'main' && charStore.mainGroup) {
+                const mainLabel = getSlotDisplayLabel(charStore.mainGroup, 'メイン3人#1');
                 const mode = normalizeCasterMode(charStore.mainGroup.casterMode);
                 casterMayAppear = hasCaster && (mode === 'with');
                 reporterMayAppear = casterMayAppear && hasReporter;
@@ -1731,7 +1778,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
                 ].slice(0, totalSlots);
 
                 slotInstructions.push(`
-=== 【メイン3人対話劇枠：基本設定資料】 ===
+=== 【メイン3人対話劇枠（${mainLabel}）：基本設定資料】 ===
 ${charStore.mainGroup.currentContent || '（添付ファイルの設定・外見を参照）'}
 
 === 【メイン3人対話劇枠：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
@@ -1740,8 +1787,9 @@ ${embeddedCommands.mainRule}${mainAttNote}
 ・構成ガイド：
 ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
 `);
-                collectAttachmentParts(charStore.mainGroup, 'メイン3人劇枠');
+                collectAttachmentParts(charStore.mainGroup, `メイン3人劇枠(${mainLabel})`);
             } else if (isCasterSolo && activeCasterSlot) {
+                const soloCasterLabel = getSlotDisplayLabel(activeCasterSlot, casterCtx.selectedFallbackLabel);
                 casterMayAppear = true;
                 reporterMayAppear = false;
                 const casterSoloAttNames = (activeCasterSlot.attachments || []).map(a => a.name);
@@ -1752,7 +1800,7 @@ ${slotFocusLabels.map(l => '  - ' + l).join('\n')}
                     .replace(/\{\{WEATHER_LOCATION_RULE\}\}/g, weatherLocRule);
 
                 slotInstructions.push(`
-=== 【キャスター単体番組枠（担当：${activeCasterSlot.fileName}）：基本設定資料】 ===
+=== 【キャスター単体番組枠（担当：${soloCasterLabel}）：基本設定資料】 ===
 ${activeCasterSlot.currentContent || '（添付ファイルの設定・外見を参照）'}
 
 === 【キャスター単体番組枠：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
@@ -1762,6 +1810,7 @@ ${renderedCasterSoloRule}${casterSoloAttNote}
                 const idx = Number(target.split(':')[1]);
                 const sub = charStore.subChars[idx];
                 if (sub) {
+                    const subLabel = getSlotDisplayLabel(sub, `他キャラ#${idx + 1}`);
                     const mode = normalizeCasterMode(sub.casterMode);
                     casterMayAppear = hasCaster && (mode === 'with');
                     reporterMayAppear = casterMayAppear && hasReporter;
@@ -1783,23 +1832,25 @@ ${renderedCasterSoloRule}${casterSoloAttNote}
                     const subAttNote = subAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${subAttNames.join(', ')}` : '';
 
                     slotInstructions.push(`
-=== 【他キャラ枠（${sub.fileName}）：基本設定・口調サンプル資料】 ===
+=== 【他キャラ枠（${subLabel}）：基本設定・口調サンプル資料】 ===
 ${sub.currentContent || '（添付されたイラスト・資料からキャラクターの性格や口調を推測して展開すること）'}
 
-=== 【他キャラ枠（${sub.fileName}）：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
+=== 【他キャラ枠（${subLabel}）：今回の個別実行コマンド（合計 ${totalSlots} 件）】 ===
 ・トピック選定基準：このキャラクター自身の性格・立場・関心領域およびユーザープロファイル・気分リクエストに最も合いそうな注目ニュースやトレンド話題を${totalSlots}件選ぶこと。${subAttNote}
 ${subContRule}
 ・${subCasterRule}
 `);
-                    collectAttachmentParts(sub, `他キャラ枠: ${sub.fileName}`);
+                    collectAttachmentParts(sub, `他キャラ枠(${subLabel})`);
                 }
             }
 
             if (casterMayAppear && activeCasterSlot) {
-                collectAttachmentParts(activeCasterSlot, `テレビキャスター枠(${activeCasterSlot.fileName})`);
+                const cLabel = getSlotDisplayLabel(activeCasterSlot, casterCtx.selectedFallbackLabel);
+                collectAttachmentParts(activeCasterSlot, `テレビキャスター枠(${cLabel})`);
             }
             if (reporterMayAppear && charStore.reporter) {
-                collectAttachmentParts(charStore.reporter, `現場リポーター枠(${charStore.reporter.fileName})`);
+                const rLabel = getSlotDisplayLabel(charStore.reporter, 'リポーター#1');
+                collectAttachmentParts(charStore.reporter, `現場リポーター枠(${rLabel})`);
             }
 
             const localTimeBlock = casterMayAppear
@@ -1822,13 +1873,15 @@ ${subContRule}
 
             let casterInfoBlock = '（テレビキャスター設定なし）';
             if (casterMayAppear && activeCasterSlot) {
-                casterInfoBlock = `=== 【テレビキャスターキャラクター設定（今回の担当：${activeCasterSlot.fileName} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}${extraCasterInBlock}`;
+                const cLabel = getSlotDisplayLabel(activeCasterSlot, casterCtx.selectedFallbackLabel);
+                casterInfoBlock = `=== 【テレビキャスターキャラクター設定（今回の担当：${cLabel} / ${casterCtx.shiftReason}）】 ${casterAttNote} ===\n${activeCasterSlot.currentContent}${extraCasterInBlock}`;
 
                 if (reporterMayAppear && charStore.reporter) {
+                    const rLabel = getSlotDisplayLabel(charStore.reporter, 'リポーター#1');
                     const repAttNote = (charStore.reporter.attachments && charStore.reporter.attachments.length > 0)
                         ? `（※添付ビジュアル/資料ファイル: ${charStore.reporter.attachments.map(a => a.name).join(', ')} も参照すること）`
                         : '';
-                    casterInfoBlock += `\n\n=== 【現場リポーターキャラクター設定（中継・VTR担当：${charStore.reporter.fileName}）】 ${repAttNote} ===\n${charStore.reporter.currentContent}`;
+                    casterInfoBlock += `\n\n=== 【現場リポーターキャラクター設定（中継・VTR担当：${rLabel}）】 ${repAttNote} ===\n${charStore.reporter.currentContent}`;
                 }
             }
 
@@ -2109,11 +2162,12 @@ ${likedSummary}
 
         // ==========================================
         // 手入力作成 & ファイルアップロード イベントハンドラ
+        // ※手入力作成時はキャラ名を空欄にし、名前未入力時はプルダウンで「#1, #2」を表示
         // ==========================================
         createManualMainBtn.addEventListener('click', () => {
             if (charStore.mainGroup && !confirm("現在のメイン枠を上書きして、手入力で新規作成しますか？")) return;
             charStore.mainGroup = {
-                fileName: '手入力メイン3人劇',
+                fileName: '',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'with',
@@ -2125,7 +2179,7 @@ ${likedSummary}
             activeSelection.target = 'main';
             renderAllCharacterSlots(true);
             saveAllConfigs(false);
-            showToast("メイン枠の手入力フォームを作成しました");
+            showToast("メイン枠の手入力フォームを作成しました（上の欄に名前を記入できます）");
         });
 
         uploadMainCharInput.addEventListener('change', async (e) => {
@@ -2142,7 +2196,7 @@ ${likedSummary}
         createManualCasterDayBtn.addEventListener('click', () => {
             if (charStore.casterDay && !confirm("現在の昼担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterDay = {
-                fileName: '手入力・昼担当キャスター',
+                fileName: '',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'with',
@@ -2169,7 +2223,7 @@ ${likedSummary}
         createManualCasterNightBtn.addEventListener('click', () => {
             if (charStore.casterNight && !confirm("現在の夜担当キャスターを上書きして、手入力で新規作成しますか？")) return;
             charStore.casterNight = {
-                fileName: '手入力・夜担当キャスター',
+                fileName: '',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'with',
@@ -2196,7 +2250,7 @@ ${likedSummary}
         createManualReporterBtn.addEventListener('click', () => {
             if (charStore.reporter && !confirm("現在の現場リポーター設定を上書きして、手入力で新規作成しますか？")) return;
             charStore.reporter = {
-                fileName: '手入力・現場リポーター',
+                fileName: '',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'with',
@@ -2221,9 +2275,8 @@ ${likedSummary}
         });
 
         addManualSubCharBtn.addEventListener('click', () => {
-            const num = charStore.subChars.length + 1;
             charStore.subChars.push({
-                fileName: `手入力キャラ#${num}`,
+                fileName: '',
                 originalContent: '',
                 currentContent: '',
                 casterMode: 'with',
@@ -2235,7 +2288,7 @@ ${likedSummary}
             activeSelection.target = `sub:${charStore.subChars.length - 1}`;
             renderAllCharacterSlots(true);
             saveAllConfigs(false);
-            showToast("新しいキャラクター欄を追加しました");
+            showToast("新しいキャラクター欄を追加しました（名前欄が空欄の間はプルダウンに番号で表示されます）");
         });
 
         uploadSubCharsInput.addEventListener('change', async (e) => {
@@ -2303,6 +2356,10 @@ ${likedSummary}
             const isModified = slotObj.currentContent !== slotObj.originalContent;
             const isManualEmpty = slotObj.originalContent === '' && slotObj.currentContent === '' && slotObj.attachments.length === 0;
 
+            const fallbackNumTag = slotType === 'sub'
+                ? `#${index + 1}`
+                : (slotType === 'main' ? '#1' : (slotType === 'casterDay' ? '昼担当#1' : (slotType === 'casterNight' ? '夜担当#1' : 'リポーター#1')));
+
             const headerRow = document.createElement('div');
             headerRow.className = 'flex flex-wrap justify-between items-center gap-2';
 
@@ -2315,9 +2372,10 @@ ${likedSummary}
 
             const nameInput = document.createElement('input');
             nameInput.type = 'text';
-            nameInput.value = slotObj.fileName;
-            nameInput.title = 'クリックしてキャラ名・ラベルを変更できます';
-            nameInput.className = 'text-[13px] font-bold text-gray-800 dark:text-gray-100 bg-transparent border-b border-transparent hover:border-gray-300 dark:hover:border-gray-600 focus:border-[#007AFF] outline-none truncate min-w-[120px] flex-1';
+            nameInput.value = slotObj.fileName || '';
+            nameInput.placeholder = `キャラ表示名を記入（空欄なら「${fallbackNumTag}」で表示）`;
+            nameInput.title = 'プルダウンに表示されるキャラクター名を入力できます（空欄の場合は番号で表示されます）';
+            nameInput.className = 'text-[13px] font-bold text-gray-800 dark:text-gray-100 bg-gray-50/80 dark:bg-[#1C1C1E] px-2 py-1 rounded border border-gray-200 dark:border-gray-600 focus:border-[#007AFF] outline-none min-w-[160px] flex-1';
             nameInput.addEventListener('input', (e) => {
                 slotObj.fileName = e.target.value;
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
@@ -2351,7 +2409,8 @@ ${likedSummary}
             revertBtn.textContent = '↺ 元に戻す';
             revertBtn.disabled = !isModified;
             revertBtn.onclick = () => {
-                if (confirm(`「${slotObj.fileName}」の編集内容を破棄し、初期状態に戻しますか？`)) {
+                const label = getSlotDisplayLabel(slotObj, fallbackNumTag);
+                if (confirm(`「${label}」の編集内容を破棄し、初期状態に戻しますか？`)) {
                     slotObj.currentContent = slotObj.originalContent;
                     renderAllCharacterSlots();
                     saveAllConfigs(false);
@@ -2364,7 +2423,8 @@ ${likedSummary}
             deleteBtn.className = 'text-[11px] px-2 py-1 rounded border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 ios-btn';
             deleteBtn.textContent = '削除';
             deleteBtn.onclick = () => {
-                if (confirm(`「${slotObj.fileName}」を削除しますか？`)) {
+                const label = getSlotDisplayLabel(slotObj, fallbackNumTag);
+                if (confirm(`「${label}」を削除しますか？`)) {
                     if (slotType === 'main') charStore.mainGroup = null;
                     else if (slotType === 'casterDay') charStore.casterDay = null;
                     else if (slotType === 'casterNight') charStore.casterNight = null;
@@ -2699,13 +2759,17 @@ ${likedSummary}
             }
         }
 
-        // JSONバックアップ エクスポート / インポート
-        exportDataBtn.addEventListener('click', () => {
+        // ==========================================
+        // 全設定・構成データのエクスポート（コピー＆ファイル書出）＆インポート（貼り付け＆ファイル読込）
+        // ==========================================
+        function buildFullConfigurationSnapshot() {
             saveAllConfigs(false);
-            const backup = {
-                version: 14,
+            return {
+                version: 15,
+                app: 'CharacterTopicLounge',
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
+                selectedModel: modelSelect.value || 'auto',
                 userProfile,
                 casterShiftConfig,
                 casterWeatherLocation,
@@ -2715,6 +2779,119 @@ ${likedSummary}
                 finalPromptOverride,
                 likedTopics
             };
+        }
+
+        async function applyImportedConfigurationObject(parsed) {
+            if (!parsed || typeof parsed !== 'object') {
+                throw new Error("有効なJSONオブジェクトではありません。");
+            }
+            if (typeof parsed.isGoogleSearchEnabled === 'boolean') {
+                syncGoogleSearchUI(parsed.isGoogleSearchEnabled, false);
+            }
+            if (typeof parsed.selectedModel === 'string') {
+                localStorage.setItem(STORAGE_KEYS.SELECTED_MODEL, parsed.selectedModel);
+                if ([...modelSelect.options].some(o => o.value === parsed.selectedModel)) {
+                    modelSelect.value = parsed.selectedModel;
+                }
+            }
+            if (parsed.userProfile) userProfile = { ...userProfile, ...parsed.userProfile };
+            if (parsed.casterShiftConfig) {
+                casterShiftConfig = {
+                    dayStart: parsed.casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
+                    nightStart: parsed.casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
+                };
+                casterDayStartInput.value = casterShiftConfig.dayStart;
+                casterNightStartInput.value = casterShiftConfig.nightStart;
+            }
+            if (typeof parsed.casterWeatherLocation === 'string') {
+                casterWeatherLocation = parsed.casterWeatherLocation;
+                casterWeatherLocationInput.value = casterWeatherLocation;
+            }
+            if (parsed.activeSelection) {
+                activeSelection = {
+                    target: parsed.activeSelection.target || '',
+                    count: normalizeSlotCount(parsed.activeSelection.count, 1)
+                };
+            }
+            if (parsed.charStore) {
+                charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup);
+                charStore.casterDay = ensureSlotSchema(parsed.charStore.casterDay);
+                charStore.casterNight = ensureSlotSchema(parsed.charStore.casterNight);
+                charStore.reporter = ensureSlotSchema(parsed.charStore.reporter);
+                if (!charStore.casterDay && !charStore.casterNight && parsed.charStore.caster) {
+                    charStore.casterDay = ensureSlotSchema(parsed.charStore.caster);
+                }
+                charStore.subChars = Array.isArray(parsed.charStore.subChars)
+                    ? parsed.charStore.subChars.map(s => ensureSlotSchema(s))
+                    : [];
+            }
+            if (parsed.embeddedCommands) {
+                embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS, ...parsed.embeddedCommands };
+                syncEmbeddedCommandInputsToUI();
+            }
+            if (parsed.finalPromptOverride) {
+                finalPromptOverride = { ...finalPromptOverride, ...parsed.finalPromptOverride };
+                useCustomFinalPromptCheckbox.checked = Boolean(finalPromptOverride.enabled);
+                finalSystemPromptPreview.value = finalPromptOverride.systemPrompt || '';
+                finalUserPromptPreview.value = finalPromptOverride.userPrompt || '';
+            }
+            if (Array.isArray(parsed.likedTopics)) likedTopics = parsed.likedTopics;
+
+            userAgeInput.value = userProfile.age || '';
+            userGenderInput.value = userProfile.gender || '';
+            userInterestsInput.value = userProfile.interests || '';
+            saveAllConfigs(false);
+            renderAllCharacterSlots();
+            renderLikedTopics();
+            const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
+            await refreshFinalPromptPreview(false, needWeather);
+        }
+
+        // ① 構成データをクリップボードへ一発コピー
+        copyConfigJsonBtn.addEventListener('click', async () => {
+            const snapshot = buildFullConfigurationSnapshot();
+            const jsonText = JSON.stringify(snapshot);
+            await copyToClipboard(jsonText, `全設定・キャラ構成データ（${jsonText.length.toLocaleString()}文字）をコピーしました！`);
+        });
+
+        // ② 貼り付けインポートモーダルの開閉と実行
+        function openPasteImportModal() {
+            pasteImportTextarea.value = '';
+            pasteImportModal.classList.remove('hidden');
+            pasteImportModal.classList.add('flex');
+            setTimeout(() => pasteImportTextarea.focus(), 50);
+        }
+        function closePasteImportModal() {
+            pasteImportModal.classList.add('hidden');
+            pasteImportModal.classList.remove('flex');
+        }
+
+        openPasteImportModalBtn.addEventListener('click', openPasteImportModal);
+        closePasteImportModalBtn.addEventListener('click', closePasteImportModal);
+        cancelPasteImportBtn.addEventListener('click', closePasteImportModal);
+        pasteImportModal.addEventListener('click', (e) => {
+            if (e.target === pasteImportModal) closePasteImportModal();
+        });
+
+        confirmPasteImportBtn.addEventListener('click', async () => {
+            const raw = pasteImportTextarea.value.trim();
+            if (!raw) {
+                showError("インポートするJSONテキストを貼り付けてください。");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                await applyImportedConfigurationObject(parsed);
+                closePasteImportModal();
+                showToast("貼り付けた構成データから全設定を復元しました！");
+            } catch (err) {
+                showError(`JSONの解析または取り込みに失敗しました。\nコピーしたデータが途中で切れていないか確認してください。\n(${err.message})`);
+            }
+        });
+
+        // ③ JSONファイル書出 / 読込
+        exportDataBtn.addEventListener('click', () => {
+            const backup = buildFullConfigurationSnapshot();
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2737,61 +2914,8 @@ ${likedSummary}
                     r.readAsText(file, 'UTF-8');
                 });
                 const parsed = JSON.parse(text);
-                if (typeof parsed.isGoogleSearchEnabled === 'boolean') {
-                    syncGoogleSearchUI(parsed.isGoogleSearchEnabled, false);
-                }
-                if (parsed.userProfile) userProfile = parsed.userProfile;
-                if (parsed.casterShiftConfig) {
-                    casterShiftConfig = {
-                        dayStart: parsed.casterShiftConfig.dayStart || DEFAULT_CASTER_SHIFT_CONFIG.dayStart,
-                        nightStart: parsed.casterShiftConfig.nightStart || DEFAULT_CASTER_SHIFT_CONFIG.nightStart
-                    };
-                    casterDayStartInput.value = casterShiftConfig.dayStart;
-                    casterNightStartInput.value = casterShiftConfig.nightStart;
-                }
-                if (typeof parsed.casterWeatherLocation === 'string') {
-                    casterWeatherLocation = parsed.casterWeatherLocation;
-                    casterWeatherLocationInput.value = casterWeatherLocation;
-                }
-                if (parsed.activeSelection) {
-                    activeSelection = {
-                        target: parsed.activeSelection.target || '',
-                        count: normalizeSlotCount(parsed.activeSelection.count, 1)
-                    };
-                }
-                if (parsed.charStore) {
-                    charStore.mainGroup = ensureSlotSchema(parsed.charStore.mainGroup);
-                    charStore.casterDay = ensureSlotSchema(parsed.charStore.casterDay);
-                    charStore.casterNight = ensureSlotSchema(parsed.charStore.casterNight);
-                    charStore.reporter = ensureSlotSchema(parsed.charStore.reporter);
-                    if (!charStore.casterDay && !charStore.casterNight && parsed.charStore.caster) {
-                        charStore.casterDay = ensureSlotSchema(parsed.charStore.caster);
-                    }
-                    charStore.subChars = Array.isArray(parsed.charStore.subChars)
-                        ? parsed.charStore.subChars.map(s => ensureSlotSchema(s))
-                        : [];
-                }
-                if (parsed.embeddedCommands) {
-                    embeddedCommands = { ...DEFAULT_EMBEDDED_COMMANDS, ...parsed.embeddedCommands };
-                    syncEmbeddedCommandInputsToUI();
-                }
-                if (parsed.finalPromptOverride) {
-                    finalPromptOverride = { ...finalPromptOverride, ...parsed.finalPromptOverride };
-                    useCustomFinalPromptCheckbox.checked = Boolean(finalPromptOverride.enabled);
-                    finalSystemPromptPreview.value = finalPromptOverride.systemPrompt || '';
-                    finalUserPromptPreview.value = finalPromptOverride.userPrompt || '';
-                }
-                if (Array.isArray(parsed.likedTopics)) likedTopics = parsed.likedTopics;
-
-                userAgeInput.value = userProfile.age || '';
-                userGenderInput.value = userProfile.gender || '';
-                userInterestsInput.value = userProfile.interests || '';
-                saveAllConfigs(false);
-                renderAllCharacterSlots();
-                renderLikedTopics();
-                const needWeather = (activeSelection.target === 'caster_solo') && !isGoogleSearchEnabled;
-                await refreshFinalPromptPreview(false, needWeather);
-                showToast("バックアップデータを復元しました");
+                await applyImportedConfigurationObject(parsed);
+                showToast("バックアップファイルから全設定を復元しました");
             } catch (err) {
                 showError("JSONファイルの読み込みに失敗しました。形式を確認してください。");
             } finally {
