@@ -173,8 +173,18 @@
                         </button>
                     </div>
 
-                    <!-- 展開式設定パネル -->
-                    <div id="configArea" class="hidden flex-col gap-5 p-4 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800">
+                    <!-- 展開式設定パネル（最上部にスクロール固定ヘッダーバーを配置） -->
+                    <div id="configArea" class="hidden flex-col gap-5 px-4 pb-4 pt-0 bg-white dark:bg-[#1C1C1E] rounded-[12px] shadow-sm border border-gray-200 dark:border-gray-800 relative">
+
+                        <!-- ★ スクロール固定（Sticky）ヘッダーバー：「設定を保存して閉じる」を最上部に固定 -->
+                        <div class="sticky top-0 z-20 -mx-4 px-4 py-3 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md border-b border-dashed border-blue-400/70 dark:border-blue-500/50 rounded-t-[12px] flex flex-wrap justify-between items-center gap-2 shadow-xs">
+                            <span class="text-[12.5px] font-bold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
+                                <span>⚙️ 詳細設定・キャラクター管理</span>
+                            </span>
+                            <button id="saveConfigBtn" type="button" class="text-[13px] bg-gray-900 dark:bg-gray-100 hover:bg-gray-700 dark:hover:bg-white text-white dark:text-black px-4 py-2 rounded-[8px] font-bold shadow-xs ios-btn ml-auto">
+                                設定を保存して閉じる
+                            </button>
+                        </div>
 
                         <!-- 1. API & モデル設定 -->
                         <div class="flex flex-col gap-3 pb-4 border-b border-gray-200 dark:border-gray-800">
@@ -320,7 +330,7 @@
                                         <label for="casterWeatherLocationInput" class="text-[12px] font-semibold text-purple-800 dark:text-purple-300">
                                             🌤️ 天気予報の基準地域（キャスター単独番組枠でのみ使用）
                                         </label>
-                                        <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時に「全国主要都市＋指定地域」のリアル天気を取得</span>
+                                        <span class="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-medium">※単独番組選択時のみ使用（他キャラ絡み時は住所不要・現在時刻のみ送信）</span>
                                     </div>
                                     <input type="text" id="casterWeatherLocationInput" class="w-full p-2 text-[13px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none focus:border-purple-500 dark:text-white" placeholder="例：千葉県我孫子市、東京都新宿区、大阪府梅田、または ロンドン / ニューヨーク">
                                 </div>
@@ -500,10 +510,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="flex justify-end items-center pt-2 border-t border-gray-200 dark:border-gray-800">
-                            <button id="saveConfigBtn" class="text-[14px] bg-gray-800 dark:bg-gray-100 text-white dark:text-black px-5 py-2.5 rounded-[8px] font-semibold ios-btn">設定を保存して閉じる</button>
-                        </div>
                     </div>
 
                     <button id="generateBtn" type="button" class="bg-[#007AFF] text-white rounded-[14px] py-3.5 px-4 font-semibold text-[17px] mt-1 shadow-sm transition-all ios-btn flex justify-center items-center gap-2.5 w-full">
@@ -574,7 +580,7 @@
             <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・コマンド・プロファイルが復元されます。
             </p>
-            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":15,"charStore":{...}}'></textarea>
+            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":16,"charStore":{...}}'></textarea>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
                 <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
@@ -900,7 +906,7 @@
                     ? '🌤️ 天気: Google検索経由（単独枠）'
                     : '🌤️ 天気: 全国＋地域リアル連動（単独枠）';
             } else {
-                weatherModeIndicator.textContent = '🌤️ 天気: なし（ニュース本編集中）';
+                weatherModeIndicator.textContent = '🌤️ 天気: なし（現在時刻のみ送信）';
             }
         }
 
@@ -1134,7 +1140,6 @@
             }
 
             charStore.subChars.forEach((sub, idx) => {
-                // 名前が記入されていればその名前を、空欄なら従来通り数値(#1, #2...)を表示
                 const subLabel = getSlotDisplayLabel(sub, `#${idx + 1}`);
                 options.push({
                     value: `sub:${idx}`,
@@ -1420,6 +1425,7 @@
 
         // ==========================================
         // 外部気象API（Open-Meteo：完全無料・キー不要）リアルタイム天気取得
+        // ※キャスター単独番組（caster_solo）選択時のみ実行・注入する
         // ==========================================
         const JAPAN_NATIONAL_POINTS = [
             { label: '札幌（北海道）', lat: 43.0621, lon: 141.3544 },
@@ -1670,8 +1676,9 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
         // ==========================================
         // 最終送信プロンプト組み立てビルダー
+        // ※キャスターと他キャラ／メイン3人の絡み時は「現在時刻」のみ渡し、住所・天気予報は完全に除外する
         // ==========================================
-        function getCasterDirectiveText(casterMode, hasCasterFile, hasReporterFile = false, extraCasterSettingText = '', shiftLabel = '') {
+        function getCasterDirectiveText(casterMode, hasCasterFile, hasReporterFile = false, extraCasterSettingText = '', shiftLabel = '', currentDateContext = '') {
             const normalizedMode = normalizeCasterMode(casterMode);
 
             if (!hasCasterFile || normalizedMode === 'without') {
@@ -1686,19 +1693,19 @@ ${nationalLines.join('\n')}${localBlockText}`;
                 ? `
   2. **【番組導入の進行順序（絶対固定：キャスター → リポーター → キャスター問いかけ → 視聴キャラ反応）】**：
      テレビ番組パートの冒頭は、必ず以下の順番で進行させてください：
-     - **ステップ①［キャスター（スタジオ）］**：ニュースの概要・導入を報道し、「現場の○○さん（またはVTR）に繋ぎます」と現場へ振る。
+     - **ステップ①［キャスター（スタジオ）］**：現在時刻（${currentDateContext}）に合った挨拶とともにニュースの概要・導入を報道し、「現場の○○さん（またはVTR）に繋ぎます」と現場へ振る。
      - **ステップ②［現場リポーター（現場中継・VTR映像）］**：現場の様子・街の声・具体的な取材レポートを生き生きと伝える。
      - **ステップ③［キャスター（スタジオ）］**：中継を受けてスタジオからコメントを返し、画面の前の視聴者に向けて「皆さんはどうお考えでしょうか？」等の問いかけ・締めを行う。
      - **ステップ④［視聴側キャラクター（メイン3人／他キャラ）］**：上記の3段階のニュース中継を見終わった（または見ながら）タイミングで、キャラクターたちが反応・議論・ツッコミ・展開を始める。`
                 : `
   2. **【番組導入の進行順序（キャスター導入・問いかけ → 視聴キャラ反応）】**：
-     冒頭でキャスターがテレビ画面越しにニュースの概要を報道して視聴者へ問いかけ、それを見たキャラクターたちが反応・議論・ツッコミを展開してください。`;
+     冒頭でキャスターが現在時刻（${currentDateContext}）に合った挨拶とともにテレビ画面越しにニュースの概要を報道して視聴者へ問いかけ、それを見たキャラクターたちが反応・議論・ツッコミを展開してください。`;
 
             const tvCompositionRule = `
 ・**【舞台設定・トピック選定と構図の絶対厳守】**：
   1. **トピック選定の主体はキャラクター側（ご都合主義的なTV展開）**：取り上げる話題はキャスターの好みではなく、**必ず「登場キャラクター（またはメイン3人）の性格・関心・立ち位置・ユーザープロファイル・今回の気分リクエスト」に最も刺さる注目ニュースやトレンドトピックを先に選定**し、**「キャラクターたちが話題にしていた（あるいは気にしていた）まさにそのタイミングで、テレビ画面から都合よくそのニュースが流れてきた」**という舞台構成にしてください。${openingStructureRule}
   3. **スタジオ同席禁止・テレビ画面越しの視聴**：キャスターおよび現場リポーターは**テレビ局・中継先の画面越し（テレビ・スマホ・配信モニター）の存在**であり、視聴側キャラクターたちと同じ部屋・同じスタジオに同席させること（対面会話）は**絶対禁止**です。
-  4. **天気予報不要（ニュース本編特化）**：この枠では天気予報コーナーや気象情報の読み上げは不要（禁止）です。選定された注目ニュース・社会トレンド・話題のトピックの報道と視聴キャラクターの掛け合いに集中してください。${extraBlock}`;
+  4. **時間コンテキストのみ共有・天気予報＆住所言及禁止**：テレビ番組パートでは**現在の日時・時間帯（${currentDateContext}）のみ**を踏まえた挨拶・時間感覚で進行し、**天気予報・気象情報・視聴者住所の話題は一切不要（禁止）**です。選定された注目ニュース・社会トレンド・話題のトピックの報道と視聴キャラクターの掛け合いに集中してください。${extraBlock}`;
 
             return `【📺 TV番組視聴（画面越し）：あり（必須）】\n登場キャラクターの興味・性格・気分リクエストに合致する注目トピックを基準に、テレビ／配信画面越しにニュース番組が流れ、画面を見ているキャラクター（および周辺人物）が反応・展開する構成にしてください。${tvCompositionRule}`;
         }
@@ -1766,7 +1773,8 @@ ${nationalLines.join('\n')}${localBlockText}`;
                     hasCaster,
                     reporterMayAppear,
                     activeExtraCasterNote,
-                    activeShiftLabel
+                    activeShiftLabel,
+                    currentDateContext
                 );
                 const mainAttNames = (charStore.mainGroup.attachments || []).map(a => a.name);
                 const mainAttNote = mainAttNames.length > 0 ? `\n・添付ビジュアル/資料参照: ${mainAttNames.join(', ')}` : '';
@@ -1823,7 +1831,8 @@ ${renderedCasterSoloRule}${casterSoloAttNote}
                         hasCaster,
                         reporterMayAppear,
                         activeExtraCasterNote,
-                        activeShiftLabel
+                        activeShiftLabel,
+                        currentDateContext
                     );
                     const subContRule = sub.continuationMode === 'same_taste'
                         ? embeddedCommands.subSameTasteRule
@@ -1853,10 +1862,12 @@ ${subContRule}
                 collectAttachmentParts(charStore.reporter, `現場リポーター枠(${rLabel})`);
             }
 
+            // キャスターが登場する場合（単独枠・他キャラ絡み枠の両方）に「現在ローカル時間」を渡す
             const localTimeBlock = casterMayAppear
                 ? `現在のローカル時間：${casterCtx.hourTruncatedLabel}（${casterCtx.partOfDayLabel} / ${casterCtx.shiftReason}）`
                 : '';
 
+            // 天気データは「キャスター単独番組枠（caster_solo）」のときのみ注入（他キャラ絡み時は不要）
             let weatherDataBlock = '';
             if (isCasterSolo) {
                 weatherDataBlock = isGoogleSearchEnabled
@@ -1899,6 +1910,7 @@ ${subContRule}
             const currentInterests = userInterestsInput.value.trim();
             const currentWeatherLoc = casterWeatherLocationInput.value.trim();
 
+            // 住所はキャスター単独番組枠のときのみ含め、他キャラ絡み時は渡さない
             const weatherProfileLine = isCasterSolo
                 ? `\n・天気予報用基準地域（大体の住所）: ${currentWeatherLoc || '未指定（日本全国区）'}`
                 : '';
@@ -2162,7 +2174,6 @@ ${likedSummary}
 
         // ==========================================
         // 手入力作成 & ファイルアップロード イベントハンドラ
-        // ※手入力作成時はキャラ名を空欄にし、名前未入力時はプルダウンで「#1, #2」を表示
         // ==========================================
         createManualMainBtn.addEventListener('click', () => {
             if (charStore.mainGroup && !confirm("現在のメイン枠を上書きして、手入力で新規作成しますか？")) return;
@@ -2765,7 +2776,7 @@ ${likedSummary}
         function buildFullConfigurationSnapshot() {
             saveAllConfigs(false);
             return {
-                version: 15,
+                version: 16,
                 app: 'CharacterTopicLounge',
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
@@ -2847,14 +2858,12 @@ ${likedSummary}
             await refreshFinalPromptPreview(false, needWeather);
         }
 
-        // ① 構成データをクリップボードへ一発コピー
         copyConfigJsonBtn.addEventListener('click', async () => {
             const snapshot = buildFullConfigurationSnapshot();
             const jsonText = JSON.stringify(snapshot);
             await copyToClipboard(jsonText, `全設定・キャラ構成データ（${jsonText.length.toLocaleString()}文字）をコピーしました！`);
         });
 
-        // ② 貼り付けインポートモーダルの開閉と実行
         function openPasteImportModal() {
             pasteImportTextarea.value = '';
             pasteImportModal.classList.remove('hidden');
@@ -2889,7 +2898,6 @@ ${likedSummary}
             }
         });
 
-        // ③ JSONファイル書出 / 読込
         exportDataBtn.addEventListener('click', () => {
             const backup = buildFullConfigurationSnapshot();
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
