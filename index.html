@@ -98,26 +98,26 @@
                 <!-- コントロール・設定エリア -->
                 <section class="flex flex-col gap-3">
                     <div class="flex justify-between items-end px-1">
-                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・気になるトピック（任意 / 画像・PDF・フォト複数添付可）</label>
+                        <label for="moodInput" class="text-[13px] text-gray-500 dark:text-gray-400 font-medium">今日の気分・気になるトピック（任意 / 画像・WAV・PDF・全形式添付可）</label>
                         <button id="clearMoodBtn" class="text-[14px] text-[#007AFF] dark:text-[#60A5FA] ios-btn">クリア</button>
                     </div>
                     <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all flex flex-col">
-                        <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、スクショの記事について語ってほしい、など（画像ペーストも可）"></textarea>
+                        <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、添付した音声やスクショの内容について語ってほしい、など"></textarea>
 
-                        <!-- ★ 気になるトピック用のマルチモーダル添付バー（画像・フォト・PDF・スクショ自動分割対応） -->
+                        <!-- ★ 気になるトピック用のマルチモーダル添付バー（WAV含む全形式OK・サイズ制限＆スクショ自動分割対応） -->
                         <div class="px-3 py-2 bg-gray-50/90 dark:bg-[#161618] border-t border-gray-100 dark:border-gray-800 flex flex-col gap-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <label class="cursor-pointer inline-flex items-center gap-1 bg-white dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-[#007AFF] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/70 px-2.5 py-1 rounded-md text-[12px] font-semibold shadow-2xs ios-btn">
-                                        <span>📎 画像・フォト・PDFを選択（複数可）</span>
-                                        <input type="file" id="moodFilesInput" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,application/pdf,text/*" class="hidden">
+                                        <span>📎 画像・WAV・PDF・資料を選択（全形式OK）</span>
+                                        <input type="file" id="moodFilesInput" multiple class="hidden">
                                     </label>
                                     <button type="button" id="clearMoodFilesBtn" class="hidden text-[11px] text-red-500 hover:underline px-1.5 py-1 ios-btn">
                                         添付全解除
                                     </button>
                                 </div>
                                 <span id="moodFilesLimitBadge" class="text-[11px] font-mono text-gray-500 dark:text-gray-400">
-                                    送信パーツ: 0 / 最大30件（長尺スクショ自動分割）
+                                    送信パーツ: 0 / 最大30件（1件15MB・計25MBまで）
                                 </span>
                             </div>
                             <div id="moodFilesPreviewList" class="hidden flex-wrap gap-2 pt-0.5"></div>
@@ -247,11 +247,11 @@
                                     <select id="modelSelect" class="w-full p-2 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none dark:text-white cursor-pointer">
                                         <option value="auto">自動選択（標準Flash-Lite系を優先）</option>
                                     </select>
-                                    <!-- 疎通確認コントロール＆結果表示（指数バックオフリトライ＆40秒タイムアウト対応） -->
+                                    <!-- 疎通確認コントロール＆結果表示（通信エラー時のみ自動リトライ・HTTPエラー時は即表示） -->
                                     <div class="flex flex-col gap-1.5 pt-0.5">
                                         <button type="button" id="pingModelBtn" class="w-full py-1.5 px-2.5 text-[12px] font-medium rounded border border-gray-300 dark:border-gray-600 bg-gray-100/80 dark:bg-[#2C2C2E] hover:bg-gray-200/70 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 flex items-center justify-center gap-1.5 transition-colors ios-btn">
                                             <span id="pingBtnIcon">⚡</span>
-                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認（自動リトライ付）</span>
+                                            <span id="pingBtnText">選択中のエンドポイントに疎通確認</span>
                                         </button>
                                         <div id="pingStatusBox" class="hidden text-[11.5px] leading-snug p-2 rounded border break-words"></div>
                                     </div>
@@ -731,8 +731,9 @@
             CURRENT_ID: 'ctl_current_session_id'
         };
 
-        // 1リクエストあたりの最大許容添付パーツ数（Gemini Flash / Flash-Lite 共通の安定処理閾値）
         const MAX_TOTAL_MULTIMODAL_PARTS = 30;
+        const MAX_SINGLE_FILE_BYTES = 15 * 1024 * 1024; // 1ファイル上限 15MB
+        const MAX_TOTAL_ATTACH_BYTES = 25 * 1024 * 1024; // 合計上限 25MB
 
         let sessions = [];
         let currentSessionId = null;
@@ -741,7 +742,6 @@
         let isGoogleSearchEnabled = false;
         let cachedWeatherInfo = { queryKey: '', summaryText: '', shortLabel: '', fetchedAt: 0 };
 
-        // 今日の気分・気になるトピック欄に添付されたファイル群（長尺スクショ自動分割後のパーツを保持）
         let moodAttachments = [];
 
         let userProfile = {
@@ -1588,14 +1588,13 @@
             try {
                 localStorage.setItem(STORAGE_KEYS.CHAR_DATA, JSON.stringify(charStore));
             } catch (e) {
-                showError("ローカルストレージの容量上限を超えました（添付画像が大きすぎる可能性があります）。不要な添付ファイルを減らしてください。");
+                showError("ローカルストレージの容量上限を超えました（添付ファイルが大きすぎる可能性があります）。不要な添付ファイルを減らしてください。");
             }
             localStorage.setItem(STORAGE_KEYS.LIKED_TOPICS, JSON.stringify(likedTopics));
 
             updateIndicators();
             if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
         }
-
         function updateIndicators() {
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
@@ -1876,8 +1875,30 @@ ${nationalLines.join('\n')}${localBlockText}`;
         }
 
         // ==========================================
-        // 長尺スクロールスクリーンショット自動分割＆トピック添付管理
+        // 全形式ファイル添付（WAV・画像・PDF等）・サイズ上限ガード・長尺スクショ自動分割
         // ==========================================
+        function resolveMimeTypeWithFallback(file) {
+            if (file.type && file.type !== 'application/octet-stream') return file.type;
+            const nameLower = (file.name || '').toLowerCase();
+            if (nameLower.endsWith('.wav')) return 'audio/wav';
+            if (nameLower.endsWith('.mp3')) return 'audio/mpeg';
+            if (nameLower.endsWith('.m4a')) return 'audio/mp4';
+            if (nameLower.endsWith('.ogg')) return 'audio/ogg';
+            if (nameLower.endsWith('.flac')) return 'audio/flac';
+            if (nameLower.endsWith('.aac')) return 'audio/aac';
+            if (nameLower.endsWith('.pdf')) return 'application/pdf';
+            if (nameLower.endsWith('.png')) return 'image/png';
+            if (nameLower.endsWith('.jpg') || nameLower.endsWith('.jpeg')) return 'image/jpeg';
+            if (nameLower.endsWith('.webp')) return 'image/webp';
+            if (nameLower.endsWith('.mp4')) return 'video/mp4';
+            if (nameLower.endsWith('.webm')) return 'video/webm';
+            return file.type || 'application/octet-stream';
+        }
+
+        function getCurrentMoodAttachmentsBytes() {
+            return moodAttachments.reduce((sum, item) => sum + (item.byteSize || 0), 0);
+        }
+
         function countCurrentCharacterAttachmentParts() {
             const target = activeSelection.target;
             const now = new Date();
@@ -1928,11 +1949,14 @@ ${nationalLines.join('\n')}${localBlockText}`;
             const totalParts = getTotalPendingMultimodalPartsCount();
             const moodBinaryCount = moodAttachments.filter(a => !a.isText && a.base64Data).length;
             const charBinaryCount = totalParts - moodBinaryCount;
+            const totalMb = (getCurrentMoodAttachmentsBytes() / (1024 * 1024)).toFixed(1);
 
             if (charBinaryCount > 0) {
-                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts} / 最大${MAX_TOTAL_MULTIMODAL_PARTS}件（トピック添付${moodBinaryCount}件＋キャラ資料${charBinaryCount}件）`;
+                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts}/${MAX_TOTAL_MULTIMODAL_PARTS}件（トピック${moodBinaryCount}件[${totalMb}MB]＋キャラ${charBinaryCount}件）`;
+            } else if (moodAttachments.length > 0) {
+                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts}/${MAX_TOTAL_MULTIMODAL_PARTS}件（合計 ${totalMb}MB / 上限25MB）`;
             } else {
-                moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts} / 最大${MAX_TOTAL_MULTIMODAL_PARTS}件（長尺スクショ自動分割）`;
+                moodFilesLimitBadge.textContent = `送信パーツ: 0 / 最大30件（1件15MB・計25MBまで）`;
             }
 
             if (totalParts >= MAX_TOTAL_MULTIMODAL_PARTS) {
@@ -1965,7 +1989,9 @@ ${nationalLines.join('\n')}${localBlockText}`;
                     pill.appendChild(thumb);
                 } else {
                     const icon = document.createElement('span');
-                    icon.textContent = att.isText ? '📝' : '📄';
+                    if (att.mimeType && att.mimeType.startsWith('audio/')) icon.textContent = '🎵';
+                    else if (att.mimeType && att.mimeType.startsWith('video/')) icon.textContent = '🎬';
+                    else icon.textContent = att.isText ? '📝' : '📄';
                     pill.appendChild(icon);
                 }
 
@@ -2002,7 +2028,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
             });
         }
 
-        // 極端に縦長・横長な画像を適切な比率にぶった斬るCanvasスライサー
         function sliceLongImageIfNeeded(file) {
             return new Promise((resolve) => {
                 if (!file.type || !file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') {
@@ -2024,13 +2049,10 @@ ${nationalLines.join('\n')}${localBlockText}`;
                             return;
                         }
 
-                        // 縦長判定：高さが横幅の 2.2倍を超える場合はスクロールスクショとみなして分割
                         const VERTICAL_TRIGGER_RATIO = 2.2;
-                        // 1スライスあたりの目標高さ比率（幅の 1.65倍 ずつ切り出し、10%オーバーラップさせて文字切れを防止）
                         const TARGET_SLICE_RATIO = 1.65;
 
                         if (h / w <= VERTICAL_TRIGGER_RATIO) {
-                            // 通常比率の画像：長辺が極端に巨大(2400px超)なら読みやすさを保ちつつ適度にリサイズ
                             const MAX_DIM = 2200;
                             if (Math.max(w, h) <= MAX_DIM) {
                                 const commaIdx = dataUrl.indexOf(',');
@@ -2065,7 +2087,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
                             return;
                         }
 
-                        // 縦長スクロールスクリーンショットの分割処理
                         const sliceHeightPx = Math.max(400, Math.round(w * TARGET_SLICE_RATIO));
                         const overlapPx = Math.round(sliceHeightPx * 0.10);
                         const stepPx = Math.max(200, sliceHeightPx - overlapPx);
@@ -2075,12 +2096,10 @@ ${nationalLines.join('\n')}${localBlockText}`;
                         while (y < h) {
                             const remaining = h - y;
                             const currentSliceH = Math.min(sliceHeightPx, remaining);
-                            // 最後の切れ端が極端に薄い（sliceHeightPxの20%未満）場合は前のスライスに吸収済みとする
                             if (slices.length > 0 && remaining < sliceHeightPx * 0.2) {
                                 break;
                             }
 
-                            // 横幅が1400pxを超える超高解像度スクショは1400px幅に揃えて視認性と容量を両立
                             const targetW = Math.min(w, 1400);
                             const scale = targetW / w;
                             const targetH = Math.round(currentSliceH * scale);
@@ -2127,31 +2146,49 @@ ${nationalLines.join('\n')}${localBlockText}`;
             let addedPartsCount = 0;
             let slicedImageCount = 0;
             let skippedOverLimitCount = 0;
+            const oversizedFiles = [];
 
             for (const f of files) {
+                if (f.size > MAX_SINGLE_FILE_BYTES) {
+                    oversizedFiles.push(`${f.name} (${(f.size / (1024 * 1024)).toFixed(1)}MB)`);
+                    continue;
+                }
+                if (getCurrentMoodAttachmentsBytes() + f.size > MAX_TOTAL_ATTACH_BYTES) {
+                    oversizedFiles.push(`${f.name} (合計25MB上限超過)`);
+                    continue;
+                }
+
                 let itemsToAdd = [];
 
                 if (f.type && f.type.startsWith('image/')) {
                     const sliced = await sliceLongImageIfNeeded(f);
                     if (sliced && sliced.length > 0) {
-                        itemsToAdd = sliced;
+                        itemsToAdd = sliced.map(s => ({
+                            ...s,
+                            byteSize: Math.round((s.base64Data?.length || 0) * 0.75)
+                        }));
                         if (sliced.length > 1) slicedImageCount++;
                     }
                 }
 
                 if (itemsToAdd.length === 0) {
                     const parsed = await readFileUnified(f);
+                    const iconBadge = parsed.mimeType.startsWith('audio/')
+                        ? '音声ファイル'
+                        : (parsed.mimeType.startsWith('video/')
+                            ? '動画ファイル'
+                            : (parsed.isText ? 'テキスト資料' : ''));
                     itemsToAdd = [{
                         name: parsed.name,
                         mimeType: parsed.mimeType,
                         isText: parsed.isText,
                         textContent: parsed.textContent,
                         base64Data: parsed.base64Data,
-                        sliceBadge: parsed.isText ? 'テキスト資料' : ''
+                        byteSize: f.size || 0,
+                        sliceBadge: iconBadge
                     }];
                 }
 
-                // 切り出し後の増加枚数を含めて閾値（MAX_TOTAL_MULTIMODAL_PARTS）内かチェック
                 for (const item of itemsToAdd) {
                     if (!item.isText) {
                         const currentTotal = getTotalPendingMultimodalPartsCount();
@@ -2170,12 +2207,14 @@ ${nationalLines.join('\n')}${localBlockText}`;
                 refreshFinalPromptPreview(false, false);
             }
 
-            if (skippedOverLimitCount > 0) {
+            if (oversizedFiles.length > 0) {
+                showError(`ファイルサイズが大きすぎるため以下を除外しました（1ファイル最大15MB / 合計25MBまで）：\n・${oversizedFiles.join('\n・')}`);
+            } else if (skippedOverLimitCount > 0) {
                 showError(`1リクエストあたりの添付上限（最大 ${MAX_TOTAL_MULTIMODAL_PARTS} パーツ・分割後カウント含む）に達したため、超過した ${skippedOverLimitCount} パーツは追加を見送りました。`);
             } else if (slicedImageCount > 0) {
-                showToast(`✂️ 縦長スクショを自動分割し、計 ${addedPartsCount} パーツを追加しました（上限 ${MAX_TOTAL_MULTIMODAL_PARTS} 件内）`);
+                showToast(`✂️ 縦長スクショを自動分割し、計 ${addedPartsCount} パーツを追加しました`);
             } else if (addedPartsCount > 0) {
-                showToast(`📎 ${addedPartsCount} 件の資料・画像を追加しました`);
+                showToast(`📎 ${addedPartsCount} 件のファイルを追加しました`);
             }
         }
 
@@ -2191,7 +2230,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
             showToast("添付ファイルをすべて解除しました");
         });
 
-        // テキスト欄への画像クリップボード貼り付け（Ctrl+V / スマホペースト）にも対応
         moodInput.addEventListener('paste', async (e) => {
             const items = e.clipboardData?.items;
             if (!items) return;
@@ -2280,7 +2318,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
                     if (!att.isText && att.base64Data) {
                         attachmentLabels.push(`${roleLabel} / ${slotObj.fileName} -> ${att.name} (${att.mimeType})`);
                         attachmentParts.push({
-                            text: `【参照添付資料（${roleLabel} / ${slotObj.fileName} / ファイル名: ${att.name}）】以下の画像・資料に描かれたキャラクターの外見・雰囲気・設定もスクリプト生成に反映してください。`
+                            text: `【参照添付資料（${roleLabel} / ${slotObj.fileName} / ファイル名: ${att.name}）】以下の画像・音声・資料に含まれるキャラクターの外見・声質・雰囲気・設定もスクリプト生成に反映してください。`
                         });
                         attachmentParts.push({
                             inline_data: {
@@ -2395,7 +2433,6 @@ ${subContRule}
                 collectAttachmentParts(charStore.reporter, `現場リポーター枠(${rLabel})`);
             }
 
-            // 「今日の気分・気になるトピック」欄に添付された画像・PDF・テキスト資料を収集
             const moodTextAttachments = [];
             moodAttachments.forEach(att => {
                 if (att.isText) {
@@ -2404,7 +2441,7 @@ ${subContRule}
                     const sliceInfo = att.sliceBadge ? ` [${att.sliceBadge}]` : '';
                     attachmentLabels.push(`トピック指定添付 -> ${att.name}${sliceInfo} (${att.mimeType})`);
                     attachmentParts.push({
-                        text: `【今回のトピック指定資料（ファイル名: ${att.name}${sliceInfo}）】ユーザーがこの資料・画像の内容を題材として取り上げてほしいと添付しました。書かれている記事・画像・内容を読み取り、トピックや会話の中に自然に盛り込んでください。`
+                        text: `【今回のトピック指定資料（ファイル名: ${att.name}${sliceInfo}）】ユーザーがこの資料・画像・音声の内容を題材として取り上げてほしいと添付しました。書かれている記事・画像・音声内容を読み取り、トピックや会話の中に自然に盛り込んでください。`
                     });
                     attachmentParts.push({
                         inline_data: {
@@ -2456,7 +2493,7 @@ ${subContRule}
             let moodText = activeMood
                 ? `今回のユーザーからの気分・リクエスト：「${activeMood}」`
                 : (hasBinaryMoodAtt || moodTextAttachments.length > 0
-                    ? '今回の気分リクエスト：添付された画像・PDF・資料の内容をテーマに取り上げて展開すること'
+                    ? '今回の気分リクエスト：添付された画像・音声・PDF・資料の内容をテーマに取り上げて展開すること'
                     : '今回の気分リクエスト：特になし（おまかせ）');
 
             if (moodTextAttachments.length > 0) {
@@ -2637,7 +2674,7 @@ ${likedSummary}
         });
 
         // ==========================================
-        // 汎用ファイル読み込み（テキスト＆バイナリ/画像/PDF対応）
+        // 汎用ファイル読み込み（テキスト＆バイナリ/画像/音声/PDF対応）
         // ==========================================
         function isTextLikeFile(file) {
             const nameLower = (file.name || '').toLowerCase();
@@ -2666,7 +2703,7 @@ ${likedSummary}
                         const dataUrl = reader.result;
                         const commaIdx = dataUrl.indexOf(',');
                         const base64Data = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
-                        const mimeType = file.type || 'application/octet-stream';
+                        const mimeType = resolveMimeTypeWithFallback(file);
                         resolve({
                             name: file.name,
                             mimeType,
@@ -2682,7 +2719,20 @@ ${likedSummary}
         }
 
         async function buildSlotFromUploadedFiles(files, prevSlot = null) {
-            const parsedFiles = await Promise.all(Array.from(files).map(f => readFileUnified(f)));
+            const validFiles = [];
+            const rejectedNames = [];
+            for (const f of Array.from(files)) {
+                if (f.size > MAX_SINGLE_FILE_BYTES) {
+                    rejectedNames.push(`${f.name} (${(f.size / (1024 * 1024)).toFixed(1)}MB)`);
+                } else {
+                    validFiles.push(f);
+                }
+            }
+            if (rejectedNames.length > 0) {
+                showError(`1ファイル上限（15MB）を超えているため以下を除外しました：\n・${rejectedNames.join('\n・')}`);
+            }
+
+            const parsedFiles = await Promise.all(validFiles.map(f => readFileUnified(f)));
             const textParts = [];
             const attachments = [];
 
@@ -2704,9 +2754,11 @@ ${likedSummary}
             });
 
             const combinedText = textParts.join('\n\n');
-            const displayTitle = parsedFiles.length === 1
-                ? parsedFiles[0].name
-                : `${parsedFiles[0].name} ほか${parsedFiles.length - 1}件`;
+            const displayTitle = parsedFiles.length === 0
+                ? (prevSlot?.fileName || '')
+                : (parsedFiles.length === 1
+                    ? parsedFiles[0].name
+                    : `${parsedFiles[0].name} ほか${parsedFiles.length - 1}件`);
 
             return {
                 fileName: displayTitle,
@@ -2877,6 +2929,10 @@ ${likedSummary}
             let lastIdx = -1;
 
             for (const file of files) {
+                if (file.size > MAX_SINGLE_FILE_BYTES) {
+                    showError(`「${file.name}」は15MBを超えているためスキップしました。`);
+                    continue;
+                }
                 const newSlot = await buildSlotFromUploadedFiles([file], null);
                 const existingIdx = charStore.subChars.findIndex(c => c.fileName === file.name);
                 if (existingIdx !== -1) {
@@ -3077,7 +3133,6 @@ ${likedSummary}
                 controlsRow.appendChild(casterControlWrap);
                 card.appendChild(controlsRow);
 
-                // キャラごとの「TV視聴時のキャスター追加設定（昼担当用 / 夜担当用）」入力セクション
                 const hasExtraCaster = Boolean((slotObj.casterExtraDay || '').trim() || (slotObj.casterExtraNight || '').trim());
                 const extraCasterDetails = document.createElement('details');
                 extraCasterDetails.className = 'bg-purple-50/40 dark:bg-purple-950/15 rounded border border-purple-200/80 dark:border-purple-900/40 px-2.5 py-1.5';
@@ -3184,7 +3239,7 @@ ${likedSummary}
 
             const attachHint = document.createElement('span');
             attachHint.className = 'text-[11px] text-gray-500 dark:text-gray-400';
-            attachHint.textContent = '📎 キャラクターイラスト画像・追加設定ファイル（複数＆全形式OK）';
+            attachHint.textContent = '📎 キャラクターイラスト・WAV音声・追加設定ファイル（全形式OK・15MBまで）';
 
             const addAttachLabel = document.createElement('label');
             addAttachLabel.className = 'cursor-pointer text-[11px] bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-1 rounded font-medium ios-btn';
@@ -3198,7 +3253,12 @@ ${likedSummary}
                 const files = Array.from(e.target.files);
                 if (files.length === 0) return;
 
+                let added = 0;
                 for (const f of files) {
+                    if (f.size > MAX_SINGLE_FILE_BYTES) {
+                        showError(`「${f.name}」は15MBを超えているため追加できませんでした。`);
+                        continue;
+                    }
                     const parsed = await readFileUnified(f);
                     if (parsed.isText) {
                         const prefix = slotObj.currentContent.trim() ? '\n\n' : '';
@@ -3211,11 +3271,12 @@ ${likedSummary}
                             isText: false
                         });
                     }
+                    added++;
                 }
                 addAttachInput.value = '';
                 renderAllCharacterSlots(true);
                 saveAllConfigs(false);
-                showToast(`${files.length}件の参照ファイルを追加しました`);
+                if (added > 0) showToast(`${added}件の参照ファイルを追加しました`);
             };
 
             addAttachLabel.appendChild(addAttachInput);
@@ -3239,7 +3300,7 @@ ${likedSummary}
                         pill.appendChild(thumb);
                     } else {
                         const fileIcon = document.createElement('span');
-                        fileIcon.textContent = '📄';
+                        fileIcon.textContent = (att.mimeType && att.mimeType.startsWith('audio/')) ? '🎵' : '📄';
                         pill.appendChild(fileIcon);
                     }
 
@@ -3494,7 +3555,7 @@ ${likedSummary}
         });
 
         // ==========================================
-        // Gemini モデル一覧取得 & 指数バックオフ付きAPIリクエスト共通基盤
+        // Gemini モデル一覧取得 & 通信エラー時のみリトライ（HTTPエラーは即表示）
         // ==========================================
         async function fetchAndPopulateModels(apiKey, silent = false) {
             if (!apiKey) {
@@ -3580,16 +3641,6 @@ ${likedSummary}
             return preferred.name;
         }
 
-        function isRetryableHttpStatus(status, errMessage = '') {
-            if ([408, 429, 500, 502, 503, 504].includes(status)) {
-                if (status === 429 && isGoogleSearchEnabled && /search|grounding/i.test(errMessage)) {
-                    return false;
-                }
-                return true;
-            }
-            return false;
-        }
-
         function waitWithCountdown(waitMs, attempt, maxRetries, reasonLabel, externalSignal, onStatusUpdate) {
             return new Promise((resolve, reject) => {
                 const start = Date.now();
@@ -3669,21 +3720,9 @@ ${likedSummary}
                         return { data: json, attemptsUsed: attempt + 1 };
                     }
 
+                    // HTTPエラーレスポンス（400/429/500/503等）が返った場合はリトライせず即表示
                     const errJson = await response.json().catch(() => ({}));
                     const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
-
-                    if (attempt < maxRetries && isRetryableHttpStatus(response.status, rawMsg)) {
-                        attempt++;
-                        const retryAfterSec = Number(response.headers.get('Retry-After'));
-                        const jitterMs = Math.floor(Math.random() * 600);
-                        const waitMs = (!Number.isNaN(retryAfterSec) && retryAfterSec > 0 && retryAfterSec <= 20)
-                            ? retryAfterSec * 1000
-                            : (baseDelayMs * Math.pow(2, attempt - 1)) + jitterMs;
-
-                        await waitWithCountdown(waitMs, attempt, maxRetries, `HTTP ${response.status}`, externalSignal, onStatusUpdate);
-                        continue;
-                    }
-
                     const finalErr = new Error(rawMsg);
                     finalErr.httpStatus = response.status;
                     finalErr.attemptsUsed = attempt + 1;
@@ -3692,6 +3731,10 @@ ${likedSummary}
                 } catch (err) {
                     clearTimeout(attemptTimer);
                     if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+
+                    if (err.httpStatus) {
+                        throw err;
+                    }
 
                     if (externalSignal && externalSignal.aborted) {
                         const abortErr = new Error('全体タイムアウトに達しました');
@@ -3704,7 +3747,7 @@ ${likedSummary}
                         attempt++;
                         const jitterMs = Math.floor(Math.random() * 600);
                         const waitMs = (baseDelayMs * Math.pow(2, attempt - 1)) + jitterMs;
-                        const reasonLabel = timedOutThisAttempt ? '応答遅延タイムアウト' : '通信エラー';
+                        const reasonLabel = timedOutThisAttempt ? '応答遅延タイムアウト' : '接続エラー';
                         await waitWithCountdown(waitMs, attempt, maxRetries, reasonLabel, externalSignal, onStatusUpdate);
                         continue;
                     }
@@ -3788,13 +3831,13 @@ ${likedSummary}
                 const status = err.httpStatus;
                 if (err.name === 'AbortError' || err.name === 'TimeoutError') {
                     const modelLabel = resolvedModelName ? ` [${resolvedModelName}]` : '';
-                    setPingStatus('error', `❌ タイムアウト (40秒経過・リトライ上限)${modelLabel}\nサーバーが混雑しているか、エンドポイントからの応答が返ってきませんでした。別のモデルを選択してお試しください。`);
+                    setPingStatus('error', `❌ タイムアウト (40秒経過)${modelLabel}\nサーバーからの応答が返ってきませんでした。別のモデルを選択してお試しください。`);
                 } else if (status) {
                     let statusHint = `エラー (${status})`;
-                    if (status === 503) statusHint = '503 高負荷・混雑中（リトライ後も復旧せず）';
+                    if (status === 503) statusHint = '503 高負荷・混雑中';
                     else if (status === 429) statusHint = isGoogleSearchEnabled ? '429 レート制限・検索枠上限（検索OFFで再確認可）' : '429 レート制限・枠上限';
                     else if (status === 404) statusHint = '404 モデル未対応・廃止';
-                    else if (status === 400 || status === 403) statusHint = `${status} 認証/権限エラー`;
+                    else if (status === 400 || status === 403) statusHint = `${status} 認証/権限/リクエストエラー`;
                     const elapsedMs = Math.round(performance.now() - startTime);
                     setPingStatus('error', `❌ ${statusHint} [${resolvedModelName}] (${elapsedMs}ms)\n${err.message}`);
                 } else {
@@ -3806,7 +3849,7 @@ ${likedSummary}
                 pingModelBtn.disabled = false;
                 pingModelBtn.classList.remove('opacity-70', 'cursor-not-allowed');
                 pingBtnIcon.textContent = '⚡';
-                pingBtnText.textContent = '選択中のエンドポイントに疎通確認（自動リトライ付）';
+                pingBtnText.textContent = '選択中のエンドポイントに疎通確認';
             }
         }
 
@@ -4067,7 +4110,7 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 1: 選択中1キャラクター枠でGemini生成（指数バックオフリトライ＆パーツ閾値チェック対応）
+        // Step 1: 選択中1キャラクター枠でGemini生成（HTTPエラーは即表示・通信エラーのみリトライ）
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -4217,7 +4260,7 @@ ${likedSummary}
                     if (status) {
                         const hint = (status === 429 && isGoogleSearchEnabled)
                             ? '\n\n※Google検索グラウンディングがONになっています。無料枠キーの場合は「🌐 検索: OFF」に切り替えると解決します。'
-                            : (status === 503 ? '\n\n※サーバー混雑のため自動リトライ（計4回）を行いましたが解消しませんでした。少し時間を置くか別モデルをお試しください。' : '');
+                            : (status === 400 ? '\n\n※選択中のモデルが添付ファイル形式（音声等）に非対応か、リクエスト形式に問題がある可能性があります。' : '');
                         throw new Error(`APIエラー (${status}):\n${apiErr.message}${hint}`);
                     }
                     throw apiErr;
@@ -4259,7 +4302,7 @@ ${likedSummary}
                 }));
 
                 targetSession.usedModel = attemptsUsed > 1
-                    ? `${actualModel} (リトライ${attemptsUsed - 1}回で成功)`
+                    ? `${actualModel} (再接続${attemptsUsed - 1}回で成功)`
                     : actualModel;
                 if (actuallySearched) {
                     targetSession.searchBadgeLabel = '🌐 Web検索参照済';
@@ -4277,7 +4320,7 @@ ${likedSummary}
                 if (currentSessionId === targetSession.id) {
                     renderTopics(targetSession);
                     if (attemptsUsed > 1) {
-                        showToast(`混雑を突破し、${attemptsUsed}回目の試行で生成に成功しました！`);
+                        showToast(`通信再試行を経て、${attemptsUsed}回目の試行で生成に成功しました！`);
                     }
                 }
                 saveSessionsToStorage();
@@ -4295,7 +4338,7 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 2: 後付け日英対訳生成（指数バックオフリトライ対応）
+        // Step 2: 後付け日英対訳生成（HTTPエラーは即表示）
         // ==========================================
         async function translateSingleTopic(topicId) {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
