@@ -104,7 +104,7 @@
                     <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all flex flex-col">
                         <textarea id="moodInput" rows="2" class="w-full p-3.5 text-[15px] leading-relaxed outline-none resize-none bg-transparent dark:text-white" placeholder="例：最近話題のAIニュースを混ぜてほしい、添付した音声やスクショの内容について語ってほしい、など"></textarea>
 
-                        <!-- ★ 気になるトピック用のマルチモーダル添付バー（WAV含む全形式OK・サイズ制限＆スクショ自動分割対応） -->
+                        <!-- 気になるトピック用のマルチモーダル添付バー（WAV含む全形式OK・サイズ制限＆スクショ自動分割対応） -->
                         <div class="px-3 py-2 bg-gray-50/90 dark:bg-[#161618] border-t border-gray-100 dark:border-gray-800 flex flex-col gap-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-1.5">
@@ -534,13 +534,13 @@
                                 </div>
 
                                 <div class="flex flex-col gap-1">
-                                    <label for="finalSystemPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">System Instruction（システム指示・キャラ設定・埋め込みコマンド結合全文）</label>
-                                    <textarea id="finalSystemPromptPreview" rows="8" class="w-full p-2.5 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200" placeholder="「🔄 最新状態でプレビュー生成」を押すと、元テキスト→埋め込みコマンドの順で結合された最終プロンプトがここに表示されます。直接編集も可能です。"></textarea>
+                                    <label for="finalSystemPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">System Instruction（システム指示・キャラ設定・基本プロファイル結合全文）</label>
+                                    <textarea id="finalSystemPromptPreview" rows="8" class="w-full p-2.5 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200" placeholder="「🔄 最新状態でプレビュー生成」を押すと、キャラ設定・基本プロファイルが結合されたプロンプトが表示されます。"></textarea>
                                 </div>
 
                                 <div class="flex flex-col gap-1">
-                                    <label for="finalUserPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">User Prompt（リクエストトリガー文 ＋ 添付画像/資料リスト）</label>
-                                    <textarea id="finalUserPromptPreview" rows="2" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
+                                    <label for="finalUserPromptPreview" class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">User Prompt（添付ファイル群の直後に配置される「今日の気分・気になるトピック」＋ 実行トリガー文）</label>
+                                    <textarea id="finalUserPromptPreview" rows="3" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     <div id="finalAttachmentsSummary" class="text-[11px] text-indigo-600 dark:text-indigo-400"></div>
                                 </div>
                             </div>
@@ -615,7 +615,7 @@
             <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
                 別の端末で「<strong>📋 構成をコピー</strong>」して取得したJSONテキストを下の欄に貼り付けて「取り込みを実行」を押してください。現在のキャラクター設定・登録済み地域・コマンド・プロファイルが復元されます。
             </p>
-            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":18,"charStore":{...}}'></textarea>
+            <textarea id="pasteImportTextarea" rows="7" class="w-full p-2.5 text-[12px] font-mono bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder='{"version":19,"charStore":{...}}'></textarea>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
                 <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
@@ -1594,8 +1594,7 @@
 
             updateIndicators();
             if (showToastMsg) showToast("設定と埋め込みコマンドを保存しました");
-        }
-        function updateIndicators() {
+        }function updateIndicators() {
             const selected = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'auto';
             activeModelIndicator.textContent = selected === 'auto' ? '🪄 モデル: 自動' : `🪄 ${selected.replace('models/', '')}`;
 
@@ -2248,6 +2247,11 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
         // ==========================================
         // 最終送信プロンプト組み立てビルダー
+        // 送信順：
+        //   1. systemInstruction: キャラ設定・ルール・基本プロファイル
+        //   2. contents[0].parts 冒頭: 添付ファイル群 (inline_data)
+        //   3. contents[0].parts 中盤: 今日の気分・気になるトピック
+        //   4. contents[0].parts 末尾: 締めの実行トリガー文
         // ==========================================
         function getCasterDirectiveText(casterMode, hasCasterFile, hasReporterFile = false, extraCasterSettingText = '', shiftLabel = '', currentDateContext = '') {
             const normalizedMode = normalizeCasterMode(casterMode);
@@ -2441,7 +2445,7 @@ ${subContRule}
                     const sliceInfo = att.sliceBadge ? ` [${att.sliceBadge}]` : '';
                     attachmentLabels.push(`トピック指定添付 -> ${att.name}${sliceInfo} (${att.mimeType})`);
                     attachmentParts.push({
-                        text: `【今回のトピック指定資料（ファイル名: ${att.name}${sliceInfo}）】ユーザーがこの資料・画像・音声の内容を題材として取り上げてほしいと添付しました。書かれている記事・画像・音声内容を読み取り、トピックや会話の中に自然に盛り込んでください。`
+                        text: `【今回のトピック指定資料（ファイル名: ${att.name}${sliceInfo}）】ユーザーがこの資料・画像・音声の内容を題材として取り上げてほしいと添付しました。書かれている記事・画像・音声内容を読み取り、直後に続くユーザーからのトピック指示に沿って会話の中に自然に盛り込んでください。`
                     });
                     attachmentParts.push({
                         inline_data: {
@@ -2488,18 +2492,6 @@ ${subContRule}
                 ? likedTopics.slice(-15).map(t => `- ${t.title}: ${t.summary}`).join('\n')
                 : '（まだ蓄積なし）';
 
-            const activeMood = moodOverride !== null ? moodOverride : moodInput.value.trim();
-            const hasBinaryMoodAtt = moodAttachments.some(a => !a.isText && a.base64Data);
-            let moodText = activeMood
-                ? `今回のユーザーからの気分・リクエスト：「${activeMood}」`
-                : (hasBinaryMoodAtt || moodTextAttachments.length > 0
-                    ? '今回の気分リクエスト：添付された画像・音声・PDF・資料の内容をテーマに取り上げて展開すること'
-                    : '今回の気分リクエスト：特になし（おまかせ）');
-
-            if (moodTextAttachments.length > 0) {
-                moodText += `\n\n${moodTextAttachments.join('\n\n')}`;
-            }
-
             const currentAge = userAgeInput.value.trim();
             const currentGender = userGenderInput.value.trim();
             const currentInterests = userInterestsInput.value.trim();
@@ -2508,13 +2500,13 @@ ${subContRule}
                 ? `\n・天気予報用基準地域（大体の住所）: ${casterWeatherLocation || '未指定（日本全国区）'}`
                 : '';
 
+            // 1. System Instruction 側：キャラクター設定・ルール・基本プロファイルまでを格納
             const profileBlock = `=== 【ユーザープロファイル情報】 ===
 ・年齢層: ${currentAge || '未指定'}
 ・性別: ${currentGender || '未指定'}${weatherProfileLine}
 ・興味・関心・背景: ${currentInterests || '未指定'}
 ・過去の「👍もっと見たい」トピック履歴:
-${likedSummary}
-・${moodText}`;
+${likedSummary}`;
 
             let baseTemplate = embeddedCommands.globalBase;
             if (!localTimeBlock) {
@@ -2533,7 +2525,23 @@ ${likedSummary}
                 .replace(/\{\{PROFILE_BLOCK\}\}/g, profileBlock)
                 .replace(/\{\{SLOT_INSTRUCTIONS\}\}/g, slotInstructions.join('\n'));
 
-            const defaultUserPrompt = `指定されたキャラクターのスクリプト（全 ${totalSlots} 件）を、上記の個別実行コマンドおよび添付資料に従ってJSON配列として生成してください。`;
+            // 3. 添付ファイル群 (inline_data) の直後に配置する「今日の気分・気になるトピック」指示文
+            const activeMood = moodOverride !== null ? moodOverride : moodInput.value.trim();
+            const hasBinaryMoodAtt = moodAttachments.some(a => !a.isText && a.base64Data);
+            let moodSectionText = activeMood
+                ? `=== 【今回のユーザーからの今日の気分・気になるトピック（最優先テーマ指示）】 ===\n「${activeMood}」`
+                : (hasBinaryMoodAtt || moodTextAttachments.length > 0
+                    ? `=== 【今回のユーザーからの今日の気分・気になるトピック】 ===\n上記で添付された画像・音声・PDF・資料の内容を題材として取り上げて展開してください。`
+                    : `=== 【今回のユーザーからの今日の気分・気になるトピック】 ===\n特になし（おまかせ）`);
+
+            if (moodTextAttachments.length > 0) {
+                moodSectionText += `\n\n${moodTextAttachments.join('\n\n')}`;
+            }
+
+            // 4. 締めの実行トリガー文
+            const triggerLine = `指定されたキャラクターのスクリプト（全 ${totalSlots} 件）を、上記の個別実行コマンド・添付資料・今日の気分リクエストに従ってJSON配列として生成してください。`;
+
+            const defaultUserPrompt = `${moodSectionText}\n\n${triggerLine}`;
 
             return {
                 totalSlots,
@@ -3385,7 +3393,7 @@ ${likedSummary}
         function buildFullConfigurationSnapshot() {
             saveAllConfigs(false);
             return {
-                version: 18,
+                version: 19,
                 app: 'CharacterTopicLounge',
                 exportedAt: new Date().toISOString(),
                 isGoogleSearchEnabled,
@@ -4110,7 +4118,9 @@ ${likedSummary}
         }
 
         // ==========================================
-        // Step 1: 選択中1キャラクター枠でGemini生成（HTTPエラーは即表示・通信エラーのみリトライ）
+        // Step 1: 選択中1キャラクター枠でGemini生成
+        // 送信順序：systemInstruction（キャラ設定・基本プロファイル）
+        //        → contents[0].parts: 添付ファイル群 → 今日の気分・気になるトピック → 実行トリガー文
         // ==========================================
         async function generateLoungeTopics() {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -4187,6 +4197,7 @@ ${likedSummary}
                 const modelName = await resolveTargetModel(apiKey);
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${apiKey}`;
 
+                // 添付ファイル群（inline_data）の後に「今日の気分・気になるトピック＋実行トリガー文」を配置
                 const userContentParts = [
                     ...built.attachmentParts,
                     { text: finalUserText }
@@ -4821,3 +4832,5 @@ CRITICAL RULES:
     </script>
 </body>
 </html>
+
+        
