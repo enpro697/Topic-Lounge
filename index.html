@@ -64,6 +64,9 @@
             opacity: 0.97;
             overflow: visible;
         }
+        #word-picker-popup.hidden {
+            display: none !important;
+        }
         .dark #word-picker-popup {
             background: #1C1C1E;
             color: #F3F4F6;
@@ -5793,13 +5796,16 @@ CRITICAL RULES:
                 }
             });
 
-            // 画面上のテキスト範囲選択を自動検知してポップアップ入力欄へ反映
-            document.addEventListener('selectionchange', () => {
-                if (wordPickerState.isWildcardMode) return;
-                const sel = window.getSelection();
-                if (!sel) return;
+          // 画面上のテキスト範囲選択を自動検知してポップアップ入力欄へ反映
+            const syncSelectionToWpInput = () => {
+                if (!wordPickerState.isWordSelectMode || wordPickerState.isWildcardMode) return;
+                // 入力欄そのものを直接編集中（フォーカス中）のときだけ上書きしない
+                if (document.activeElement === wpInput) return;
 
-                if (document.activeElement && wpPopup && wpPopup.contains(document.activeElement)) return;
+                const sel = window.getSelection();
+                if (!sel || sel.isCollapsed) return;
+
+                // ポップアップ内部のテキスト選択は無視する
                 if (wpPopup && ((sel.anchorNode && wpPopup.contains(sel.anchorNode)) || (sel.focusNode && wpPopup.contains(sel.focusNode)))) {
                     return;
                 }
@@ -5809,12 +5815,16 @@ CRITICAL RULES:
                     const normalized = text.replace(/\s+/g, ' ').trim();
                     wordPickerState.cachedSelection = normalized;
                     wordPickerState.cachedSelectionTime = Date.now();
-                    if (wordPickerState.isWordSelectMode && wpInput) {
+                    if (wpInput) {
                         wpInput.value = normalized;
                         autoResizeWpTextarea(wpInput, 28, 120);
                     }
                 }
-            });
+            };
+
+            document.addEventListener('selectionchange', syncSelectionToWpInput);
+            document.addEventListener('mouseup', () => setTimeout(syncSelectionToWpInput, 10));
+            document.addEventListener('touchend', () => setTimeout(syncSelectionToWpInput, 50), { passive: true });
 
             // 別タブ（eitangoapp等）で vocab_saved_words が変更されたときに即時同期
             window.addEventListener('storage', (e) => {
@@ -5831,7 +5841,6 @@ CRITICAL RULES:
             const targetRadio = document.querySelector(`input[name="word-select-mode"][value="${savedMode ? 'on' : 'off'}"]`);
             if (targetRadio) targetRadio.checked = true;
             setWordSelectMode(savedMode, false);
-        }
 
         // ==========================================
         // イベントリスナー＆ユーティリティ
