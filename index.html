@@ -5357,43 +5357,7 @@ CRITICAL RULES:
                 if (!isDragging) return;
                 const t = e.touches[0];
                 moveDrag(t.clientX, t.clientY);
-            }, { passive: true });
-            document.addEventListener('touchend', endDrag);
-        }
-////
-            const moveDrag = (clientX, clientY) => {
-                if (!isDragging) return;
-                const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
-                const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 4);
-                const newX = Math.min(Math.max(4, clientX - offsetX), maxX);
-                const newY = Math.min(Math.max(4, clientY - offsetY), maxY);
-                wpPopup.style.left = `${newX}px`;
-                wpPopup.style.top = `${newY}px`;
-            };
-
-            const endDrag = () => {
-                if (!isDragging) return;
-                isDragging = false;
-                const rect = wpPopup.getBoundingClientRect();
-                localStorage.setItem(STORAGE_KEYS.WORD_PICKER_POS, JSON.stringify({ x: rect.left, y: rect.top }));
-            };
-
-            wpHandle.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                startDrag(e.clientX, e.clientY);
-            });
-            document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
-            document.addEventListener('mouseup', endDrag);
-
-            wpHandle.addEventListener('touchstart', (e) => {
-                const t = e.touches[0];
-                startDrag(t.clientX, t.clientY);
-            }, { passive: true });
-            document.addEventListener('touchmove', (e) => {
-                if (!isDragging) return;
-                const t = e.touches[0];
-                moveDrag(t.clientX, t.clientY);
-            }, { passive: true });
+            }, { passive: true });         
             document.addEventListener('touchend', endDrag);
         }
 
