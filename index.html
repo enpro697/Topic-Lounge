@@ -268,7 +268,8 @@
             vertical-align: text-bottom;
             overflow: visible;
         }
-        .wc-handle {
+
+       .wc-handle {
             position: absolute;
             top: 0;
             left: 0;
@@ -282,7 +283,7 @@
             flex-direction: column;
             align-items: center;
             pointer-events: auto;
-            transition: transform 0.15s ease;
+            transition: transform 0.12s ease;
         }
         .wc-handle-line {
             width: 2.5px;
@@ -311,30 +312,45 @@
             background-color: #0D47A1;
         }
 
-        /* 近接時のL字逃げ変形（左＝紫：左外へL字 / 右＝水色：右外へ逆L字） */
+        /* 近接時のL字逃げ変形（青系で統一） */
         .wc-handle-svg {
             position: absolute;
-            top: 0;
             overflow: visible;
             pointer-events: none;
         }
+        /* 通常・1行で接近時：左つまみは左下へL字 */
         .wc-handle.near-left {
             width: 44px;
             height: 54px;
+            top: 0;
             transform: translateX(-34px);
         }
         .wc-handle.near-left .wc-handle-svg {
+            top: 0;
             right: 10px;
         }
+        /* 2行以上または極限接近時：左つまみを「上側」からつまめる逆さL字へ逃がす */
+        .wc-handle.near-left-top {
+            width: 44px;
+            height: 44px;
+            top: -32px;
+            transform: translateX(-34px);
+        }
+        .wc-handle.near-left-top .wc-handle-svg {
+            top: 0;
+            right: 10px;
+        }
+        /* 右つまみは右下へ逆L字 */
         .wc-handle.near-right {
             width: 44px;
             height: 54px;
+            top: 0;
             transform: translateX(-10px);
         }
         .wc-handle.near-right .wc-handle-svg {
+            top: 0;
             left: 10px;
         }
-
         /* 保存済み単語一覧パネル */
         #word-picker-list-panel {
             display: flex;
@@ -5469,37 +5485,44 @@ CRITICAL RULES:
                 }
             }
         }
-
 function renderWildcardSelector() {
             const text = wordPickerState.wcText;
             const start = Math.min(wordPickerState.wcStart, wordPickerState.wcEnd);
             const end = Math.max(wordPickerState.wcStart, wordPickerState.wcEnd);
             wcTextDisplay.innerHTML = '';
 
-            const makeHandle = (type, isNear) => {
+            const makeHandle = (type, nearMode) => {
+                // nearMode: 'none' | 'left_bottom' | 'left_top' | 'right_bottom'
                 const isActive = (wordPickerState.wcActiveHandle === type);
                 const h = document.createElement('div');
                 let cls = 'wc-handle';
-                if (isNear) {
-                    cls += (type === 'start') ? ' near-left' : ' near-right';
-                }
+                if (nearMode === 'left_bottom') cls += ' near-left';
+                else if (nearMode === 'left_top') cls += ' near-left-top';
+                else if (nearMode === 'right_bottom') cls += ' near-right';
                 if (isActive) cls += ' active';
                 h.className = cls;
                 h.dataset.handle = type;
 
-                if (!isNear) {
+                const strokeColor = isActive ? '#0D47A1' : '#1976D2';
+
+                if (nearMode === 'none') {
                     h.innerHTML = '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
+                } else if (type === 'start' && nearMode === 'left_top') {
+                    // 2行以上・極限接近時：上からつまめる形状（丸ノブが上、縦棒が下へ伸びて左へ折れる）
+                    h.innerHTML = `
+                        <svg class="wc-handle-svg" width="34" height="46" viewBox="-28 0 34 46">
+                            <circle cx="-17" cy="10" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
+                            <path d="M -17 18.5 L -17 32 L 0 32 L 0 44" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>`;
                 } else if (type === 'start') {
-                    // 近接時の左つまみ：縦棒から左へL字に折れて丸ノブ（紫系）
-                    const strokeColor = isActive ? '#3B0764' : '#581C87';
+                    // 1行で接近時：下側へL字（青系）
                     h.innerHTML = `
                         <svg class="wc-handle-svg" width="32" height="50" viewBox="-26 0 32 50">
                             <path d="M 0 0 L 0 36 L -14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle cx="-17" cy="36" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
                         </svg>`;
                 } else {
-                    // 近接時の右つまみ：縦棒から右へ逆L字に折れて丸ノブ（水色・青系）
-                    const strokeColor = isActive ? '#0369A1' : '#0284C7';
+                    // 右つまみ：右下へ逆L字（青系）
                     h.innerHTML = `
                         <svg class="wc-handle-svg" width="32" height="50" viewBox="-6 0 32 50">
                             <path d="M 0 0 L 0 36 L 14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -5540,7 +5563,6 @@ function renderWildcardSelector() {
                 return h;
             };
 
-            // まず文字と境界スパンを配置して実際のピクセル距離を測定する
             const boundaryEls = [];
             for (let i = 0; i <= text.length; i++) {
                 const b = document.createElement('span');
@@ -5557,20 +5579,45 @@ function renderWildcardSelector() {
                 }
             }
 
-            let isNear = false;
+            let isMultiLineText = false;
+            if (boundaryEls.length >= 2) {
+                const firstRect = boundaryEls[0].getBoundingClientRect();
+                const lastRect = boundaryEls[boundaryEls.length - 1].getBoundingClientRect();
+                if (Math.abs(lastRect.top - firstRect.top) >= 14) {
+                    isMultiLineText = true;
+                }
+            }
+
+            let startNearMode = 'none';
+            let endNearMode = 'none';
+
             if (boundaryEls[start] && boundaryEls[end]) {
                 const rStart = boundaryEls[start].getBoundingClientRect();
                 const rEnd = boundaryEls[end].getBoundingClientRect();
                 const sameLine = Math.abs(rStart.top - rEnd.top) < 10;
                 const distPx = Math.abs(rEnd.left - rStart.left);
-                // 同じ行で左右の距離が 36px 未満のときはL字逃げ変形を発動
+
                 if (sameLine && distPx < 36) {
-                    isNear = true;
+                    endNearMode = 'right_bottom';
+                    // 2行以上になるケース、または 20px 未満の極限接近時は左つまみを「上側」からつまめる形へ
+                    startNearMode = (isMultiLineText || distPx < 20) ? 'left_top' : 'left_bottom';
                 }
             }
 
-            if (boundaryEls[start]) boundaryEls[start].appendChild(makeHandle('start', isNear));
-            if (boundaryEls[end]) boundaryEls[end].appendChild(makeHandle('end', isNear));
+            if (boundaryEls[start]) boundaryEls[start].appendChild(makeHandle('start', startNearMode));
+            if (boundaryEls[end]) boundaryEls[end].appendChild(makeHandle('end', endNearMode));
+        }
+
+        function syncWpHandleSideWithScreen() {
+            if (!wpPopup || !wpHandle) return;
+            const topRow = wpPopup.querySelector('.wp-top-row');
+            if (!topRow) return;
+            const rect = wpPopup.getBoundingClientRect();
+            if (rect.left <= 56) {
+                if (topRow.lastElementChild !== wpHandle) topRow.appendChild(wpHandle);
+            } else {
+                if (topRow.firstElementChild !== wpHandle) topRow.insertBefore(wpHandle, topRow.firstElementChild);
+            }
         }
 
         function captureCurrentSelectionForWp() {
