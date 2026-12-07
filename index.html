@@ -5460,7 +5460,7 @@ CRITICAL RULES:
             showToast('選択範囲を * に更新しました');
         }
 
-        function updateWildcardRangeFromPoint(clientX, clientY) {
+      function updateWildcardRangeFromPoint(clientX, clientY) {
             if (!wordPickerState.isWildcardMode || !wordPickerState.wcActiveHandle) return;
             const boundaries = wcTextDisplay.querySelectorAll('.wc-boundary');
             if (!boundaries.length) return;
@@ -5470,11 +5470,19 @@ CRITICAL RULES:
 
             boundaries.forEach((b) => {
                 const rect = b.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) return;
+
                 const bx = rect.left;
                 const by = rect.top + rect.height / 2;
                 const dy = Math.abs(clientY - by);
                 const dx = Math.abs(clientX - bx);
-                const score = (dy > rect.height * 0.85 ? dy * 12 : dy * 0.5) + dx;
+
+                // 上下の段へ動かしたときに別の行の境界へしっかり移れるよう、
+                // 同じ行(dyが小さい)を優先しつつ、別行へ指を動かしたらその行の文字が選ばれる重みに調整
+                const lineThreshold = Math.max(14, rect.height * 0.75);
+                const rowPenalty = dy > lineThreshold ? (dy - lineThreshold) * 3.5 : dy * 0.4;
+                const score = rowPenalty + dx;
+
                 if (score < bestScore) {
                     bestScore = score;
                     bestPos = parseInt(b.dataset.pos, 10);
