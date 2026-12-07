@@ -268,14 +268,11 @@
             vertical-align: text-bottom;
             overflow: visible;
         }
-
-       .wc-handle {
+.wc-handle {
             position: absolute;
-            top: 0;
             left: 0;
             width: 34px;
-            height: 52px;
-            transform: translateX(-50%);
+            height: 44px;
             cursor: ew-resize;
             touch-action: none;
             z-index: 30;
@@ -283,11 +280,22 @@
             flex-direction: column;
             align-items: center;
             pointer-events: auto;
-            transition: transform 0.12s ease;
+        }
+        /* 始点（左）：文字の「上側」からつまむ（左外へ少し逃がして衝突防止） */
+        .wc-handle-start {
+            bottom: 0;
+            justify-content: flex-start;
+            transform: translateX(-62%);
+        }
+        /* 終点（右）：文字の「下側」からつまむ（右外へ少し逃がして衝突防止） */
+        .wc-handle-end {
+            top: 0;
+            justify-content: flex-end;
+            transform: translateX(-38%);
         }
         .wc-handle-line {
             width: 2.5px;
-            height: 28px;
+            height: 22px;
             background-color: #1976D2;
             pointer-events: none;
         }
@@ -298,20 +306,24 @@
             background-color: #1976D2;
             border: 2px solid #ffffff;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-            margin-top: -1px;
             box-sizing: border-box;
             pointer-events: none;
             transition: transform 0.1s ease, background-color 0.1s ease;
+        }
+        .wc-handle-start .wc-handle-knob {
+            margin-bottom: -1px;
+        }
+        .wc-handle-end .wc-handle-knob {
+            margin-top: -1px;
         }
         .wc-handle.active .wc-handle-line {
             background-color: #0D47A1;
             width: 3px;
         }
         .wc-handle.active .wc-handle-knob {
-            transform: scale(1.25);
+            transform: scale(1.2);
             background-color: #0D47A1;
         }
-
         /* 近接時のL字逃げ変形（青系で統一） */
         .wc-handle-svg {
             position: absolute;
@@ -5491,44 +5503,16 @@ function renderWildcardSelector() {
             const end = Math.max(wordPickerState.wcStart, wordPickerState.wcEnd);
             wcTextDisplay.innerHTML = '';
 
-            const makeHandle = (type, nearMode) => {
-                // nearMode: 'none' | 'left_bottom' | 'left_top' | 'right_bottom'
+            const makeHandle = (type) => {
                 const isActive = (wordPickerState.wcActiveHandle === type);
                 const h = document.createElement('div');
-                let cls = 'wc-handle';
-                if (nearMode === 'left_bottom') cls += ' near-left';
-                else if (nearMode === 'left_top') cls += ' near-left-top';
-                else if (nearMode === 'right_bottom') cls += ' near-right';
-                if (isActive) cls += ' active';
-                h.className = cls;
+                h.className = `wc-handle wc-handle-${type}` + (isActive ? ' active' : '');
                 h.dataset.handle = type;
 
-                const strokeColor = isActive ? '#0D47A1' : '#1976D2';
-
-                if (nearMode === 'none') {
-                    h.innerHTML = '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
-                } else if (type === 'start' && nearMode === 'left_top') {
-                    // 2行以上・極限接近時：上からつまめる形状（丸ノブが上、縦棒が下へ伸びて左へ折れる）
-                    h.innerHTML = `
-                        <svg class="wc-handle-svg" width="34" height="46" viewBox="-28 0 34 46">
-                            <circle cx="-17" cy="10" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
-                            <path d="M -17 18.5 L -17 32 L 0 32 L 0 44" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>`;
-                } else if (type === 'start') {
-                    // 1行で接近時：下側へL字（青系）
-                    h.innerHTML = `
-                        <svg class="wc-handle-svg" width="32" height="50" viewBox="-26 0 32 50">
-                            <path d="M 0 0 L 0 36 L -14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="-17" cy="36" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
-                        </svg>`;
-                } else {
-                    // 右つまみ：右下へ逆L字（青系）
-                    h.innerHTML = `
-                        <svg class="wc-handle-svg" width="32" height="50" viewBox="-6 0 32 50">
-                            <path d="M 0 0 L 0 36 L 14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="17" cy="36" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
-                        </svg>`;
-                }
+                // startは上がノブ・下が棒、endは上が棒・下がノブで常に上下に分離
+                h.innerHTML = type === 'start'
+                    ? '<div class="wc-handle-knob"></div><div class="wc-handle-line"></div>'
+                    : '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
 
                 h.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
@@ -5553,9 +5537,6 @@ function renderWildcardSelector() {
                         try { h.releasePointerCapture(e.pointerId); } catch (err) {}
                     }
                     wordPickerState.wcActiveHandle = null;
-                    if (wordPickerState.isWildcardMode) {
-                        renderWildcardSelector();
-                    }
                 };
 
                 h.addEventListener('pointerup', finishPointer);
@@ -5563,12 +5544,12 @@ function renderWildcardSelector() {
                 return h;
             };
 
-            const boundaryEls = [];
             for (let i = 0; i <= text.length; i++) {
                 const b = document.createElement('span');
                 b.className = 'wc-boundary';
                 b.dataset.pos = String(i);
-                boundaryEls.push(b);
+                if (i === start) b.appendChild(makeHandle('start'));
+                if (i === end) b.appendChild(makeHandle('end'));
                 wcTextDisplay.appendChild(b);
 
                 if (i < text.length) {
@@ -5578,34 +5559,6 @@ function renderWildcardSelector() {
                     wcTextDisplay.appendChild(c);
                 }
             }
-
-            let isMultiLineText = false;
-            if (boundaryEls.length >= 2) {
-                const firstRect = boundaryEls[0].getBoundingClientRect();
-                const lastRect = boundaryEls[boundaryEls.length - 1].getBoundingClientRect();
-                if (Math.abs(lastRect.top - firstRect.top) >= 14) {
-                    isMultiLineText = true;
-                }
-            }
-
-            let startNearMode = 'none';
-            let endNearMode = 'none';
-
-            if (boundaryEls[start] && boundaryEls[end]) {
-                const rStart = boundaryEls[start].getBoundingClientRect();
-                const rEnd = boundaryEls[end].getBoundingClientRect();
-                const sameLine = Math.abs(rStart.top - rEnd.top) < 10;
-                const distPx = Math.abs(rEnd.left - rStart.left);
-
-                if (sameLine && distPx < 36) {
-                    endNearMode = 'right_bottom';
-                    // 2行以上になるケース、または 20px 未満の極限接近時は左つまみを「上側」からつまめる形へ
-                    startNearMode = (isMultiLineText || distPx < 20) ? 'left_top' : 'left_bottom';
-                }
-            }
-
-            if (boundaryEls[start]) boundaryEls[start].appendChild(makeHandle('start', startNearMode));
-            if (boundaryEls[end]) boundaryEls[end].appendChild(makeHandle('end', endNearMode));
         }
 
         function syncWpHandleSideWithScreen() {
