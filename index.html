@@ -5274,52 +5274,36 @@ CRITICAL RULES:
             el.style.height = `${nextH}px`;
             el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
         }
+//
+   function updateWordPickerHandleSide() {
+            if (!wpPopup || !wpHandle) return;
+            const topRow = wpPopup.querySelector('.wp-top-row');
+            if (!topRow) return;
+            const rect = wpPopup.getBoundingClientRect();
+            const isNearLeftEdge = rect.left <= 70;
+            if (isNearLeftEdge) {
+                if (topRow.lastElementChild !== wpHandle) {
+                    topRow.appendChild(wpHandle);
+                }
+            } else {
+                if (topRow.firstElementChild !== wpHandle) {
+                    topRow.insertBefore(wpHandle, topRow.firstElementChild);
+                }
+            }
+        }
 
         function clampWordPickerPosition() {
             if (!wpPopup || wpPopup.classList.contains('hidden')) return;
-            if (wpPopup.style.left === '' && wpPopup.style.top === '') return;
-
-            const rect = wpPopup.getBoundingClientRect();
-            const maxX = Math.max(4, window.innerWidth - rect.width - 4);
-            const maxY = Math.max(4, window.innerHeight - rect.height - 4);
-            const x = Math.min(Math.max(4, rect.left), maxX);
-            const y = Math.min(Math.max(4, rect.top), maxY);
-            wpPopup.style.left = `${x}px`;
-            wpPopup.style.top = `${y}px`;
-        }
-
-        function restoreWordPickerPosition() {
-            if (!wpPopup) return;
-            try {
-                const posStr = localStorage.getItem(STORAGE_KEYS.WORD_PICKER_POS);
-                if (!posStr) return;
-                const pos = JSON.parse(posStr);
-                const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 8);
-                const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 8);
-                const x = Math.min(Math.max(8, pos.x), maxX);
-                const y = Math.min(Math.max(8, pos.y), maxY);
+            if (wpPopup.style.left !== '' || wpPopup.style.top !== '') {
+                const rect = wpPopup.getBoundingClientRect();
+                const maxX = Math.max(4, window.innerWidth - rect.width - 4);
+                const maxY = Math.max(4, window.innerHeight - rect.height - 4);
+                const x = Math.min(Math.max(4, rect.left), maxX);
+                const y = Math.min(Math.max(4, rect.top), maxY);
                 wpPopup.style.left = `${x}px`;
                 wpPopup.style.top = `${y}px`;
-                wpPopup.style.right = 'auto';
-                wpPopup.style.bottom = 'auto';
-            } catch (e) {}
-        }
-
-        function setWordSelectMode(enabled, save = true) {
-            wordPickerState.isWordSelectMode = Boolean(enabled);
-            if (save) {
-                localStorage.setItem(STORAGE_KEYS.WORD_SELECT_MODE, String(wordPickerState.isWordSelectMode));
             }
-            if (!wpPopup) return;
-            if (wordPickerState.isWordSelectMode) {
-                wpPopup.classList.remove('hidden');
-                restoreWordPickerPosition();
-                autoResizeWpTextarea(wpInput, 28, 120);
-            } else {
-                if (wordPickerState.isWildcardMode) exitWildcardMode();
-                toggleSavedWordsList(false);
-                wpPopup.classList.add('hidden');
-            }
+            updateWordPickerHandleSide();
         }
 
         function setupWordPickerDrag() {
@@ -5339,6 +5323,44 @@ CRITICAL RULES:
                 wpPopup.style.bottom = 'auto';
             };
 
+            const moveDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
+                const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 4);
+                const newX = Math.min(Math.max(4, clientX - offsetX), maxX);
+                const newY = Math.min(Math.max(4, clientY - offsetY), maxY);
+                wpPopup.style.left = `${newX}px`;
+                wpPopup.style.top = `${newY}px`;
+                updateWordPickerHandleSide();
+            };
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                updateWordPickerHandleSide();
+                const rect = wpPopup.getBoundingClientRect();
+                localStorage.setItem(STORAGE_KEYS.WORD_PICKER_POS, JSON.stringify({ x: rect.left, y: rect.top }));
+            };
+
+            wpHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+            document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            document.addEventListener('mouseup', endDrag);
+
+            wpHandle.addEventListener('touchstart', (e) => {
+                const t = e.touches[0];
+                startDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const t = e.touches[0];
+                moveDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', endDrag);
+        }
+//
             const moveDrag = (clientX, clientY) => {
                 if (!isDragging) return;
                 const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
@@ -5431,38 +5453,56 @@ CRITICAL RULES:
             exitWildcardMode();
             showToast('選択範囲を * に更新しました');
         }
-
-        function updateWildcardRangeFromPoint(clientX, clientY) {
+//
+     function updateWildcardRangeFromPoint(clientX, clientY) {
             if (!wordPickerState.isWildcardMode || !wordPickerState.wcActiveHandle) return;
-            const boundaries = wcTextDisplay.querySelectorAll('.wc-boundary');
-            if (!boundaries.length) return;
+            const charEls = Array.from(wcTextDisplay.querySelectorAll('.wc-char'));
+            if (!charEls.length) return;
 
-            let bestPos = null;
-            let bestScore = Infinity;
+            const textLen = wordPickerState.wcText.length;
 
-            boundaries.forEach((b) => {
-                const rect = b.getBoundingClientRect();
-                const bx = rect.left;
-                const by = rect.top + rect.height / 2;
-                const dy = Math.abs(clientY - by);
-                const dx = Math.abs(clientX - bx);
-                const score = (dy > rect.height * 0.85 ? dy * 12 : dy * 0.5) + dx;
-                if (score < bestScore) {
-                    bestScore = score;
-                    bestPos = parseInt(b.dataset.pos, 10);
+            // 現在の行（Y座標に最も近い行）の文字群を抽出
+            const rects = charEls.map((el, idx) => ({
+                idx,
+                rect: el.getBoundingClientRect()
+            }));
+
+            let targetLineRects = rects;
+            if (rects.length > 0) {
+                const lineHeight = rects[0].rect.height || 18;
+                const sameRow = rects.filter(item => Math.abs((item.rect.top + item.rect.height / 2) - clientY) <= lineHeight * 0.75);
+                if (sameRow.length > 0) {
+                    targetLineRects = sameRow;
                 }
-            });
+            }
 
-            if (bestPos === null || Number.isNaN(bestPos)) return;
+            let resolvedPos = null;
+            for (const item of targetLineRects) {
+                const { idx, rect } = item;
+                if (clientX < rect.left) {
+                    resolvedPos = idx;
+                    break;
+                }
+                if (clientX >= rect.left && clientX <= rect.right) {
+                    // 文字の左半分なら idx、右半分なら idx + 1 にスナップ
+                    resolvedPos = (clientX < rect.left + rect.width * 0.5) ? idx : (idx + 1);
+                    break;
+                }
+            }
+
+            if (resolvedPos === null) {
+                const lastItem = targetLineRects[targetLineRects.length - 1];
+                resolvedPos = lastItem ? (lastItem.idx + 1) : textLen;
+            }
 
             if (wordPickerState.wcActiveHandle === 'start') {
-                const clampedStart = Math.max(0, Math.min(bestPos, wordPickerState.wcEnd - 1));
+                const clampedStart = Math.max(0, Math.min(resolvedPos, wordPickerState.wcEnd - 1));
                 if (clampedStart !== wordPickerState.wcStart) {
                     wordPickerState.wcStart = clampedStart;
                     renderWildcardSelector();
                 }
             } else if (wordPickerState.wcActiveHandle === 'end') {
-                const clampedEnd = Math.min(wordPickerState.wcText.length, Math.max(bestPos, wordPickerState.wcStart + 1));
+                const clampedEnd = Math.min(textLen, Math.max(resolvedPos, wordPickerState.wcStart + 1));
                 if (clampedEnd !== wordPickerState.wcEnd) {
                     wordPickerState.wcEnd = clampedEnd;
                     renderWildcardSelector();
@@ -5470,7 +5510,7 @@ CRITICAL RULES:
             }
         }
 
-function renderWildcardSelector() {
+        function renderWildcardSelector() {
             const text = wordPickerState.wcText;
             const start = Math.min(wordPickerState.wcStart, wordPickerState.wcEnd);
             const end = Math.max(wordPickerState.wcStart, wordPickerState.wcEnd);
@@ -5490,16 +5530,16 @@ function renderWildcardSelector() {
                 if (!isNear) {
                     h.innerHTML = '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
                 } else if (type === 'start') {
-                    // 近接時の左つまみ：縦棒から左へL字に折れて丸ノブ（紫系）
-                    const strokeColor = isActive ? '#3B0764' : '#581C87';
+                    // 近接時の左つまみ：青色で左へL字に折れて丸ノブ
+                    const strokeColor = isActive ? '#0D47A1' : '#1976D2';
                     h.innerHTML = `
                         <svg class="wc-handle-svg" width="32" height="50" viewBox="-26 0 32 50">
                             <path d="M 0 0 L 0 36 L -14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle cx="-17" cy="36" r="8.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
                         </svg>`;
                 } else {
-                    // 近接時の右つまみ：縦棒から右へ逆L字に折れて丸ノブ（水色・青系）
-                    const strokeColor = isActive ? '#0369A1' : '#0284C7';
+                    // 近接時の右つまみ：青色で右へ逆L字に折れて丸ノブ
+                    const strokeColor = isActive ? '#0D47A1' : '#1976D2';
                     h.innerHTML = `
                         <svg class="wc-handle-svg" width="32" height="50" viewBox="-6 0 32 50">
                             <path d="M 0 0 L 0 36 L 14 36" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -5540,7 +5580,6 @@ function renderWildcardSelector() {
                 return h;
             };
 
-            // まず文字と境界スパンを配置して実際のピクセル距離を測定する
             const boundaryEls = [];
             for (let i = 0; i <= text.length; i++) {
                 const b = document.createElement('span');
@@ -5563,7 +5602,6 @@ function renderWildcardSelector() {
                 const rEnd = boundaryEls[end].getBoundingClientRect();
                 const sameLine = Math.abs(rStart.top - rEnd.top) < 10;
                 const distPx = Math.abs(rEnd.left - rStart.left);
-                // 同じ行で左右の距離が 36px 未満のときはL字逃げ変形を発動
                 if (sameLine && distPx < 36) {
                     isNear = true;
                 }
@@ -5572,7 +5610,7 @@ function renderWildcardSelector() {
             if (boundaryEls[start]) boundaryEls[start].appendChild(makeHandle('start', isNear));
             if (boundaryEls[end]) boundaryEls[end].appendChild(makeHandle('end', isNear));
         }
-
+//
         function captureCurrentSelectionForWp() {
             if (wordPickerState.isWildcardMode) return;
             if (document.activeElement && wpPopup && wpPopup.contains(document.activeElement)) return;
