@@ -2172,7 +2172,7 @@
             if (!currentSession || !currentSession.isProcessing) {
                 const count = normalizeSlotCount(activeSelection.count, 1);
                 generateBtnText.textContent = activeSelection.target
-                    ? `選択中のキャラクターで話題を生成する（${count}件）`
+                    ? `クターで話題を生成する（${count}件）`
                     : '話題を生成する（キャラ未選択）';
             }
 
@@ -5924,7 +5924,7 @@ function renderWildcardSelector() {
                 generateBtn.classList.remove('opacity-75', 'cursor-not-allowed');
                 const count = normalizeSlotCount(activeSelection.count, 1);
                 generateBtnText.textContent = activeSelection.target
-                    ? `選択中のキャラで話題を生成する（${count}件）`
+                    ? `選択中のキャラクターで話題を生成する（${count}件）`
                     : '話題を生成する（キャラ未選択）';
                 loadingSpinner.classList.add('hidden');
             }
