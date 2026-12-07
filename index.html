@@ -73,6 +73,31 @@
             border-color: #374151;
             box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
         }
+        #wc-floating-pin {
+            position: fixed;
+            z-index: 110;
+            width: 36px;
+            height: 48px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+        }
+        #wc-floating-pin.hidden {
+            display: none !important;
+        }
+        #wc-floating-pin .wc-handle-knob {
+            background-color: #0D47A1;
+            transform: scale(1.2);
+            margin-top: 0;
+        }
+        #wc-floating-pin .wc-handle-line {
+            background-color: #0D47A1;
+            height: 22px;
+        }
         #word-picker-popup.list-open {
             width: 50vw;
             min-width: 286px;
@@ -5460,10 +5485,25 @@ CRITICAL RULES:
             showToast('選択範囲を * に更新しました');
         }
 
-      function updateWildcardRangeFromPoint(clientX, clientY) {
-            if (!wordPickerState.isWildcardMode || !wordPickerState.wcActiveHandle) return;
+     let wcFloatingPinEl = null;
+
+        function ensureWcFloatingPin() {
+            if (!wcFloatingPinEl) {
+                wcFloatingPinEl = document.createElement('div');
+                wcFloatingPinEl.id = 'wc-floating-pin';
+                wcFloatingPinEl.className = 'hidden';
+                document.body.appendChild(wcFloatingPinEl);
+            }
+            return wcFloatingPinEl;
+        }
+
+        function findNearestBoundaryPos(clientX, clientY) {
             const boundaries = wcTextDisplay.querySelectorAll('.wc-boundary');
-            if (!boundaries.length) return;
+            if (!boundaries.length) return null;
+
+            const wrapRect = wcSelectorWrap.getBoundingClientRect();
+            const clampedX = Math.max(wrapRect.left + 2, Math.min(clientX, wrapRect.right - 2));
+            const clampedY = Math.max(wrapRect.top + 4, Math.min(clientY, wrapRect.bottom - 4));
 
             let bestPos = null;
             let bestScore = Infinity;
@@ -5474,13 +5514,11 @@ CRITICAL RULES:
 
                 const bx = rect.left;
                 const by = rect.top + rect.height / 2;
-                const dy = Math.abs(clientY - by);
-                const dx = Math.abs(clientX - bx);
+                const dy = Math.abs(clampedY - by);
+                const dx = Math.abs(clampedX - bx);
 
-                // 上下の段へ動かしたときに別の行の境界へしっかり移れるよう、
-                // 同じ行(dyが小さい)を優先しつつ、別行へ指を動かしたらその行の文字が選ばれる重みに調整
                 const lineThreshold = Math.max(14, rect.height * 0.75);
-                const rowPenalty = dy > lineThreshold ? (dy - lineThreshold) * 3.5 : dy * 0.4;
+                const rowPenalty = dy > lineThreshold ? (dy - lineThreshold) * 3.0 : dy * 0.5;
                 const score = rowPenalty + dx;
 
                 if (score < bestScore) {
@@ -5489,35 +5527,63 @@ CRITICAL RULES:
                 }
             });
 
-            if (bestPos === null || Number.isNaN(bestPos)) return;
+            return bestPos;
+        }
 
-            if (wordPickerState.wcActiveHandle === 'start') {
-                const clampedStart = Math.max(0, Math.min(bestPos, wordPickerState.wcEnd - 1));
-                if (clampedStart !== wordPickerState.wcStart) {
-                    wordPickerState.wcStart = clampedStart;
-                    renderWildcardSelector();
-                }
-            } else if (wordPickerState.wcActiveHandle === 'end') {
-                const clampedEnd = Math.min(wordPickerState.wcText.length, Math.max(bestPos, wordPickerState.wcStart + 1));
-                if (clampedEnd !== wordPickerState.wcEnd) {
-                    wordPickerState.wcEnd = clampedEnd;
-                    renderWildcardSelector();
-                }
+        function moveFloatingPinTo(clientX, clientY, type) {
+            const pin = ensureWcFloatingPin();
+            const wrapRect = wcSelectorWrap.getBoundingClientRect();
+            const x = Math.max(wrapRect.left, Math.min(clientX, wrapRect.right));
+            const y = Math.max(wrapRect.top, Math.min(clientY, wrapRect.bottom));
+
+            pin.innerHTML = type === 'start'
+                ? '<div class="wc-handle-knob"></div><div class="wc-handle-line"></div>'
+                : '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
+            pin.style.left = `${x}px`;
+            pin.style.top = `${y}px`;
+            pin.classList.remove('hidden');
+        }
+
+        function hideFloatingPin() {
+            if (wcFloatingPinEl) {
+                wcFloatingPinEl.classList.add('hidden');
             }
         }
-function renderWildcardSelector() {
+
+        function commitFloatingPinAt(clientX, clientY) {
+            const type = wordPickerState.wcActiveHandle;
+            hideFloatingPin();
+            wordPickerState.wcActiveHandle = null;
+
+            if (!wordPickerState.isWildcardMode || !type) return;
+
+            const bestPos = findNearestBoundaryPos(clientX, clientY);
+            if (bestPos === null || Number.isNaN(bestPos)) {
+                renderWildcardSelector();
+                return;
+            }
+
+            if (type === 'start') {
+                wordPickerState.wcStart = Math.max(0, Math.min(bestPos, wordPickerState.wcEnd - 1));
+            } else if (type === 'end') {
+                wordPickerState.wcEnd = Math.min(wordPickerState.wcText.length, Math.max(bestPos, wordPickerState.wcStart + 1));
+            }
+
+            renderWildcardSelector();
+        }
+
+        function renderWildcardSelector() {
+            hideFloatingPin();
             const text = wordPickerState.wcText;
             const start = Math.min(wordPickerState.wcStart, wordPickerState.wcEnd);
             const end = Math.max(wordPickerState.wcStart, wordPickerState.wcEnd);
             wcTextDisplay.innerHTML = '';
 
             const makeHandle = (type) => {
-                const isActive = (wordPickerState.wcActiveHandle === type);
                 const h = document.createElement('div');
-                h.className = `wc-handle wc-handle-${type}` + (isActive ? ' active' : '');
+                h.className = `wc-handle wc-handle-${type}`;
                 h.dataset.handle = type;
 
-                // startは上がノブ・下が棒、endは上が棒・下がノブで常に上下に分離
                 h.innerHTML = type === 'start'
                     ? '<div class="wc-handle-knob"></div><div class="wc-handle-line"></div>'
                     : '<div class="wc-handle-line"></div><div class="wc-handle-knob"></div>';
@@ -5526,25 +5592,28 @@ function renderWildcardSelector() {
                     e.preventDefault();
                     e.stopPropagation();
                     wordPickerState.wcActiveHandle = type;
-                    h.classList.add('active');
+                    h.style.opacity = '0.25';
                     if (h.setPointerCapture) {
                         try { h.setPointerCapture(e.pointerId); } catch (err) {}
                     }
+                    moveFloatingPinTo(e.clientX, e.clientY, type);
                 });
 
                 h.addEventListener('pointermove', (e) => {
                     if (wordPickerState.wcActiveHandle !== type) return;
                     e.preventDefault();
                     e.stopPropagation();
-                    updateWildcardRangeFromPoint(e.clientX, e.clientY);
+                    moveFloatingPinTo(e.clientX, e.clientY, type);
                 });
 
                 const finishPointer = (e) => {
                     if (wordPickerState.wcActiveHandle !== type) return;
+                    e.preventDefault();
+                    e.stopPropagation();
                     if (h.releasePointerCapture) {
                         try { h.releasePointerCapture(e.pointerId); } catch (err) {}
                     }
-                    wordPickerState.wcActiveHandle = null;
+                    commitFloatingPinAt(e.clientX, e.clientY);
                 };
 
                 h.addEventListener('pointerup', finishPointer);
@@ -5568,7 +5637,6 @@ function renderWildcardSelector() {
                 }
             }
         }
-
         function syncWpHandleSideWithScreen() {
             if (!wpPopup || !wpHandle) return;
             const topRow = wpPopup.querySelector('.wp-top-row');
