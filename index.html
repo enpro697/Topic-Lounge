@@ -5837,10 +5837,12 @@ CRITICAL RULES:
                 if (wordPickerState.isWordSelectMode) clampWordPickerPosition();
             });
 
+            
             const savedMode = localStorage.getItem(STORAGE_KEYS.WORD_SELECT_MODE) === 'true';
             const targetRadio = document.querySelector(`input[name="word-select-mode"][value="${savedMode ? 'on' : 'off'}"]`);
             if (targetRadio) targetRadio.checked = true;
             setWordSelectMode(savedMode, false);
+        }
 
         // ==========================================
         // イベントリスナー＆ユーティリティ
