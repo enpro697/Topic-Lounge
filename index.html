@@ -40,6 +40,69 @@
         .dark ::-webkit-scrollbar-thumb { background: #475569; }
 
         /* =========================================================
+           遷移基準ルーラー（右端L字定規・上下ドラッグ調整可能）
+           ========================================================= */
+        #scroll-anchor-ruler {
+            position: fixed;
+            right: 4px;
+            top: 120px;
+            z-index: 85;
+            display: flex;
+            align-items: flex-start;
+            cursor: ns-resize;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+        }
+        #scroll-anchor-ruler.hidden {
+            display: none !important;
+        }
+        .ruler-arm {
+            height: 22px;
+            width: 112px;
+            background: rgba(0, 122, 255, 0.92);
+            border: 1px solid #60a5fa;
+            border-right: none;
+            border-radius: 6px 0 0 6px;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7px;
+            position: relative;
+        }
+        .ruler-arm::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -26px;
+            width: 26px;
+            height: 2px;
+            background: #38bdf8;
+        }
+        .ruler-stem {
+            width: 12px;
+            height: 64px;
+            background: rgba(0, 122, 255, 0.92);
+            border: 1px solid #60a5fa;
+            border-radius: 0 6px 6px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .ruler-stem span {
+            width: 6px;
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.85);
+            display: block;
+        }
+
+        /* =========================================================
            フローティング単語ピッカー用CSS（eitangoapp互換・カプセル化）
            ========================================================= */
         #word-picker-popup {
@@ -240,7 +303,6 @@
             border-color: #007AFF;
             box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.35);
         }
-/* *追加：標準テキスト選択用エリア */
         #wc-selector-wrap {
             width: 100%;
             min-height: 36px;
@@ -273,7 +335,6 @@
             user-select: text;
             -webkit-user-select: text;
         }
-        /* 保存済み単語一覧パネル */
         #word-picker-list-panel {
             display: flex;
             flex-direction: column;
@@ -519,6 +580,19 @@
             <button id="closeExternalImportPopupBtn" type="button" title="閉じる" class="w-6 h-6 rounded-md flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 text-[16px] font-bold leading-none ios-btn">&times;</button>
         </div>
         <textarea id="externalImportTextarea" rows="5" class="w-full p-2.5 text-[12.5px] leading-relaxed bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-300 dark:border-gray-600 outline-none focus:border-[#007AFF] resize-y dark:text-gray-100" placeholder="別端末の「全コピー」や「コピー」でコピーしたテキストをここに貼り付けて、左の「取り込み実行」を押してください"></textarea>
+    </div>
+
+    <!-- 遷移基準ルーラー（右端L字定規・上下ドラッグ調整） -->
+    <div id="scroll-anchor-ruler" class="hidden" title="上下にドラッグして次のブロックが止まる基準高さを調整できます">
+        <div class="ruler-arm">
+            <span>📏 遷移基準</span>
+            <span id="ruler-y-label">120px</span>
+        </div>
+        <div class="ruler-stem">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
     </div>
 
     <!-- メインエリア -->
@@ -919,10 +993,10 @@
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (2) デフォルトキャラクター枠専用コマンド -->
+                                    <!-- (2) メイン3人枠専用コマンド -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② デフォルトキャラクター枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
+                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
                                             <button type="button" data-reset-cmd="mainRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
                                         <textarea id="cmdMainRuleInput" rows="4" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
@@ -994,9 +1068,7 @@
                     <button id="generateBtn" type="button" class="bg-[#007AFF] text-white rounded-[14px] py-3.5 px-4 font-semibold text-[17px] mt-1 shadow-sm transition-all ios-btn flex justify-center items-center gap-2.5 w-full">
                         <svg id="loadingSpinner" class="animate-spin h-5 w-5 text-white hidden flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.8
-                            
-                            247z"></path>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.8247z"></path>
                         </svg>
                         <span id="generateBtnText">話題を生成する</span>
                     </button>
@@ -1029,7 +1101,7 @@
         </main>
     </div>
 
-    <!-- UI共通設定ドロワー（テーマ設定 ＋ 英単語帳・単語ピッカー管理） -->
+    <!-- UI共通設定ドロワー（テーマ設定 ＋ 英単語帳・単語ピッカー・遷移基準ルーラー管理） -->
     <div id="settingsDrawerOverlay" class="fixed inset-0 bg-black/40 z-40 hidden opacity-0 transition-opacity duration-300"></div>
     <div id="settingsDrawer" class="fixed top-0 right-0 h-full w-[290px] bg-white dark:bg-[#1C1C1E] z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
         <div class="px-5 py-4 border-b-[2px] border-[#007AFF] flex justify-between items-center">
@@ -1053,7 +1125,7 @@
             </div>
 
             <!-- 英単語ピッカー＆ローカルキャッシュ共有（eitangoapp連携） -->
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3 pb-4 border-b border-gray-200 dark:border-gray-800">
                 <div class="flex items-center justify-between">
                     <span class="text-[13.5px] font-bold text-gray-800 dark:text-gray-100">単語選択可</span>
                     <div class="flex items-center gap-3 text-[13px] font-semibold">
@@ -1081,6 +1153,26 @@
                         一括削除
                     </button>
                 </div>
+            </div>
+
+            <!-- 遷移基準ルーラー設定 -->
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold text-gray-800 dark:text-gray-100">遷移基準ルーラー</span>
+                    <div class="flex items-center gap-3 text-[13px] font-semibold">
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="scroll-ruler-mode" value="on" class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>ON</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="scroll-ruler-mode" value="off" checked class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>OFF</span>
+                        </label>
+                    </div>
+                </div>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                    ONにすると画面右端にL字型の基準定規が表示されます。上下にドラッグして合わせた高さに、ブロックタップ時の次のブロック上端がピッタリ揃います（端末ごとに位置を保存）。
+                </p>
             </div>
         </div>
     </div>
@@ -1240,7 +1332,10 @@
             SHARED_SAVED_WORDS: 'vocab_saved_words',
             SHARED_UNSYNCED_FLAG: 'vocab_unsynced',
             WORD_SELECT_MODE: 'ctl_word_select_mode',
-            WORD_PICKER_POS: 'ctl_word_picker_pos'
+            WORD_PICKER_POS: 'ctl_word_picker_pos',
+            // 遷移基準ルーラー設定
+            SCROLL_RULER_ENABLED: 'ctl_scroll_ruler_enabled',
+            SCROLL_RULER_TOP: 'ctl_scroll_ruler_top'
         };
 
         const MAX_TOTAL_MULTIMODAL_PARTS = 30;
@@ -1835,7 +1930,7 @@
                 const mainLabel = getSlotDisplayLabel(charStore.mainGroup, '#1');
                 options.push({
                     value: 'main',
-                    label: `【デフォルトキャラクター枠】${mainLabel}`
+                    label: `【メイン3人枠】${mainLabel}`
                 });
             }
 
@@ -2682,7 +2777,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
             const files = Array.from(fileList || []);
             if (files.length === 0) return;
 
-            // ファイル選択開始時点のセッション（タブ）を確定させて格納する
             const targetSession = getCurrentSession();
             const targetAtts = getSessionAttachments(targetSession);
 
@@ -3121,7 +3215,6 @@ ${likedSummary}`;
                 }
             }
         }
-        
         document.querySelectorAll('.reset-single-cmd').forEach(btn => {
             btn.addEventListener('click', () => {
                 const key = btn.getAttribute('data-reset-cmd');
@@ -4269,7 +4362,6 @@ ${likedSummary}`;
                         return { data: json, attemptsUsed: attempt + 1 };
                     }
 
-                    // HTTPエラーレスポンスの解析（503等のサーバー混雑系はリトライ対象にする）
                     const errJson = await response.json().catch(() => ({}));
                     const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
                     const finalErr = new Error(rawMsg);
@@ -4429,7 +4521,6 @@ ${likedSummary}`;
         // ==========================================
         function saveSessionsToStorage() {
             try {
-                // バイナリ実体(attachments)は容量上限を防ぐため永続化対象から除外し、メモリ上のセッションには保持する
                 const toSave = sessions.map(s => {
                     const { attachments, ...rest } = s;
                     return { ...rest, isProcessing: false };
@@ -5008,8 +5099,110 @@ CRITICAL RULES:
         });
 
         // ==========================================
-        // 結果カードの描画・👍いいね・コピー機能・ブロックタップ遷移
+        // 遷移基準ルーラー（定規）制御 & ブロックタップ遷移
         // ==========================================
+        const scrollAnchorRuler = document.getElementById('scroll-anchor-ruler');
+        const rulerYLabel = document.getElementById('ruler-y-label');
+        const rulerState = {
+            enabled: false,
+            topPx: 120
+        };
+
+        function clampRulerTop(y) {
+            const headerEl = document.querySelector('header');
+            const minTop = headerEl ? Math.round(headerEl.getBoundingClientRect().bottom + 4) : 56;
+            const maxTop = Math.max(minTop + 20, window.innerHeight - 90);
+            return Math.min(Math.max(minTop, Math.round(y)), maxTop);
+        }
+
+        function applyScrollRulerTop(y, save = false) {
+            const clamped = clampRulerTop(y);
+            rulerState.topPx = clamped;
+            if (scrollAnchorRuler) {
+                scrollAnchorRuler.style.top = `${clamped}px`;
+            }
+            if (rulerYLabel) {
+                rulerYLabel.textContent = `${clamped}px`;
+            }
+            if (save) {
+                localStorage.setItem(STORAGE_KEYS.SCROLL_RULER_TOP, String(clamped));
+            }
+        }
+
+        function setScrollRulerMode(enabled, save = true) {
+            rulerState.enabled = Boolean(enabled);
+            if (save) {
+                localStorage.setItem(STORAGE_KEYS.SCROLL_RULER_ENABLED, String(rulerState.enabled));
+            }
+            if (!scrollAnchorRuler) return;
+            if (rulerState.enabled) {
+                scrollAnchorRuler.classList.remove('hidden');
+                applyScrollRulerTop(rulerState.topPx, false);
+            } else {
+                scrollAnchorRuler.classList.add('hidden');
+            }
+        }
+
+        function initScrollAnchorRuler() {
+            const savedTop = Number(localStorage.getItem(STORAGE_KEYS.SCROLL_RULER_TOP));
+            if (!Number.isNaN(savedTop) && savedTop > 0) {
+                rulerState.topPx = savedTop;
+            }
+
+            let isDragging = false;
+            let dragOffsetY = 0;
+
+            const startDrag = (clientY) => {
+                isDragging = true;
+                dragOffsetY = clientY - rulerState.topPx;
+            };
+            const moveDrag = (clientY) => {
+                if (!isDragging) return;
+                applyScrollRulerTop(clientY - dragOffsetY, false);
+            };
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                applyScrollRulerTop(rulerState.topPx, true);
+            };
+
+            if (scrollAnchorRuler) {
+                scrollAnchorRuler.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    startDrag(e.clientY);
+                });
+                document.addEventListener('mousemove', (e) => moveDrag(e.clientY));
+                document.addEventListener('mouseup', endDrag);
+
+                scrollAnchorRuler.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    startDrag(e.touches[0].clientY);
+                }, { passive: true });
+                document.addEventListener('touchmove', (e) => {
+                    if (!isDragging || e.touches.length !== 1) return;
+                    moveDrag(e.touches[0].clientY);
+                }, { passive: true });
+                document.addEventListener('touchend', endDrag);
+            }
+
+            document.querySelectorAll('input[name="scroll-ruler-mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    setScrollRulerMode(e.target.value === 'on', true);
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                if (rulerState.enabled) {
+                    applyScrollRulerTop(rulerState.topPx, false);
+                }
+            });
+
+            const savedEnabled = localStorage.getItem(STORAGE_KEYS.SCROLL_RULER_ENABLED) === 'true';
+            const targetRadio = document.querySelector(`input[name="scroll-ruler-mode"][value="${savedEnabled ? 'on' : 'off'}"]`);
+            if (targetRadio) targetRadio.checked = true;
+            setScrollRulerMode(savedEnabled, false);
+        }
+
         function scrollNextBlockBelowHeader(currentBlockEl) {
             const allBlocks = Array.from(resultsContainer.querySelectorAll('.topic-dialogue-block'));
             const currentIndex = allBlocks.indexOf(currentBlockEl);
@@ -5021,8 +5214,13 @@ CRITICAL RULES:
 
             const containerRect = scrollContainer.getBoundingClientRect();
             const nextRect = nextBlockEl.getBoundingClientRect();
-            const topMarginPx = 12;
-            const targetScrollTop = scrollContainer.scrollTop + (nextRect.top - containerRect.top) - topMarginPx;
+
+            // ルーラーON時は画面上端からルーラーの水平アーム上端までの距離を基準にし、OFF時はヘッダー直下12pxを基準にする
+            const anchorOffsetFromContainerTop = rulerState.enabled
+                ? Math.max(8, rulerState.topPx - containerRect.top)
+                : 12;
+
+            const targetScrollTop = scrollContainer.scrollTop + (nextRect.top - containerRect.top) - anchorOffsetFromContainerTop;
 
             scrollContainer.scrollTo({
                 top: Math.max(0, targetScrollTop),
@@ -5030,6 +5228,9 @@ CRITICAL RULES:
             });
         }
 
+        // ==========================================
+        // 結果カードの描画・👍いいね・コピー機能
+        // ==========================================
         function toggleLikeTopic(topicId) {
             const session = sessions.find(s => s.id === currentSessionId);
             if (!session) return;
@@ -5287,12 +5488,43 @@ CRITICAL RULES:
                 ? bodyText.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
                 : [];
 
-            const parsedEntries = paragraphs.map(para => {
+            // formatTopicAsText は「(話者) 日本語\n(話者) 英語\n\n」の形式で出力するため、
+            // 1段落の中に「日本語行＋英語行」が同居しているケースを先に分割する
+            const parsedEntries = [];
+            paragraphs.forEach(para => {
+                const subLines = para.split('\n').map(l => l.trim()).filter(Boolean);
+                if (subLines.length >= 2) {
+                    const lastLine = subLines[subLines.length - 1];
+                    const lastSpMatch = lastLine.match(/^\(([^)\n]+)\)\s*(.*)$/);
+                    const lastBody = lastSpMatch ? lastSpMatch[2].trim() : lastLine;
+
+                    const jpCandidateLines = subLines.slice(0, -1);
+                    const firstSpMatch = jpCandidateLines[0].match(/^\(([^)\n]+)\)\s*(.*)$/);
+                    const jpSpeaker = firstSpMatch ? firstSpMatch[1].trim() : '';
+                    const enSpeaker = lastSpMatch ? lastSpMatch[1].trim() : '';
+                    const jpBody = jpCandidateLines
+                        .map((l, i) => (i === 0 && firstSpMatch) ? firstSpMatch[2].trim() : l)
+                        .join('\n')
+                        .trim();
+
+                    if (
+                        jpSpeaker === enSpeaker &&
+                        jpBody &&
+                        !isLikelyEnglishBlockText(jpBody) &&
+                        isLikelyEnglishBlockText(lastBody)
+                    ) {
+                        parsedEntries.push({ speaker: jpSpeaker, text: jpBody });
+                        parsedEntries.push({ speaker: enSpeaker, text: lastBody });
+                        return;
+                    }
+                }
+
                 const spMatch = para.match(/^\(([^)\n]+)\)\s*([\s\S]*)$/);
                 if (spMatch) {
-                    return { speaker: spMatch[1].trim(), text: spMatch[2].trim() };
+                    parsedEntries.push({ speaker: spMatch[1].trim(), text: spMatch[2].trim() });
+                } else {
+                    parsedEntries.push({ speaker: '', text: para });
                 }
-                return { speaker: '', text: para };
             });
 
             const blocks = [];
@@ -5354,7 +5586,7 @@ CRITICAL RULES:
                 }
             } else {
                 const coarseChunks = normalized.split(/\n={10,}\n/).map(c => c.trim()).filter(Boolean);
-                coarseChunks.forEach((chunk, idx) => {
+                coarseChunks.forEach((chunk) => {
                     tabSections.push({ title: '', body: chunk });
                 });
             }
@@ -5400,7 +5632,6 @@ CRITICAL RULES:
                 return;
             }
 
-            // 全コピーは新しい順を逆順(古い→新しい)で結合しているため、先頭から順にunshiftすると元のタブ順が復元される
             parsedSessions.forEach(s => {
                 sessions.unshift(s);
             });
@@ -6212,6 +6443,7 @@ CRITICAL RULES:
         (async function init() {
             loadAllConfigs();
             initWordPickerModule();
+            initScrollAnchorRuler();
 
             const cachedModelsStr = localStorage.getItem(STORAGE_KEYS.CACHED_MODELS);
             if (cachedModelsStr) {
