@@ -994,7 +994,7 @@
                     <button id="generateBtn" type="button" class="bg-[#007AFF] text-white rounded-[14px] py-3.5 px-4 font-semibold text-[17px] mt-1 shadow-sm transition-all ios-btn flex justify-center items-center gap-2.5 w-full">
                         <svg id="loadingSpinner" class="animate-spin h-5 w-5 text-white hidden flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.8247z"></path>
                         </svg>
                         <span id="generateBtnText">話題を生成する</span>
                     </button>
@@ -1211,7 +1211,7 @@
 
             subSameTasteRule: `【最優先上書き指示：同じテイスト（パラレル・別テーマ）】
 ・上記のキャラクター設定テキスト（サンプルシナリオ）とよく似た番組・配信・日常の空気感、構造、テンポ感を維持しつつ、**扱うニュース・題材・ネタの中身だけをまったく新しい別の最新トピックに差し替えて**展開してください（上記サンプルに書かれている具体的な固有名詞やネタの丸写しは避けること）。
-・【トピック選定の主体】：話題のテーマはキャスターではなく**必ずこのキャラクター自身の性格・関心・ユーザープロファイル・今回の気分リクエストを基準に選定**してください。`
+・【トピック選定の主体】：話題のテーマはキャスターではなく**必ずこのキャラクター自身の性格・関心・立ち位置・ユーザープロファイル・今回の気分リクエストを基準に選定**してください。`
         };
 
         // ==========================================
@@ -1252,7 +1252,25 @@
         let isGoogleSearchEnabled = false;
         let cachedWeatherInfo = { queryKey: '', summaryText: '', shortLabel: '', fetchedAt: 0 };
 
-        let moodAttachments = [];
+        // タブ（セッション）ごとの添付ファイル配列を取得・更新するヘルパー
+        function getCurrentSession() {
+            return sessions.find(s => s.id === currentSessionId) || null;
+        }
+
+        function getSessionAttachments(sessionObj = null) {
+            const target = sessionObj || getCurrentSession();
+            if (!target) return [];
+            if (!Array.isArray(target.attachments)) {
+                target.attachments = [];
+            }
+            return target.attachments;
+        }
+
+        function setSessionAttachments(newArr, sessionObj = null) {
+            const target = sessionObj || getCurrentSession();
+            if (!target) return;
+            target.attachments = Array.isArray(newArr) ? newArr : [];
+        }
 
         let userProfile = {
             age: '',
@@ -2387,6 +2405,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
         // ==========================================
         // 全形式ファイル添付（WAV・画像・PDF等）・サイズ上限ガード・長尺スクショ自動分割
+        // （※各タブ＝sessionObjごとに独立保持）
         // ==========================================
         function resolveMimeTypeWithFallback(file) {
             if (file.type && file.type !== 'application/octet-stream') return file.type;
@@ -2406,8 +2425,8 @@ ${nationalLines.join('\n')}${localBlockText}`;
             return file.type || 'application/octet-stream';
         }
 
-        function getCurrentMoodAttachmentsBytes() {
-            return moodAttachments.reduce((sum, item) => sum + (item.byteSize || 0), 0);
+        function getCurrentMoodAttachmentsBytes(sessionObj = null) {
+            return getSessionAttachments(sessionObj).reduce((sum, item) => sum + (item.byteSize || 0), 0);
         }
 
         function countCurrentCharacterAttachmentParts() {
@@ -2450,21 +2469,22 @@ ${nationalLines.join('\n')}${localBlockText}`;
             return count;
         }
 
-        function getTotalPendingMultimodalPartsCount() {
+        function getTotalPendingMultimodalPartsCount(sessionObj = null) {
             const charParts = countCurrentCharacterAttachmentParts();
-            const moodBinaryParts = moodAttachments.filter(a => !a.isText && a.base64Data).length;
+            const moodBinaryParts = getSessionAttachments(sessionObj).filter(a => !a.isText && a.base64Data).length;
             return charParts + moodBinaryParts;
         }
 
         function updateMoodFilesUI() {
+            const activeAtts = getSessionAttachments();
             const totalParts = getTotalPendingMultimodalPartsCount();
-            const moodBinaryCount = moodAttachments.filter(a => !a.isText && a.base64Data).length;
+            const moodBinaryCount = activeAtts.filter(a => !a.isText && a.base64Data).length;
             const charBinaryCount = totalParts - moodBinaryCount;
             const totalMb = (getCurrentMoodAttachmentsBytes() / (1024 * 1024)).toFixed(1);
 
             if (charBinaryCount > 0) {
                 moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts}/${MAX_TOTAL_MULTIMODAL_PARTS}件（トピック${moodBinaryCount}件[${totalMb}MB]＋キャラ${charBinaryCount}件）`;
-            } else if (moodAttachments.length > 0) {
+            } else if (activeAtts.length > 0) {
                 moodFilesLimitBadge.textContent = `送信パーツ: ${totalParts}/${MAX_TOTAL_MULTIMODAL_PARTS}件（合計 ${totalMb}MB / 上限25MB）`;
             } else {
                 moodFilesLimitBadge.textContent = `送信パーツ: 0 / 最大30件（1件15MB・計25MBまで）`;
@@ -2477,7 +2497,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
             }
 
             moodFilesPreviewList.innerHTML = '';
-            if (moodAttachments.length === 0) {
+            if (activeAtts.length === 0) {
                 moodFilesPreviewList.classList.add('hidden');
                 moodFilesPreviewList.classList.remove('flex');
                 clearMoodFilesBtn.classList.add('hidden');
@@ -2488,7 +2508,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
             moodFilesPreviewList.classList.add('flex');
             clearMoodFilesBtn.classList.remove('hidden');
 
-            moodAttachments.forEach((att, idx) => {
+            activeAtts.forEach((att, idx) => {
                 const pill = document.createElement('div');
                 pill.className = 'flex items-center gap-1.5 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded-md px-2 py-1 text-[11.5px] max-w-full shadow-2xs';
 
@@ -2529,7 +2549,8 @@ ${nationalLines.join('\n')}${localBlockText}`;
                 rmBtn.textContent = '×';
                 rmBtn.title = 'この添付を削除';
                 rmBtn.onclick = () => {
-                    moodAttachments.splice(idx, 1);
+                    const curAtts = getSessionAttachments();
+                    curAtts.splice(idx, 1);
                     updateMoodFilesUI();
                     if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
                 };
@@ -2654,6 +2675,10 @@ ${nationalLines.join('\n')}${localBlockText}`;
             const files = Array.from(fileList || []);
             if (files.length === 0) return;
 
+            // ファイル選択開始時点のセッション（タブ）を確定させて格納する
+            const targetSession = getCurrentSession();
+            const targetAtts = getSessionAttachments(targetSession);
+
             let addedPartsCount = 0;
             let slicedImageCount = 0;
             let skippedOverLimitCount = 0;
@@ -2664,7 +2689,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
                     oversizedFiles.push(`${f.name} (${(f.size / (1024 * 1024)).toFixed(1)}MB)`);
                     continue;
                 }
-                if (getCurrentMoodAttachmentsBytes() + f.size > MAX_TOTAL_ATTACH_BYTES) {
+                if (getCurrentMoodAttachmentsBytes(targetSession) + f.size > MAX_TOTAL_ATTACH_BYTES) {
                     oversizedFiles.push(`${f.name} (合計25MB上限超過)`);
                     continue;
                 }
@@ -2702,20 +2727,22 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
                 for (const item of itemsToAdd) {
                     if (!item.isText) {
-                        const currentTotal = getTotalPendingMultimodalPartsCount();
+                        const currentTotal = getTotalPendingMultimodalPartsCount(targetSession);
                         if (currentTotal >= MAX_TOTAL_MULTIMODAL_PARTS) {
                             skippedOverLimitCount++;
                             continue;
                         }
                     }
-                    moodAttachments.push(item);
+                    targetAtts.push(item);
                     addedPartsCount++;
                 }
             }
 
-            updateMoodFilesUI();
-            if (!useCustomFinalPromptCheckbox.checked) {
-                refreshFinalPromptPreview(false, false);
+            if (currentSessionId === targetSession?.id) {
+                updateMoodFilesUI();
+                if (!useCustomFinalPromptCheckbox.checked) {
+                    refreshFinalPromptPreview(false, false);
+                }
             }
 
             if (oversizedFiles.length > 0) {
@@ -2735,7 +2762,7 @@ ${nationalLines.join('\n')}${localBlockText}`;
         });
 
         clearMoodFilesBtn.addEventListener('click', () => {
-            moodAttachments = [];
+            setSessionAttachments([]);
             updateMoodFilesUI();
             if (!useCustomFinalPromptCheckbox.checked) refreshFinalPromptPreview(false, false);
             showToast("添付ファイルをすべて解除しました");
@@ -2805,8 +2832,11 @@ ${nationalLines.join('\n')}${localBlockText}`;
             return `   - 視聴者地域指定：「${loc}」\n   - **重要（全国区＋地域密着の2段構成）**：\n     (a) もし「${loc}」が日本国内の地名・都道府県・市区町村であれば、まず渡されている【日本全国主要都市の現在実況＆今日予報】の実測数値をもとに**日本全国の天気概況（札幌・仙台・東京・名古屋・大阪・福岡などの傾向）**を具体的に伝えたうえで、「さて、ここからは${loc}周辺の詳しいお天気です」と自然に切り出し、【指定地域の詳細リアルタイム気象データ】の数値と現在の日時（何月何日何時）に合わせて、${loc}エリアの天気と「どんな服装・持ち物（傘や羽織るもの等）で過ごせばよいか」を気を利かせて詳しく伝えてください。\n     (b) もし「${loc}」が海外の都市・地域・国名であれば、その「${loc}」が属する**その国全体の全国区天気概況**を伝えたうえで、【指定地域の詳細リアルタイム気象データ】の数値をもとに${loc}周辺の詳しい天気と時間帯・季節に合ったお出かけ・服装アドバイスを気の利いた一言とともに伝えてください。`;
         }
 
-        function buildFinalRequestPayloadData(moodOverride = null, weatherSummaryOverride = null) {
+        function buildFinalRequestPayloadData(moodOverride = null, weatherSummaryOverride = null, sessionObj = null) {
             readEmbeddedCommandInputsFromUI();
+
+            const targetSession = sessionObj || getCurrentSession();
+            const currentSessionAttachments = getSessionAttachments(targetSession);
 
             const target = activeSelection.target;
             const isCasterSolo = (target === 'caster_solo');
@@ -2950,7 +2980,7 @@ ${subContRule}
             }
 
             const moodTextAttachments = [];
-            moodAttachments.forEach(att => {
+            currentSessionAttachments.forEach(att => {
                 if (att.isText) {
                     moodTextAttachments.push(`=== [トピック指定添付テキスト: ${att.name}] ===\n${att.textContent}`);
                 } else if (att.base64Data) {
@@ -3039,7 +3069,7 @@ ${likedSummary}`;
 
             // 3. 添付ファイル群 (inline_data) の直後に配置する「今日の気分・気になるトピック」指示文
             const activeMood = moodOverride !== null ? moodOverride : moodInput.value.trim();
-            const hasBinaryMoodAtt = moodAttachments.some(a => !a.isText && a.base64Data);
+            const hasBinaryMoodAtt = currentSessionAttachments.some(a => !a.isText && a.base64Data);
             let moodSectionText = activeMood
                 ? `=== 【今回のユーザーからの今日の気分・気になるトピック（最優先テーマ指示）】 ===\n「${activeMood}」`
                 : (hasBinaryMoodAtt || moodTextAttachments.length > 0
@@ -3092,7 +3122,6 @@ ${likedSummary}`;
                 }
             }
         }
-
         document.querySelectorAll('.reset-single-cmd').forEach(btn => {
             btn.addEventListener('click', () => {
                 const key = btn.getAttribute('data-reset-cmd');
@@ -4075,7 +4104,7 @@ ${likedSummary}`;
         });
 
         // ==========================================
-        // Gemini モデル一覧取得 & 通信エラー時のみリトライ（HTTPエラーは即表示）
+        // Gemini モデル一覧取得 & 通信エラー・503混雑時リトライ
         // ==========================================
         async function fetchAndPopulateModels(apiKey, silent = false) {
             if (!apiKey) {
@@ -4240,7 +4269,7 @@ ${likedSummary}`;
                         return { data: json, attemptsUsed: attempt + 1 };
                     }
 
-                    // HTTPエラーレスポンス（400/429/500/503等）が返った場合はリトライせず即表示
+                    // HTTPエラーレスポンスの解析（503等のサーバー混雑系はリトライ対象にする）
                     const errJson = await response.json().catch(() => ({}));
                     const rawMsg = errJson.error?.message || `HTTP ${response.status}`;
                     const finalErr = new Error(rawMsg);
@@ -4252,7 +4281,9 @@ ${likedSummary}`;
                     clearTimeout(attemptTimer);
                     if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
 
-                    if (err.httpStatus) {
+                    const isRetryableHttpStatus = err.httpStatus && [502, 503, 504].includes(err.httpStatus);
+
+                    if (err.httpStatus && !isRetryableHttpStatus) {
                         throw err;
                     }
 
@@ -4263,11 +4294,13 @@ ${likedSummary}`;
                     }
 
                     const isTransientNetworkErr = timedOutThisAttempt || err.name === 'TypeError' || err.name === 'AbortError';
-                    if (attempt < maxRetries && isTransientNetworkErr) {
+                    if (attempt < maxRetries && (isRetryableHttpStatus || isTransientNetworkErr)) {
                         attempt++;
                         const jitterMs = Math.floor(Math.random() * 600);
                         const waitMs = (baseDelayMs * Math.pow(2, attempt - 1)) + jitterMs;
-                        const reasonLabel = timedOutThisAttempt ? '応答遅延タイムアウト' : '接続エラー';
+                        const reasonLabel = isRetryableHttpStatus
+                            ? `サーバー混雑 (${err.httpStatus})`
+                            : (timedOutThisAttempt ? '応答遅延タイムアウト' : '接続エラー');
                         await waitWithCountdown(waitMs, attempt, maxRetries, reasonLabel, externalSignal, onStatusUpdate);
                         continue;
                     }
@@ -4396,7 +4429,11 @@ ${likedSummary}`;
         // ==========================================
         function saveSessionsToStorage() {
             try {
-                const toSave = sessions.map(s => ({ ...s, isProcessing: false }));
+                // バイナリ実体(attachments)は容量上限を防ぐため永続化対象から除外し、メモリ上のセッションには保持する
+                const toSave = sessions.map(s => {
+                    const { attachments, ...rest } = s;
+                    return { ...rest, isProcessing: false };
+                });
                 localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(toSave));
                 localStorage.setItem(STORAGE_KEYS.CURRENT_ID, currentSessionId);
             } catch (e) {
@@ -4410,7 +4447,10 @@ ${likedSummary}`;
             try {
                 sessions = JSON.parse(raw);
                 if (!Array.isArray(sessions) || sessions.length === 0) return false;
-                sessions.forEach(s => { s.isProcessing = false; });
+                sessions.forEach(s => {
+                    s.isProcessing = false;
+                    if (!Array.isArray(s.attachments)) s.attachments = [];
+                });
                 const savedId = localStorage.getItem(STORAGE_KEYS.CURRENT_ID);
                 currentSessionId = sessions.find(s => s.id === savedId) ? savedId : sessions[0].id;
                 switchSession(currentSessionId);
@@ -4426,6 +4466,7 @@ ${likedSummary}`;
                 id,
                 title: '新規ラウンジ',
                 mood: '',
+                attachments: [],
                 topics: [],
                 usedModel: '',
                 searchBadgeLabel: '',
@@ -4445,7 +4486,15 @@ ${likedSummary}`;
             const session = sessions.find(s => s.id === id);
             if (!session) return;
 
+            if (!Array.isArray(session.attachments)) {
+                session.attachments = [];
+            }
+
             moodInput.value = session.mood || '';
+            updateMoodFilesUI();
+            if (!useCustomFinalPromptCheckbox.checked) {
+                refreshFinalPromptPreview(false, false);
+            }
             updateGenerateButtonState(session.isProcessing);
 
             if (session.topics && session.topics.length > 0) {
@@ -4639,13 +4688,15 @@ ${likedSummary}`;
                 return;
             }
 
-            const totalPartsCheck = getTotalPendingMultimodalPartsCount();
+            const targetSession = sessions.find(s => s.id === currentSessionId);
+            if (!targetSession) return;
+
+            const totalPartsCheck = getTotalPendingMultimodalPartsCount(targetSession);
             if (totalPartsCheck > MAX_TOTAL_MULTIMODAL_PARTS) {
                 showError(`添付パーツ数の合計（${totalPartsCheck}件・長尺スクショ分割後）が上限の ${MAX_TOTAL_MULTIMODAL_PARTS} 件を超えています。添付ファイルを少し減らしてから実行してください。`);
                 return;
             }
 
-            const targetSession = sessions.find(s => s.id === currentSessionId);
             targetSession.mood = moodInput.value.trim();
 
             const isOverridden = useCustomFinalPromptCheckbox.checked;
@@ -4677,7 +4728,8 @@ ${likedSummary}`;
 
                 const built = buildFinalRequestPayloadData(
                     targetSession.mood,
-                    fetchedWeather ? fetchedWeather.summaryText : null
+                    fetchedWeather ? fetchedWeather.summaryText : null,
+                    targetSession
                 );
 
                 const finalSystemText = isOverridden
@@ -4858,7 +4910,7 @@ ${likedSummary}`;
         }
 
         // ==========================================
-        // Step 2: 後付け日英対訳生成（HTTPエラーは即表示）
+        // Step 2: 後付け日英対訳生成
         // ==========================================
         async function translateSingleTopic(topicId) {
             const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
@@ -4956,8 +5008,28 @@ CRITICAL RULES:
         });
 
         // ==========================================
-        // 結果カードの描画・👍いいね・コピー機能
+        // 結果カードの描画・👍いいね・コピー機能・ブロックタップ遷移
         // ==========================================
+        function scrollNextBlockBelowHeader(currentBlockEl) {
+            const allBlocks = Array.from(resultsContainer.querySelectorAll('.topic-dialogue-block'));
+            const currentIndex = allBlocks.indexOf(currentBlockEl);
+            if (currentIndex === -1 || currentIndex + 1 >= allBlocks.length) return;
+
+            const nextBlockEl = allBlocks[currentIndex + 1];
+            const scrollContainer = document.querySelector('main');
+            if (!scrollContainer) return;
+
+            const containerRect = scrollContainer.getBoundingClientRect();
+            const nextRect = nextBlockEl.getBoundingClientRect();
+            const topMarginPx = 12;
+            const targetScrollTop = scrollContainer.scrollTop + (nextRect.top - containerRect.top) - topMarginPx;
+
+            scrollContainer.scrollTo({
+                top: Math.max(0, targetScrollTop),
+                behavior: 'smooth'
+            });
+        }
+
         function toggleLikeTopic(topicId) {
             const session = sessions.find(s => s.id === currentSessionId);
             if (!session) return;
@@ -5099,7 +5171,13 @@ CRITICAL RULES:
 
                 topic.blocks.forEach(block => {
                     const blockEl = document.createElement('div');
-                    blockEl.className = "flex flex-col gap-1";
+                    blockEl.className = "topic-dialogue-block flex flex-col gap-1 cursor-pointer rounded-lg p-1.5 -m-1.5 transition-colors active:bg-gray-100/80 dark:active:bg-white/5";
+
+                    blockEl.addEventListener('click', () => {
+                        const sel = window.getSelection();
+                        if (sel && sel.toString().trim().length > 0) return;
+                        scrollNextBlockBelowHeader(blockEl);
+                    });
 
                     const speakerPrefix = block.speaker
                         ? `<span class="font-bold text-gray-700 dark:text-gray-300 mr-1.5">(${escapeHtml(block.speaker)})</span>`
@@ -5843,7 +5921,7 @@ CRITICAL RULES:
 
         clearMoodBtn.addEventListener('click', () => {
             moodInput.value = '';
-            moodAttachments = [];
+            setSessionAttachments([]);
             updateMoodFilesUI();
             const session = sessions.find(s => s.id === currentSessionId);
             if (session) {
@@ -5987,3 +6065,4 @@ CRITICAL RULES:
     </script>
 </body>
 </html>
+                            
