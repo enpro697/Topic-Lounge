@@ -993,10 +993,10 @@
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (2) メイン3人枠専用コマンド -->
+                                    <!-- (2) デフォルトキャラクター枠専用コマンド -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
+                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② デフォルトキャラクター枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
                                             <button type="button" data-reset-cmd="mainRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
                                         <textarea id="cmdMainRuleInput" rows="4" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
@@ -1930,7 +1930,7 @@
                 const mainLabel = getSlotDisplayLabel(charStore.mainGroup, '#1');
                 options.push({
                     value: 'main',
-                    label: `【メイン3人枠】${mainLabel}`
+                    label: `【デフォルトキャラクター枠】${mainLabel}`
                 });
             }
 
