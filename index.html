@@ -541,7 +541,7 @@
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                 <span class="truncate">全コピー</span>
             </button>
-            <button id="copyCurrentTabBtn" title="現在のタブのレスポンスをコピー" class="flex-1 bg-gray-800 dark:bg-[#1C1C1E] hover:bg-gray-700 text-[12px] font-medium py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors ios-btn">
+            <button id="copyCurrentTabBtn" title="コピー対象タブを複数選択してコピー" class="flex-1 bg-gray-800 dark:bg-[#1C1C1E] hover:bg-gray-700 text-[12px] font-medium py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors ios-btn">
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                 <span class="truncate">コピー</span>
             </button>
@@ -551,9 +551,25 @@
             </button>
         </div>
 
+        <!-- 複数選択コピー時のポップアップ操作バー -->
+        <div id="multiCopyActionBar" class="hidden mx-2 mt-2 p-2.5 rounded-lg bg-gray-800 dark:bg-[#1C1C1E] border border-blue-500/60 shadow-lg flex flex-col gap-2">
+            <div class="flex items-center justify-between text-[11.5px] text-blue-300 font-semibold">
+                <span>☑️ コピーするタブを選択</span>
+                <span id="multiCopySelectedCountBadge" class="font-mono text-white bg-blue-600/80 px-1.5 py-0.5 rounded">1件選択中</span>
+            </div>
+            <div class="flex gap-1.5">
+                <button id="executePartialCopyBtn" type="button" class="flex-1 bg-[#007AFF] hover:bg-blue-500 text-white text-[12px] font-bold py-1.5 px-2 rounded-md transition-colors ios-btn">
+                    選択中のトピックをコピー
+                </button>
+                <button id="cancelMultiCopyBtn" type="button" class="flex-none bg-gray-700 hover:bg-gray-600 text-gray-200 text-[12px] font-medium py-1.5 px-3 rounded-md transition-colors ios-btn">
+                    戻る
+                </button>
+            </div>
+        </div>
+
         <div class="px-3 pt-2 pb-0.5 text-[11px] text-gray-500 flex justify-between items-center select-none">
             <span>履歴一覧</span>
-            <span>左スライド / 長押しで削除</span>
+            <span id="tabListHintText">左スライド / 長押しで削除</span>
         </div>
 
         <div id="tabList" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5"></div>
@@ -993,10 +1009,10 @@
                                         <textarea id="cmdGlobalBaseInput" rows="6" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
                                     </div>
 
-                                    <!-- (2) デフォルトキャラクター枠専用コマンド -->
+                                    <!-- (2) メイン3人枠専用コマンド -->
                                     <div class="flex flex-col gap-1">
                                         <div class="flex justify-between items-center">
-                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② デフォルトキャラクター枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
+                                            <label for="cmdMainRuleInput" class="text-[11.5px] font-bold text-blue-700 dark:text-blue-400">② メイン3人枠専用コマンド（※元テキストの直後に配置・AWS講義モード上書き解除）</label>
                                             <button type="button" data-reset-cmd="mainRule" class="reset-single-cmd text-[10.5px] text-[#007AFF] dark:text-[#60A5FA] hover:underline">初期値に戻す</button>
                                         </div>
                                         <textarea id="cmdMainRuleInput" rows="4" class="w-full p-2 text-[11.5px] font-mono bg-white dark:bg-[#1C1C1E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-y leading-relaxed dark:text-gray-200"></textarea>
@@ -1171,7 +1187,7 @@
                     </div>
                 </div>
                 <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                    ONにすると画面右端にL字型の基準定規が表示されます。上下にドラッグして合わせた高さに、ブロックタップ時の次のブロック上端がピッタリ揃います（端末ごとに位置を保存）。
+                    ONにすると画面右端にL字型の基準定規が表示されます。上下にドラッグして合わせた高さに、ブロックタップ時の次のブロック上端がピッタリ揃います（OFFに戻しても設定した高さは維持されます）。
                 </p>
             </div>
         </div>
@@ -1523,6 +1539,11 @@
         const newTabBtn = document.getElementById('newTabBtn');
         const copyAllTabsBtn = document.getElementById('copyAllTabsBtn');
         const copyCurrentTabBtn = document.getElementById('copyCurrentTabBtn');
+        const multiCopyActionBar = document.getElementById('multiCopyActionBar');
+        const multiCopySelectedCountBadge = document.getElementById('multiCopySelectedCountBadge');
+        const executePartialCopyBtn = document.getElementById('executePartialCopyBtn');
+        const cancelMultiCopyBtn = document.getElementById('cancelMultiCopyBtn');
+        const tabListHintText = document.getElementById('tabListHintText');
         const externalImportBtn = document.getElementById('externalImportBtn');
         const externalImportBtnText = document.getElementById('externalImportBtnText');
         const externalImportPopup = document.getElementById('externalImportPopup');
@@ -1930,7 +1951,7 @@
                 const mainLabel = getSlotDisplayLabel(charStore.mainGroup, '#1');
                 options.push({
                     value: 'main',
-                    label: `【デフォルトキャラクター枠】${mainLabel}`
+                    label: `【メイン3人枠】${mainLabel}`
                 });
             }
 
@@ -2507,7 +2528,6 @@ ${nationalLines.join('\n')}${localBlockText}`;
 
         // ==========================================
         // 全形式ファイル添付（WAV・画像・PDF等）・サイズ上限ガード・長尺スクショ自動分割
-        // （※各タブ＝sessionObjごとに独立保持）
         // ==========================================
         function resolveMimeTypeWithFallback(file) {
             if (file.type && file.type !== 'application/octet-stream') return file.type;
@@ -4517,8 +4537,70 @@ ${likedSummary}`;
         pingModelBtn.addEventListener('click', testSelectedModelEndpoint);
 
         // ==========================================
-        // セッション（履歴タブ）管理
+        // セッション（履歴タブ）管理 & 複数選択コピーモード
         // ==========================================
+        let isMultiCopyMode = false;
+        let selectedCopySessionIds = new Set();
+
+        function updateMultiCopyCountUI() {
+            const count = selectedCopySessionIds.size;
+            if (multiCopySelectedCountBadge) {
+                multiCopySelectedCountBadge.textContent = `${count}件選択中`;
+            }
+            if (executePartialCopyBtn) {
+                executePartialCopyBtn.disabled = (count === 0);
+                executePartialCopyBtn.classList.toggle('opacity-50', count === 0);
+                executePartialCopyBtn.classList.toggle('cursor-not-allowed', count === 0);
+            }
+        }
+
+        function enterMultiCopyMode() {
+            isMultiCopyMode = true;
+            selectedCopySessionIds = new Set();
+            if (currentSessionId) {
+                selectedCopySessionIds.add(currentSessionId);
+            }
+            multiCopyActionBar.classList.remove('hidden');
+            tabListHintText.textContent = 'コピーするタブにチェック';
+            updateMultiCopyCountUI();
+            renderTabList();
+        }
+
+        function exitMultiCopyMode() {
+            isMultiCopyMode = false;
+            selectedCopySessionIds.clear();
+            multiCopyActionBar.classList.add('hidden');
+            tabListHintText.textContent = '左スライド / 長押しで削除';
+            renderTabList();
+        }
+
+        function executeSelectedTabsCopy() {
+            const targetSessions = sessions.filter(s => selectedCopySessionIds.has(s.id) && s.topics && s.topics.length > 0);
+            if (targetSessions.length === 0) {
+                showError("選択されたタブの中にコピー可能な結果がありません。");
+                return;
+            }
+
+            if (targetSessions.length === 1) {
+                const single = targetSessions[0];
+                const text = single.topics.map(t => formatTopicAsText(t)).join('\n\n====================\n\n');
+                exitMultiCopyMode();
+                copyToClipboard(text, `「${single.title}」の全${single.topics.length}トピックをコピーしました`);
+                return;
+            }
+
+            const combined = [...targetSessions].reverse().map(s => {
+                const body = s.topics.map(t => formatTopicAsText(t)).join('\n\n--------------------\n\n');
+                return `=== [${s.title}] ===\n\n${body}`;
+            }).join('\n\n====================\n\n');
+
+            exitMultiCopyMode();
+            copyToClipboard(combined, `選択した ${targetSessions.length} 件のタブをまとめてコピーしました`);
+        }
+
+        executePartialCopyBtn.addEventListener('click', executeSelectedTabsCopy);
+        cancelMultiCopyBtn.addEventListener('click', exitMultiCopyMode);
+
         function saveSessionsToStorage() {
             try {
                 const toSave = sessions.map(s => {
@@ -4552,6 +4634,7 @@ ${likedSummary}`;
         }
 
         function createNewSession() {
+            if (isMultiCopyMode) exitMultiCopyMode();
             const id = Date.now().toString();
             const newSession = {
                 id,
@@ -4590,11 +4673,20 @@ ${likedSummary}`;
 
             if (session.topics && session.topics.length > 0) {
                 renderTopics(session);
+                // 別タブへ切り替えた際、前のタブのスクロール位置を引き継がず1個目のブロック先頭を基準高さに合わせる
+                requestAnimationFrame(() => {
+                    const firstBlock = resultsContainer.querySelector('.topic-dialogue-block');
+                    if (firstBlock) {
+                        scrollBlockToAnchor(firstBlock, 'auto');
+                    }
+                });
             } else {
                 resultsContainer.innerHTML = '';
                 outputSection.classList.add('hidden');
                 usedModelBadge.classList.add('hidden');
                 usedSearchBadge.classList.add('hidden');
+                const scrollContainer = document.querySelector('main');
+                if (scrollContainer) scrollContainer.scrollTop = 0;
             }
 
             renderTabList();
@@ -4607,6 +4699,7 @@ ${likedSummary}`;
             const idx = sessions.findIndex(s => s.id === id);
             if (idx === -1) return;
             sessions.splice(idx, 1);
+            selectedCopySessionIds.delete(id);
             if (sessions.length === 0) {
                 currentSessionId = null;
                 createNewSession();
@@ -4615,6 +4708,7 @@ ${likedSummary}`;
                 currentSessionId = null;
                 switchSession(next.id);
             } else {
+                updateMultiCopyCountUI();
                 renderTabList();
                 saveSessionsToStorage();
             }
@@ -4625,34 +4719,62 @@ ${likedSummary}`;
             tabList.innerHTML = '';
             sessions.forEach(session => {
                 const isActive = session.id === currentSessionId;
+                const isCheckedForCopy = selectedCopySessionIds.has(session.id);
+
                 const wrapper = document.createElement('div');
                 wrapper.className = 'relative overflow-hidden rounded-lg bg-red-600 select-none flex-shrink-0';
 
-                const bgDeleteBtn = document.createElement('button');
-                bgDeleteBtn.type = 'button';
-                bgDeleteBtn.className = 'absolute inset-y-0 right-0 w-16 bg-red-600 hover:bg-red-500 text-white text-[12px] font-bold flex items-center justify-center z-0';
-                bgDeleteBtn.textContent = '削除';
-                bgDeleteBtn.onclick = (e) => { e.stopPropagation(); deleteSessionById(session.id); };
-                wrapper.appendChild(bgDeleteBtn);
+                if (!isMultiCopyMode) {
+                    const bgDeleteBtn = document.createElement('button');
+                    bgDeleteBtn.type = 'button';
+                    bgDeleteBtn.className = 'absolute inset-y-0 right-0 w-16 bg-red-600 hover:bg-red-500 text-white text-[12px] font-bold flex items-center justify-center z-0';
+                    bgDeleteBtn.textContent = '削除';
+                    bgDeleteBtn.onclick = (e) => { e.stopPropagation(); deleteSessionById(session.id); };
+                    wrapper.appendChild(bgDeleteBtn);
+                }
 
                 const itemRow = document.createElement('div');
-                itemRow.className = `relative z-10 flex items-center justify-between w-full px-3 py-2.5 text-[14px] transition-transform duration-200 cursor-pointer group ${isActive ? 'bg-gray-800 dark:bg-gray-700 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-400 hover:bg-gray-800 hover:text-gray-200'}`;
+                const activeBg = isMultiCopyMode
+                    ? (isCheckedForCopy ? 'bg-blue-950/80 border border-blue-500/60 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-300 hover:bg-gray-800')
+                    : (isActive ? 'bg-gray-800 dark:bg-gray-700 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-400 hover:bg-gray-800 hover:text-gray-200');
+                itemRow.className = `relative z-10 flex items-center justify-between w-full px-3 py-2.5 text-[14px] transition-transform duration-200 cursor-pointer group ${activeBg}`;
+
+                const leftGroup = document.createElement('div');
+                leftGroup.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+                if (isMultiCopyMode) {
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.checked = isCheckedForCopy;
+                    cb.className = 'w-4 h-4 rounded accent-[#007AFF] cursor-pointer flex-shrink-0';
+                    cb.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (cb.checked) selectedCopySessionIds.add(session.id);
+                        else selectedCopySessionIds.delete(session.id);
+                        updateMultiCopyCountUI();
+                        renderTabList();
+                    });
+                    leftGroup.appendChild(cb);
+                }
 
                 const titleSpan = document.createElement('span');
-                titleSpan.className = 'truncate pr-2 pointer-events-none';
+                titleSpan.className = 'truncate pr-1 pointer-events-none';
                 titleSpan.textContent = (session.isProcessing ? '⏳ ' : '') + session.title;
-                itemRow.appendChild(titleSpan);
+                leftGroup.appendChild(titleSpan);
+                itemRow.appendChild(leftGroup);
 
-                const quickDelBtn = document.createElement('button');
-                quickDelBtn.type = 'button';
-                quickDelBtn.className = `p-1 rounded hover:bg-red-500/20 hover:text-red-400 transition-opacity flex-shrink-0 ${isActive ? 'opacity-70 hover:opacity-100' : 'opacity-0 group-hover:opacity-100'}`;
-                quickDelBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
-                quickDelBtn.onclick = (e) => { e.stopPropagation(); deleteSessionById(session.id); };
-                itemRow.appendChild(quickDelBtn);
+                if (!isMultiCopyMode) {
+                    const quickDelBtn = document.createElement('button');
+                    quickDelBtn.type = 'button';
+                    quickDelBtn.className = `p-1 rounded hover:bg-red-500/20 hover:text-red-400 transition-opacity flex-shrink-0 ${isActive ? 'opacity-70 hover:opacity-100' : 'opacity-0 group-hover:opacity-100'}`;
+                    quickDelBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+                    quickDelBtn.onclick = (e) => { e.stopPropagation(); deleteSessionById(session.id); };
+                    itemRow.appendChild(quickDelBtn);
+                }
 
                 let startX = 0, startY = 0, currentX = 0, isSwiping = false, isOpened = false, pressTimer = null, longPressTriggered = false;
                 itemRow.addEventListener('touchstart', (e) => {
-                    if (e.touches.length !== 1) return;
+                    if (isMultiCopyMode || e.touches.length !== 1) return;
                     startX = e.touches[0].clientX;
                     startY = e.touches[0].clientY;
                     currentX = isOpened ? -64 : 0;
@@ -4667,7 +4789,7 @@ ${likedSummary}`;
                 }, { passive: true });
 
                 itemRow.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1) return;
+                    if (isMultiCopyMode || e.touches.length !== 1) return;
                     const dx = e.touches[0].clientX - startX;
                     const dy = e.touches[0].clientY - startY;
                     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(pressTimer);
@@ -4682,6 +4804,7 @@ ${likedSummary}`;
                 }, { passive: true });
 
                 itemRow.addEventListener('touchend', () => {
+                    if (isMultiCopyMode) return;
                     clearTimeout(pressTimer);
                     itemRow.style.transition = 'transform 0.2s ease-out';
                     if (isSwiping) {
@@ -4692,6 +4815,14 @@ ${likedSummary}`;
                 });
 
                 itemRow.addEventListener('click', (e) => {
+                    if (isMultiCopyMode) {
+                        e.preventDefault();
+                        if (selectedCopySessionIds.has(session.id)) selectedCopySessionIds.delete(session.id);
+                        else selectedCopySessionIds.add(session.id);
+                        updateMultiCopyCountUI();
+                        renderTabList();
+                        return;
+                    }
                     if (longPressTriggered || isSwiping) { e.preventDefault(); return; }
                     if (isOpened) { itemRow.style.transform = 'translateX(0px)'; isOpened = false; return; }
                     switchSession(session.id);
@@ -5203,17 +5334,13 @@ CRITICAL RULES:
             setScrollRulerMode(savedEnabled, false);
         }
 
-     function scrollNextBlockBelowHeader(currentBlockEl) {
-            const allBlocks = Array.from(resultsContainer.querySelectorAll('.topic-dialogue-block'));
-            const currentIndex = allBlocks.indexOf(currentBlockEl);
-            if (currentIndex === -1 || currentIndex + 1 >= allBlocks.length) return;
-
-            const nextBlockEl = allBlocks[currentIndex + 1];
+        function scrollBlockToAnchor(targetBlockEl, behavior = 'smooth') {
+            if (!targetBlockEl) return;
             const scrollContainer = document.querySelector('main');
             if (!scrollContainer) return;
 
             const containerRect = scrollContainer.getBoundingClientRect();
-            const nextRect = nextBlockEl.getBoundingClientRect();
+            const targetRect = targetBlockEl.getBoundingClientRect();
 
             // ルーラーがONのとき、または過去にルーラー位置を保存済みのときは、OFF（非表示）状態でもその基準高さを維持する
             const hasSavedRulerPos = localStorage.getItem(STORAGE_KEYS.SCROLL_RULER_TOP) !== null;
@@ -5221,12 +5348,20 @@ CRITICAL RULES:
                 ? Math.max(8, clampRulerTop(rulerState.topPx) - containerRect.top)
                 : 12;
 
-            const targetScrollTop = scrollContainer.scrollTop + (nextRect.top - containerRect.top) - anchorOffsetFromContainerTop;
+            const targetScrollTop = scrollContainer.scrollTop + (targetRect.top - containerRect.top) - anchorOffsetFromContainerTop;
 
             scrollContainer.scrollTo({
                 top: Math.max(0, targetScrollTop),
-                behavior: 'smooth'
+                behavior
             });
+        }
+
+        function scrollNextBlockBelowHeader(currentBlockEl) {
+            const allBlocks = Array.from(resultsContainer.querySelectorAll('.topic-dialogue-block'));
+            const currentIndex = allBlocks.indexOf(currentBlockEl);
+            if (currentIndex === -1 || currentIndex + 1 >= allBlocks.length) return;
+
+            scrollBlockToAnchor(allBlocks[currentIndex + 1], 'smooth');
         }
 
         // ==========================================
@@ -5489,8 +5624,6 @@ CRITICAL RULES:
                 ? bodyText.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
                 : [];
 
-            // formatTopicAsText は「(話者) 日本語\n(話者) 英語\n\n」の形式で出力するため、
-            // 1段落の中に「日本語行＋英語行」が同居しているケースを先に分割する
             const parsedEntries = [];
             paragraphs.forEach(para => {
                 const subLines = para.split('\n').map(l => l.trim()).filter(Boolean);
@@ -6357,13 +6490,16 @@ CRITICAL RULES:
         newTabBtn.addEventListener('click', createNewSession);
 
         copyCurrentTabBtn.addEventListener('click', () => {
-            const session = sessions.find(s => s.id === currentSessionId);
-            if (!session || !session.topics || session.topics.length === 0) {
+            if (isMultiCopyMode) {
+                exitMultiCopyMode();
+                return;
+            }
+            const valid = sessions.filter(s => s.topics && s.topics.length > 0);
+            if (valid.length === 0) {
                 showError("コピーする結果がありません。");
                 return;
             }
-            const text = session.topics.map(t => formatTopicAsText(t)).join('\n\n====================\n\n');
-            copyToClipboard(text, `タブ内の全${session.topics.length}トピックをコピーしました`);
+            enterMultiCopyMode();
         });
 
         copyAllTabsBtn.addEventListener('click', () => {
@@ -6385,6 +6521,7 @@ CRITICAL RULES:
                 localStorage.removeItem(STORAGE_KEYS.CURRENT_ID);
                 sessions = [];
                 currentSessionId = null;
+                if (isMultiCopyMode) exitMultiCopyMode();
                 createNewSession();
                 showToast("すべての履歴をクリアしました");
             }
