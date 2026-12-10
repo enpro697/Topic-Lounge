@@ -5203,7 +5203,7 @@ CRITICAL RULES:
             setScrollRulerMode(savedEnabled, false);
         }
 
-        function scrollNextBlockBelowHeader(currentBlockEl) {
+     function scrollNextBlockBelowHeader(currentBlockEl) {
             const allBlocks = Array.from(resultsContainer.querySelectorAll('.topic-dialogue-block'));
             const currentIndex = allBlocks.indexOf(currentBlockEl);
             if (currentIndex === -1 || currentIndex + 1 >= allBlocks.length) return;
@@ -5215,9 +5215,10 @@ CRITICAL RULES:
             const containerRect = scrollContainer.getBoundingClientRect();
             const nextRect = nextBlockEl.getBoundingClientRect();
 
-            // ルーラーON時は画面上端からルーラーの水平アーム上端までの距離を基準にし、OFF時はヘッダー直下12pxを基準にする
-            const anchorOffsetFromContainerTop = rulerState.enabled
-                ? Math.max(8, rulerState.topPx - containerRect.top)
+            // ルーラーがONのとき、または過去にルーラー位置を保存済みのときは、OFF（非表示）状態でもその基準高さを維持する
+            const hasSavedRulerPos = localStorage.getItem(STORAGE_KEYS.SCROLL_RULER_TOP) !== null;
+            const anchorOffsetFromContainerTop = (rulerState.enabled || hasSavedRulerPos)
+                ? Math.max(8, clampRulerTop(rulerState.topPx) - containerRect.top)
                 : 12;
 
             const targetScrollTop = scrollContainer.scrollTop + (nextRect.top - containerRect.top) - anchorOffsetFromContainerTop;
