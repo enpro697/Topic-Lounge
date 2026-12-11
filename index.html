@@ -5941,6 +5941,18 @@ CRITICAL RULES:
             wpPopup.style.left = `${x}px`;
             wpPopup.style.top = `${y}px`;
         }
+        function clampWordPickerPosition() {
+            if (!wpPopup || wpPopup.classList.contains('hidden')) return;
+            if (wpPopup.style.left === '' && wpPopup.style.top === '') return;
+
+            const rect = wpPopup.getBoundingClientRect();
+            const maxX = Math.max(4, window.innerWidth - rect.width - 4);
+            const maxY = Math.max(4, window.innerHeight - rect.height - 4);
+            const x = Math.min(Math.max(4, rect.left), maxX);
+            const y = Math.min(Math.max(4, rect.top), maxY);
+            wpPopup.style.left = `${x}px`;
+            wpPopup.style.top = `${y}px`;
+        }
 
         function restoreWordPickerPosition() {
             if (!wpPopup) return;
