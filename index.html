@@ -5929,18 +5929,18 @@ CRITICAL RULES:
             el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
         }
 
-        function clampWordPickerPosition() {
-            if (!wpPopup || wpPopup.classList.contains('hidden')) return;
-            if (wpPopup.style.left === '' && wpPopup.style.top === '') return;
-
+    function syncWpHandleSideWithScreen() {
+            if (!wpPopup || !wpHandle) return;
+            const topRow = wpPopup.querySelector('.wp-top-row');
+            if (!topRow) return;
             const rect = wpPopup.getBoundingClientRect();
-            const maxX = Math.max(4, window.innerWidth - rect.width - 4);
-            const maxY = Math.max(4, window.innerHeight - rect.height - 4);
-            const x = Math.min(Math.max(4, rect.left), maxX);
-            const y = Math.min(Math.max(4, rect.top), maxY);
-            wpPopup.style.left = `${x}px`;
-            wpPopup.style.top = `${y}px`;
+            if (rect.left <= 56) {
+                if (topRow.lastElementChild !== wpHandle) topRow.appendChild(wpHandle);
+            } else {
+                if (topRow.firstElementChild !== wpHandle) topRow.insertBefore(wpHandle, topRow.firstElementChild);
+            }
         }
+
         function clampWordPickerPosition() {
             if (!wpPopup || wpPopup.classList.contains('hidden')) return;
             if (wpPopup.style.left === '' && wpPopup.style.top === '') return;
@@ -5952,6 +5952,7 @@ CRITICAL RULES:
             const y = Math.min(Math.max(4, rect.top), maxY);
             wpPopup.style.left = `${x}px`;
             wpPopup.style.top = `${y}px`;
+            syncWpHandleSideWithScreen();
         }
 
         function restoreWordPickerPosition() {
