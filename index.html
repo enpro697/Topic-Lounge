@@ -5968,6 +5968,7 @@ CRITICAL RULES:
                 wpPopup.style.top = `${y}px`;
                 wpPopup.style.right = 'auto';
                 wpPopup.style.bottom = 'auto';
+                syncWpHandleSideWithScreen();
             } catch (e) {}
         }
 
@@ -6006,7 +6007,7 @@ CRITICAL RULES:
                 wpPopup.style.bottom = 'auto';
             };
 
-            const moveDrag = (clientX, clientY) => {
+          const moveDrag = (clientX, clientY) => {
                 if (!isDragging) return;
                 const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
                 const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 4);
@@ -6014,11 +6015,13 @@ CRITICAL RULES:
                 const newY = Math.min(Math.max(4, clientY - offsetY), maxY);
                 wpPopup.style.left = `${newX}px`;
                 wpPopup.style.top = `${newY}px`;
+                syncWpHandleSideWithScreen();
             };
 
             const endDrag = () => {
                 if (!isDragging) return;
                 isDragging = false;
+                syncWpHandleSideWithScreen();
                 const rect = wpPopup.getBoundingClientRect();
                 localStorage.setItem(STORAGE_KEYS.WORD_PICKER_POS, JSON.stringify({ x: rect.left, y: rect.top }));
             };
