@@ -6056,8 +6056,7 @@ CRITICAL RULES:
                 cachedWcSelectionText = txt;
             }
         });
-
-        function startWildcardMode() {
+function startWildcardMode() {
             const text = wpInput ? wpInput.value : '';
             if (!text || !text.trim()) {
                 showToast('対象の文字列を入力または選択してください');
@@ -6067,6 +6066,10 @@ CRITICAL RULES:
             wordPickerState.wcText = text;
             cachedWcSelectionText = '';
             wordPickerState.isWildcardMode = true;
+
+            if (wpPopup) {
+                wpPopup.style.opacity = '1';
+            }
 
             wpWcBtn.textContent = '更新';
             wpWcBtn.classList.add('editing');
@@ -6082,6 +6085,7 @@ CRITICAL RULES:
         function exitWildcardMode() {
             wordPickerState.isWildcardMode = false;
             cachedWcSelectionText = '';
+            applyWordPickerOpacity(wordPickerState.opacityPercent, false);
             wpWcBtn.textContent = '*追加';
             wpWcBtn.classList.remove('editing');
             wpWcCancelBtn.classList.add('hidden');
@@ -6090,7 +6094,6 @@ CRITICAL RULES:
             autoResizeWpTextarea(wpInput, 28, 120);
             requestAnimationFrame(() => clampWordPickerPosition());
         }
-
         function applyWildcardSelection() {
             if (!wordPickerState.isWildcardMode) return;
 
