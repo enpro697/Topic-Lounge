@@ -1155,14 +1155,7 @@
                     </div>
                 </div>
 
-                <!-- ポップアップ不透明度スライダー（10%〜100%） -->
-                <div class="flex flex-col gap-1.5 bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="flex items-center justify-between text-[12px]">
-                        <label for="wordPickerOpacityRange" class="font-semibold text-gray-700 dark:text-gray-200">ポップアップ透明度</label>
-                        <span id="wordPickerOpacityValue" class="font-mono font-bold text-[#007AFF] dark:text-[#60A5FA]">97%</span>
-                    </div>
-                    <input type="range" id="wordPickerOpacityRange" min="10" max="100" step="5" value="97" class="w-full accent-[#007AFF] cursor-pointer">
-                </div>
+
 
                 <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                     ONにすると画面右下にフローティング単語ピッカーが表示されます。英訳文から気になる単語・熟語を範囲選択して保存でき、同一ブラウザの <strong>Vocab Master (eitangoapp)</strong> とキャッシュ共有＆未同期フラグ連携します。
@@ -1177,6 +1170,16 @@
                         一括削除
                     </button>
                 </div>
+
+                                <!-- ポップアップ不透明度スライダー（10%〜100%） -->
+                <div class="flex flex-col gap-1.5 bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between text-[12px]">
+                        <label for="wordPickerOpacityRange" class="font-semibold text-gray-700 dark:text-gray-200">ポップアップ透明度</label>
+                        <span id="wordPickerOpacityValue" class="font-mono font-bold text-[#007AFF] dark:text-[#60A5FA]">97%</span>
+                    </div>
+                    <input type="range" id="wordPickerOpacityRange" min="10" max="100" step="5" value="97" class="w-full accent-[#007AFF] cursor-pointer">
+                </div>
+                
             </div>
 
             <!-- 遷移基準ルーラー設定 -->
