@@ -166,7 +166,6 @@
             min-width: 286px;
             max-width: 92vw;
             max-height: 85vh;
-            opacity: 0.99;
         }
         .wp-top-row {
             display: flex;
@@ -1156,6 +1155,15 @@
                     </div>
                 </div>
 
+                <!-- ポップアップ不透明度スライダー（10%〜100%） -->
+                <div class="flex flex-col gap-1.5 bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between text-[12px]">
+                        <label for="wordPickerOpacityRange" class="font-semibold text-gray-700 dark:text-gray-200">ポップアップ透明度</label>
+                        <span id="wordPickerOpacityValue" class="font-mono font-bold text-[#007AFF] dark:text-[#60A5FA]">97%</span>
+                    </div>
+                    <input type="range" id="wordPickerOpacityRange" min="10" max="100" step="5" value="97" class="w-full accent-[#007AFF] cursor-pointer">
+                </div>
+
                 <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                     ONにすると画面右下にフローティング単語ピッカーが表示されます。英訳文から気になる単語・熟語を範囲選択して保存でき、同一ブラウザの <strong>Vocab Master (eitangoapp)</strong> とキャッシュ共有＆未同期フラグ連携します。
                 </p>
@@ -1349,6 +1357,7 @@
             SHARED_UNSYNCED_FLAG: 'vocab_unsynced',
             WORD_SELECT_MODE: 'ctl_word_select_mode',
             WORD_PICKER_POS: 'ctl_word_picker_pos',
+            WORD_PICKER_OPACITY: 'ctl_word_picker_opacity',
             // 遷移基準ルーラー設定
             SCROLL_RULER_ENABLED: 'ctl_scroll_ruler_enabled',
             SCROLL_RULER_TOP: 'ctl_scroll_ruler_top'
@@ -4673,7 +4682,6 @@ ${likedSummary}`;
 
             if (session.topics && session.topics.length > 0) {
                 renderTopics(session);
-                // 別タブへ切り替えた際、前のタブのスクロール位置を引き継がず1個目のブロック先頭を基準高さに合わせる
                 requestAnimationFrame(() => {
                     const firstBlock = resultsContainer.querySelector('.topic-dialogue-block');
                     if (firstBlock) {
@@ -4722,22 +4730,38 @@ ${likedSummary}`;
                 const isCheckedForCopy = selectedCopySessionIds.has(session.id);
 
                 const wrapper = document.createElement('div');
-                wrapper.className = 'relative overflow-hidden rounded-lg bg-red-600 select-none flex-shrink-0';
+                wrapper.className = 'relative overflow-hidden rounded-lg select-none flex-shrink-0';
 
+                let bgDeleteBtn = null;
                 if (!isMultiCopyMode) {
-                    const bgDeleteBtn = document.createElement('button');
+                    bgDeleteBtn = document.createElement('button');
                     bgDeleteBtn.type = 'button';
-                    bgDeleteBtn.className = 'absolute inset-y-0 right-0 w-16 bg-red-600 hover:bg-red-500 text-white text-[12px] font-bold flex items-center justify-center z-0';
+                    bgDeleteBtn.className = 'hidden absolute inset-y-0 right-0 w-16 bg-red-600 hover:bg-red-500 text-white text-[12px] font-bold items-center justify-center z-0';
                     bgDeleteBtn.textContent = '削除';
                     bgDeleteBtn.onclick = (e) => { e.stopPropagation(); deleteSessionById(session.id); };
                     wrapper.appendChild(bgDeleteBtn);
                 }
 
+                const showSwipeDeleteBg = () => {
+                    wrapper.classList.add('bg-red-600');
+                    if (bgDeleteBtn) {
+                        bgDeleteBtn.classList.remove('hidden');
+                        bgDeleteBtn.classList.add('flex');
+                    }
+                };
+                const hideSwipeDeleteBg = () => {
+                    wrapper.classList.remove('bg-red-600');
+                    if (bgDeleteBtn) {
+                        bgDeleteBtn.classList.add('hidden');
+                        bgDeleteBtn.classList.remove('flex');
+                    }
+                };
+
                 const itemRow = document.createElement('div');
                 const activeBg = isMultiCopyMode
                     ? (isCheckedForCopy ? 'bg-blue-950/80 border border-blue-500/60 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-300 hover:bg-gray-800')
                     : (isActive ? 'bg-gray-800 dark:bg-gray-700 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-400 hover:bg-gray-800 hover:text-gray-200');
-                itemRow.className = `relative z-10 flex items-center justify-between w-full px-3 py-2.5 text-[14px] transition-transform duration-200 cursor-pointer group ${activeBg}`;
+                itemRow.className = `relative z-10 flex items-center justify-between w-full px-3 py-2.5 text-[14px] rounded-lg transition-transform duration-200 cursor-pointer group ${activeBg}`;
 
                 const leftGroup = document.createElement('div');
                 leftGroup.className = 'flex items-center gap-2 min-w-0 flex-1';
@@ -4799,6 +4823,8 @@ ${likedSummary}`;
                         if (translate > 0) translate = 0;
                         if (translate < -140) translate = -140;
                         currentX = translate;
+                        if (currentX < 0) showSwipeDeleteBg();
+                        else hideSwipeDeleteBg();
                         itemRow.style.transform = `translateX(${currentX}px)`;
                     }
                 }, { passive: true });
@@ -4809,8 +4835,15 @@ ${likedSummary}`;
                     itemRow.style.transition = 'transform 0.2s ease-out';
                     if (isSwiping) {
                         if (currentX < -115) deleteSessionById(session.id);
-                        else if (currentX < -32) { itemRow.style.transform = 'translateX(-64px)'; isOpened = true; }
-                        else { itemRow.style.transform = 'translateX(0px)'; isOpened = false; }
+                        else if (currentX < -32) {
+                            showSwipeDeleteBg();
+                            itemRow.style.transform = 'translateX(-64px)';
+                            isOpened = true;
+                        } else {
+                            itemRow.style.transform = 'translateX(0px)';
+                            isOpened = false;
+                            setTimeout(() => { if (!isOpened) hideSwipeDeleteBg(); }, 200);
+                        }
                     }
                 });
 
@@ -4824,7 +4857,12 @@ ${likedSummary}`;
                         return;
                     }
                     if (longPressTriggered || isSwiping) { e.preventDefault(); return; }
-                    if (isOpened) { itemRow.style.transform = 'translateX(0px)'; isOpened = false; return; }
+                    if (isOpened) {
+                        itemRow.style.transform = 'translateX(0px)';
+                        isOpened = false;
+                        setTimeout(() => { if (!isOpened) hideSwipeDeleteBg(); }, 200);
+                        return;
+                    }
                     switchSession(session.id);
                 });
 
@@ -5342,7 +5380,6 @@ CRITICAL RULES:
             const containerRect = scrollContainer.getBoundingClientRect();
             const targetRect = targetBlockEl.getBoundingClientRect();
 
-            // ルーラーがONのとき、または過去にルーラー位置を保存済みのときは、OFF（非表示）状態でもその基準高さを維持する
             const hasSavedRulerPos = localStorage.getItem(STORAGE_KEYS.SCROLL_RULER_TOP) !== null;
             const anchorOffsetFromContainerTop = (rulerState.enabled || hasSavedRulerPos)
                 ? Math.max(8, clampRulerTop(rulerState.topPx) - containerRect.top)
@@ -5805,7 +5842,8 @@ CRITICAL RULES:
             wcText: '',
             wcStart: 0,
             wcEnd: 0,
-            wcActiveHandle: null
+            wcActiveHandle: null,
+            opacityPercent: 97
         };
 
         const wpPopup = document.getElementById('word-picker-popup');
@@ -5826,6 +5864,25 @@ CRITICAL RULES:
         const wpPageNext = document.getElementById('word-picker-page-next');
         const copySavedWordsBtn = document.getElementById('copySavedWordsBtn');
         const clearSavedWordsBtn = document.getElementById('clearSavedWordsBtn');
+        const wordPickerOpacityRange = document.getElementById('wordPickerOpacityRange');
+        const wordPickerOpacityValue = document.getElementById('wordPickerOpacityValue');
+
+        function applyWordPickerOpacity(percent, save = true) {
+            const clamped = Math.min(100, Math.max(10, Math.round(Number(percent) || 97)));
+            wordPickerState.opacityPercent = clamped;
+            if (wpPopup) {
+                wpPopup.style.opacity = String(clamped / 100);
+            }
+            if (wordPickerOpacityRange) {
+                wordPickerOpacityRange.value = String(clamped);
+            }
+            if (wordPickerOpacityValue) {
+                wordPickerOpacityValue.textContent = `${clamped}%`;
+            }
+            if (save) {
+                localStorage.setItem(STORAGE_KEYS.WORD_PICKER_OPACITY, String(clamped));
+            }
+        }
 
         function loadSharedSavedWords() {
             try {
@@ -5909,6 +5966,7 @@ CRITICAL RULES:
                 wpPopup.classList.remove('hidden');
                 restoreWordPickerPosition();
                 autoResizeWpTextarea(wpInput, 28, 120);
+                applyWordPickerOpacity(wordPickerState.opacityPercent, false);
             } else {
                 if (wordPickerState.isWildcardMode) exitWildcardMode();
                 toggleSavedWordsList(false);
@@ -6296,6 +6354,16 @@ CRITICAL RULES:
         function initWordPickerModule() {
             loadSharedSavedWords();
             setupWordPickerDrag();
+
+            const savedOpacityRaw = localStorage.getItem(STORAGE_KEYS.WORD_PICKER_OPACITY);
+            const initialOpacity = savedOpacityRaw !== null ? Number(savedOpacityRaw) : 97;
+            applyWordPickerOpacity(initialOpacity, false);
+
+            if (wordPickerOpacityRange) {
+                wordPickerOpacityRange.addEventListener('input', (e) => {
+                    applyWordPickerOpacity(e.target.value, true);
+                });
+            }
 
             wpAddBtn.addEventListener('touchstart', captureCurrentSelectionForWp, { passive: true });
             wpAddBtn.addEventListener('click', addSelectedWordToSharedList);
