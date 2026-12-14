@@ -5870,12 +5870,19 @@ CRITICAL RULES:
         const wordPickerOpacityRange = document.getElementById('wordPickerOpacityRange');
         const wordPickerOpacityValue = document.getElementById('wordPickerOpacityValue');
 
+        function syncWordPickerEffectiveOpacity() {
+            if (!wpPopup) return;
+            if (wordPickerState.isWildcardMode || wordPickerState.isWordListOpen) {
+                wpPopup.style.opacity = '1';
+            } else {
+                wpPopup.style.opacity = String(wordPickerState.opacityPercent / 100);
+            }
+        }
+
         function applyWordPickerOpacity(percent, save = true) {
             const clamped = Math.min(100, Math.max(10, Math.round(Number(percent) || 97)));
             wordPickerState.opacityPercent = clamped;
-            if (wpPopup) {
-                wpPopup.style.opacity = String(clamped / 100);
-            }
+            syncWordPickerEffectiveOpacity();
             if (wordPickerOpacityRange) {
                 wordPickerOpacityRange.value = String(clamped);
             }
