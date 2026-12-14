@@ -1155,8 +1155,6 @@
                     </div>
                 </div>
 
-
-
                 <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                     ONにすると画面右下にフローティング単語ピッカーが表示されます。英訳文から気になる単語・熟語を範囲選択して保存でき、同一ブラウザの <strong>Vocab Master (eitangoapp)</strong> とキャッシュ共有＆未同期フラグ連携します。
                 </p>
@@ -1171,7 +1169,7 @@
                     </button>
                 </div>
 
-                                <!-- ポップアップ不透明度スライダー（10%〜100%） -->
+                <!-- ポップアップ不透明度スライダー（10%〜100%） -->
                 <div class="flex flex-col gap-1.5 bg-gray-50 dark:bg-[#2C2C2E] p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between text-[12px]">
                         <label for="wordPickerOpacityRange" class="font-semibold text-gray-700 dark:text-gray-200">ポップアップ透明度</label>
@@ -1179,7 +1177,6 @@
                     </div>
                     <input type="range" id="wordPickerOpacityRange" min="10" max="100" step="5" value="97" class="w-full accent-[#007AFF] cursor-pointer">
                 </div>
-                
             </div>
 
             <!-- 遷移基準ルーラー設定 -->
@@ -5936,7 +5933,7 @@ CRITICAL RULES:
             el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
         }
 
-    function syncWpHandleSideWithScreen() {
+        function syncWpHandleSideWithScreen() {
             if (!wpPopup || !wpHandle) return;
             const topRow = wpPopup.querySelector('.wp-top-row');
             if (!topRow) return;
@@ -5990,7 +5987,7 @@ CRITICAL RULES:
                 wpPopup.classList.remove('hidden');
                 restoreWordPickerPosition();
                 autoResizeWpTextarea(wpInput, 28, 120);
-                applyWordPickerOpacity(wordPickerState.opacityPercent, false);
+                syncWordPickerEffectiveOpacity();
             } else {
                 if (wordPickerState.isWildcardMode) exitWildcardMode();
                 toggleSavedWordsList(false);
@@ -6015,7 +6012,7 @@ CRITICAL RULES:
                 wpPopup.style.bottom = 'auto';
             };
 
-          const moveDrag = (clientX, clientY) => {
+            const moveDrag = (clientX, clientY) => {
                 if (!isDragging) return;
                 const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
                 const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 4);
@@ -6063,7 +6060,8 @@ CRITICAL RULES:
                 cachedWcSelectionText = txt;
             }
         });
-function startWildcardMode() {
+
+        function startWildcardMode() {
             const text = wpInput ? wpInput.value : '';
             if (!text || !text.trim()) {
                 showToast('対象の文字列を入力または選択してください');
@@ -6073,10 +6071,7 @@ function startWildcardMode() {
             wordPickerState.wcText = text;
             cachedWcSelectionText = '';
             wordPickerState.isWildcardMode = true;
-
-            if (wpPopup) {
-                wpPopup.style.opacity = '1';
-            }
+            syncWordPickerEffectiveOpacity();
 
             wpWcBtn.textContent = '更新';
             wpWcBtn.classList.add('editing');
@@ -6092,7 +6087,7 @@ function startWildcardMode() {
         function exitWildcardMode() {
             wordPickerState.isWildcardMode = false;
             cachedWcSelectionText = '';
-            applyWordPickerOpacity(wordPickerState.opacityPercent, false);
+            syncWordPickerEffectiveOpacity();
             wpWcBtn.textContent = '*追加';
             wpWcBtn.classList.remove('editing');
             wpWcCancelBtn.classList.add('hidden');
@@ -6101,6 +6096,7 @@ function startWildcardMode() {
             autoResizeWpTextarea(wpInput, 28, 120);
             requestAnimationFrame(() => clampWordPickerPosition());
         }
+
         function applyWildcardSelection() {
             if (!wordPickerState.isWildcardMode) return;
 
@@ -6232,6 +6228,7 @@ function startWildcardMode() {
         function toggleSavedWordsList(forceState = null) {
             const nextState = (typeof forceState === 'boolean') ? forceState : !wordPickerState.isWordListOpen;
             wordPickerState.isWordListOpen = nextState;
+            syncWordPickerEffectiveOpacity();
 
             if (wordPickerState.isWordListOpen) {
                 loadSharedSavedWords();
@@ -6642,10 +6639,26 @@ function startWildcardMode() {
             }
         }
 
+        let toastHideTimer = null;
         function showToast(msg) {
             toast.textContent = msg;
+            if (wpPopup && !wpPopup.classList.contains('hidden')) {
+                const rect = wpPopup.getBoundingClientRect();
+                const isPopupInLowerHalf = rect.bottom > window.innerHeight * 0.55;
+                if (isPopupInLowerHalf) {
+                    toast.style.bottom = 'auto';
+                    toast.style.top = '64px';
+                } else {
+                    toast.style.top = 'auto';
+                    toast.style.bottom = '2.5rem';
+                }
+            } else {
+                toast.style.top = 'auto';
+                toast.style.bottom = '2.5rem';
+            }
             toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 2200);
+            if (toastHideTimer) clearTimeout(toastHideTimer);
+            toastHideTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
         }
 
         function showError(msg) {
