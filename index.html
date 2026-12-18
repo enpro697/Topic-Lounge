@@ -529,6 +529,72 @@
             font-size: 12px;
             padding: 20px 8px;
         }
+
+        /* =========================================================
+           丸型フローティング「英訳フィット」ボタン（AssistiveTouch風）
+           ========================================================= */
+        #en-fit-float-btn {
+            position: fixed;
+            right: 18px;
+            bottom: 92px;
+            z-index: 92;
+            width: 50px;
+            height: 50px;
+            border-radius: 9999px;
+            background: rgba(17, 24, 39, 0.88);
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+        #en-fit-float-btn:active {
+            transform: scale(0.94);
+        }
+        #en-fit-float-btn:disabled {
+            opacity: 0.25 !important;
+            filter: grayscale(100%);
+            cursor: default;
+            pointer-events: auto; /* ドラッグ移動はできるよう維持 */
+        }
+        #en-fit-float-btn:disabled:active {
+            transform: none;
+        }
+        #en-fit-float-btn.hidden {
+            display: none !important;
+        }
+        #en-fit-float-btn.is-fitted {
+            background: rgba(0, 122, 255, 0.94);
+            border-color: rgba(191, 219, 254, 0.9);
+        }
+        #en-fit-float-btn .fit-btn-icon {
+            font-size: 14px;
+            line-height: 1;
+        }
+        #en-fit-float-btn .fit-btn-label {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .dark #en-fit-float-btn {
+            background: rgba(44, 44, 46, 0.9);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .dark #en-fit-float-btn.is-fitted {
+            background: rgba(10, 132, 255, 0.95);
+            border-color: rgba(191, 219, 254, 0.9);
+        }
     </style>
 </head>
 <body class="text-black dark:text-gray-100 flex bg-[#F2F2F7] dark:bg-black">
@@ -1087,9 +1153,7 @@
                         </svg>
                         <span id="generateBtnText">話題を生成する</span>
                     </button>
-                </section>
-
-                <!-- 出力エリア -->
+                </section><!-- 出力エリア -->
                 <section id="outputSection" class="flex flex-col gap-4 pb-12 hidden">
                     <div class="flex flex-wrap justify-between items-center px-1 mt-2 gap-2">
                         <div class="flex items-center gap-2 min-w-0 flex-wrap">
@@ -1111,6 +1175,31 @@
                         </div>
                     </div>
                     <div id="resultsContainer" class="flex flex-col gap-5"></div>
+
+                    <!-- マルチターン追撃リクエスト入力パネル -->
+                    <div id="followUpPanel" class="hidden bg-white dark:bg-[#1C1C1E] rounded-[12px] p-3.5 shadow-sm border border-blue-200 dark:border-blue-900/60 flex flex-col gap-2.5 mt-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[12.5px] font-bold text-blue-700 dark:text-blue-400">💬 このトピックの続きを深掘り（追撃リクエスト）</span>
+                            <span id="followUpTurnBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">次は Turn 2</span>
+                        </div>
+                        <textarea id="followUpInput" rows="2" class="w-full p-2.5 text-[14px] leading-relaxed bg-gray-50 dark:bg-[#2C2C2E] rounded-lg border border-gray-200 dark:border-gray-700 outline-none focus:border-[#007AFF] resize-y dark:text-white" placeholder="例：今の話の○○の部分をもっと深掘りしてほしい、次の展開にしてほしい、など"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1 bg-gray-100 dark:bg-[#2C2C2E] hover:bg-blue-50 dark:hover:bg-gray-700 text-[#007AFF] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/70 px-2.5 py-1 rounded-md text-[11.5px] font-semibold ios-btn">
+                                    <span>📎 追加添付</span>
+                                    <input type="file" id="followUpFilesInput" multiple class="hidden">
+                                </label>
+                                <button type="button" id="clearFollowUpFilesBtn" class="hidden text-[11px] text-red-500 hover:underline ios-btn">添付解除</button>
+                            </div>
+                            <button type="button" id="followUpSendBtn" class="bg-[#007AFF] hover:bg-blue-600 text-white text-[13px] font-bold px-4 py-2 rounded-lg shadow-xs ios-btn flex items-center gap-1.5">
+                                <span id="followUpSendBtnText">続きを生成する</span>
+                            </button>
+                        </div>
+                        <div id="followUpFilesPreviewList" class="hidden flex-wrap gap-1.5 pt-0.5"></div>
+                        <div class="text-[10.5px] text-gray-500 dark:text-gray-400">
+                            ※1投目の設定・天気・出力・これまでの添付をそのまま全て含めて送信します（上限超過時のみ取捨選択モーダルが開きます）。
+                        </div>
+                    </div>
                 </section>
             </div>
         </main>
@@ -1198,6 +1287,26 @@
                     ONにすると画面右端にL字型の基準定規が表示されます。上下にドラッグして合わせた高さに、ブロックタップ時の次のブロック上端がピッタリ揃います（OFFに戻しても設定した高さは維持されます）。
                 </p>
             </div>
+
+            <!-- 英訳フィット丸ボタン設定 -->
+            <div class="flex flex-col gap-2 pt-4 border-t border-gray-200 dark:border-gray-800">
+                <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold text-gray-800 dark:text-gray-100">英訳フィット丸ボタン</span>
+                    <div class="flex items-center gap-3 text-[13px] font-semibold">
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="en-fit-btn-mode" value="on" class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>ON</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="en-fit-btn-mode" value="off" checked class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>OFF</span>
+                        </label>
+                    </div>
+                </div>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                    ONにするとドラッグ移動可能な丸いボタンが表示されます。1回タップすると定規位置にある日本語の英訳下端を画面最下部へ合わせ、もう一度タップすると元の日本語位置へ戻します（透明度は上スライダーと連動します）。
+                </p>
+            </div>
         </div>
     </div>
 
@@ -1228,6 +1337,12 @@
         </div>
     </div>
 
+    <!-- 丸型フローティング「英訳フィット」ボタン -->
+    <button type="button" id="en-fit-float-btn" class="hidden" title="タップで英訳下端を画面最下部へフィット / 再タップで元に戻す（ドラッグで移動可）">
+        <span class="fit-btn-icon" id="enFitBtnIcon">↓</span>
+        <span class="fit-btn-label" id="enFitBtnLabel">英訳</span>
+    </button>
+
     <!-- 構成データ貼り付けインポートモーダル -->
     <div id="pasteImportModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-4">
         <div class="bg-white dark:bg-[#1C1C1E] rounded-[14px] p-5 max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col gap-3">
@@ -1242,6 +1357,25 @@
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" id="cancelPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
                 <button type="button" id="confirmPasteImportBtn" class="px-4 py-2 text-[13px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold ios-btn">取り込みを実行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添付上限超過時の取捨選択モーダル -->
+    <div id="attachmentSelectModal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-[115] px-4">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-[14px] p-5 max-w-md w-full shadow-2xl border border-amber-400/70 flex flex-col gap-3 max-h-[85vh]">
+            <div class="flex justify-between items-center">
+                <h3 class="text-[15.5px] font-bold text-amber-600 dark:text-amber-400">⚠️ 添付上限を超過しています</h3>
+                <button type="button" id="closeAttSelectModalBtn" class="text-gray-400 hover:text-gray-700 dark:hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            <p class="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
+                今回の送信に含める添付ファイルを選択してください（上限：最大30パーツ・合計25MBまで）。チェックを外したファイルは今回の送信からのみ除外されます。
+            </p>
+            <div id="attSelectModalStats" class="text-[12px] font-mono font-bold text-gray-800 dark:text-gray-100 bg-gray-100 dark:bg-[#2C2C2E] px-2.5 py-1.5 rounded"></div>
+            <div id="attSelectModalList" class="flex-1 overflow-y-auto flex flex-col gap-1.5 min-h-[80px] max-h-[42vh] pr-1"></div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="cancelAttSelectBtn" class="px-4 py-2 text-[13px] rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 ios-btn">キャンセル</button>
+                <button type="button" id="confirmAttSelectBtn" class="px-4 py-2 text-[13px] rounded-lg bg-[#007AFF] hover:bg-blue-600 text-white font-bold ios-btn">この選択で送信する</button>
             </div>
         </div>
     </div>
@@ -1360,7 +1494,10 @@
             WORD_PICKER_OPACITY: 'ctl_word_picker_opacity',
             // 遷移基準ルーラー設定
             SCROLL_RULER_ENABLED: 'ctl_scroll_ruler_enabled',
-            SCROLL_RULER_TOP: 'ctl_scroll_ruler_top'
+            SCROLL_RULER_TOP: 'ctl_scroll_ruler_top',
+            // 丸型「英訳フィット」ボタン設定
+            EN_FIT_BTN_ENABLED: 'ctl_en_fit_btn_enabled',
+            EN_FIT_BTN_POS: 'ctl_en_fit_btn_pos'
         };
 
         const MAX_TOTAL_MULTIMODAL_PARTS = 30;
@@ -4613,8 +4750,11 @@ ${likedSummary}`;
         function saveSessionsToStorage() {
             try {
                 const toSave = sessions.map(s => {
-                    const { attachments, ...rest } = s;
-                    return { ...rest, isProcessing: false };
+                    const { attachments, turns, ...rest } = s;
+                    const slimTurns = Array.isArray(turns)
+                        ? turns.map(t => ({ ...t, attachments: [] }))
+                        : [];
+                    return { ...rest, turns: slimTurns, isProcessing: false };
                 });
                 localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(toSave));
                 localStorage.setItem(STORAGE_KEYS.CURRENT_ID, currentSessionId);
@@ -4632,6 +4772,7 @@ ${likedSummary}`;
                 sessions.forEach(s => {
                     s.isProcessing = false;
                     if (!Array.isArray(s.attachments)) s.attachments = [];
+                    if (!Array.isArray(s.turns)) s.turns = [];
                 });
                 const savedId = localStorage.getItem(STORAGE_KEYS.CURRENT_ID);
                 currentSessionId = sessions.find(s => s.id === savedId) ? savedId : sessions[0].id;
@@ -4651,6 +4792,8 @@ ${likedSummary}`;
                 mood: '',
                 attachments: [],
                 topics: [],
+                turns: [],
+                systemPromptSnapshot: '',
                 usedModel: '',
                 searchBadgeLabel: '',
                 isProcessing: false
@@ -4693,6 +4836,7 @@ ${likedSummary}`;
                 outputSection.classList.add('hidden');
                 usedModelBadge.classList.add('hidden');
                 usedSearchBadge.classList.add('hidden');
+                if (followUpPanel) followUpPanel.classList.add('hidden');
                 const scrollContainer = document.querySelector('main');
                 if (scrollContainer) scrollContainer.scrollTop = 0;
             }
@@ -5133,6 +5277,15 @@ ${likedSummary}`;
                     })) : [{ speaker: '', jp: String(item), en: '' }]
                 }));
 
+                // 追撃リクエスト用スナップショット（1投目のsystemInstruction・userText・添付・モデル生出力）を保存
+                targetSession.systemPromptSnapshot = finalSystemText;
+                targetSession.turns = [{
+                    turnNumber: 1,
+                    userText: finalUserText,
+                    attachments: [...getSessionAttachments(targetSession)],
+                    rawModelText: rawText
+                }];
+
                 targetSession.usedModel = attemptsUsed > 1
                     ? `${actualModel} (再接続${attemptsUsed - 1}回で成功)`
                     : actualModel;
@@ -5372,7 +5525,7 @@ CRITICAL RULES:
             setScrollRulerMode(savedEnabled, false);
         }
 
-        function scrollBlockToAnchor(targetBlockEl, behavior = 'smooth') {
+        function scrollBlockToAnchor(targetBlockEl, behavior = 'smooth', isFromBlockTap = false) {
             if (!targetBlockEl) return;
             const scrollContainer = document.querySelector('main');
             if (!scrollContainer) return;
@@ -5391,6 +5544,11 @@ CRITICAL RULES:
                 top: Math.max(0, targetScrollTop),
                 behavior
             });
+
+            // ブロック押下で定規に合わせた直後だけ、英訳フィット丸ボタンの判定対象にする
+            if (isFromBlockTap && typeof onBlockAlignedToRuler === 'function') {
+                onBlockAlignedToRuler(targetBlockEl);
+            }
         }
 
         function scrollNextBlockBelowHeader(currentBlockEl) {
@@ -5398,7 +5556,7 @@ CRITICAL RULES:
             const currentIndex = allBlocks.indexOf(currentBlockEl);
             if (currentIndex === -1 || currentIndex + 1 >= allBlocks.length) return;
 
-            scrollBlockToAnchor(allBlocks[currentIndex + 1], 'smooth');
+            scrollBlockToAnchor(allBlocks[currentIndex + 1], 'smooth', true);
         }
 
         // ==========================================
@@ -5577,6 +5735,7 @@ CRITICAL RULES:
             });
 
             outputSection.classList.remove('hidden');
+            updateFollowUpPanelState(session);
         }
 
         function updateEnglishVisibilityUI() {
@@ -5780,6 +5939,8 @@ CRITICAL RULES:
                         mood: '',
                         attachments: [],
                         topics,
+                        turns: [],
+                        systemPromptSnapshot: '',
                         usedModel: '外部データ取込',
                         searchBadgeLabel: '',
                         isProcessing: false
@@ -5868,11 +6029,17 @@ CRITICAL RULES:
         const wordPickerOpacityValue = document.getElementById('wordPickerOpacityValue');
 
         function syncWordPickerEffectiveOpacity() {
-            if (!wpPopup) return;
-            if (wordPickerState.isWildcardMode || wordPickerState.isWordListOpen) {
-                wpPopup.style.opacity = '1';
-            } else {
-                wpPopup.style.opacity = String(wordPickerState.opacityPercent / 100);
+            const normalOpacity = String(wordPickerState.opacityPercent / 100);
+            if (wpPopup) {
+                if (wordPickerState.isWildcardMode || wordPickerState.isWordListOpen) {
+                    wpPopup.style.opacity = '1';
+                } else {
+                    wpPopup.style.opacity = normalOpacity;
+                }
+            }
+            const enFitBtnEl = document.getElementById('en-fit-float-btn');
+            if (enFitBtnEl) {
+                enFitBtnEl.style.opacity = normalOpacity;
             }
         }
 
@@ -6686,12 +6853,587 @@ CRITICAL RULES:
         }
 
         // ==========================================
+        // 丸型フローティング「英訳フィット」ボタン制御
+        // ==========================================
+        
+// ==========================================
+        // 丸型フローティング「英訳フィット」ボタン制御
+        // ==========================================
+        const enFitBtnState = {
+            enabled: false,
+            isFitted: false,
+            targetBlockEl: null,
+            alignedByTap: false,
+            evalTimer: null
+        };
+
+        const EN_FIT_SAFE_BOTTOM_MARGIN = 14;
+        const enFitFloatBtn = document.getElementById('en-fit-float-btn');
+        const enFitBtnIcon = document.getElementById('enFitBtnIcon');
+        const enFitBtnLabel = document.getElementById('enFitBtnLabel');
+
+        function isBlockEnglishClippedBelow(blockEl) {
+            if (!blockEl || !document.body.contains(blockEl)) return false;
+            const enEl = blockEl.querySelector('.english-line');
+            if (!enEl || enEl.classList.contains('hidden')) return false;
+            const enRect = enEl.getBoundingClientRect();
+            return enRect.bottom > (window.innerHeight - EN_FIT_SAFE_BOTTOM_MARGIN + 2);
+        }
+
+        function updateEnFitBtnAvailability() {
+            if (!enFitFloatBtn) return;
+
+            // 「戻る」状態なら活性を維持
+            if (enFitBtnState.isFitted && enFitBtnState.targetBlockEl && document.body.contains(enFitBtnState.targetBlockEl)) {
+                enFitFloatBtn.disabled = false;
+                return;
+            }
+
+            // ブロックタップで定規に揃った直後、かつ英訳下部が画面外に見切れている時だけ活性化
+            const canActivate = Boolean(
+                enFitBtnState.enabled &&
+                enFitBtnState.alignedByTap &&
+                enFitBtnState.targetBlockEl &&
+                isBlockEnglishClippedBelow(enFitBtnState.targetBlockEl)
+            );
+            enFitFloatBtn.disabled = !canActivate;
+        }
+
+        function resetEnFitBtnToInactive() {
+            enFitBtnState.alignedByTap = false;
+            enFitBtnState.targetBlockEl = null;
+            setEnFitButtonVisual(false);
+            updateEnFitBtnAvailability();
+        }
+
+        function onBlockAlignedToRuler(blockEl) {
+            enFitBtnState.targetBlockEl = blockEl;
+            enFitBtnState.alignedByTap = true;
+            setEnFitButtonVisual(false);
+
+            // スムーススクロール完了後の実際の見切れ位置で判定する
+            if (enFitBtnState.evalTimer) clearTimeout(enFitBtnState.evalTimer);
+            enFitFloatBtn.disabled = true;
+            enFitBtnState.evalTimer = setTimeout(() => {
+                updateEnFitBtnAvailability();
+            }, 420);
+        }
+
+        function setEnFitButtonVisual(fitted) {
+            enFitBtnState.isFitted = Boolean(fitted);
+            if (!enFitFloatBtn) return;
+            if (enFitBtnState.isFitted) {
+                enFitFloatBtn.classList.add('is-fitted');
+                if (enFitBtnIcon) enFitBtnIcon.textContent = '↑';
+                if (enFitBtnLabel) enFitBtnLabel.textContent = '戻る';
+            } else {
+                enFitFloatBtn.classList.remove('is-fitted');
+                if (enFitBtnIcon) enFitBtnIcon.textContent = '↓';
+                if (enFitBtnLabel) enFitBtnLabel.textContent = '英訳';
+            }
+        }
+
+        function handleEnFitButtonTap() {
+            if (!enFitFloatBtn || enFitFloatBtn.disabled) return;
+            const scrollContainer = document.querySelector('main');
+            if (!scrollContainer) return;
+
+            if (enFitBtnState.isFitted && enFitBtnState.targetBlockEl && document.body.contains(enFitBtnState.targetBlockEl)) {
+                const target = enFitBtnState.targetBlockEl;
+                setEnFitButtonVisual(false);
+                scrollBlockToAnchor(target, 'smooth', true);
+                return;
+            }
+
+            if (!enFitBtnState.alignedByTap || !enFitBtnState.targetBlockEl) return;
+            const enEl = enFitBtnState.targetBlockEl.querySelector('.english-line');
+            if (!enEl || enEl.classList.contains('hidden')) {
+                resetEnFitBtnToInactive();
+                return;
+            }
+
+            const enRect = enEl.getBoundingClientRect();
+            const viewportBottom = window.innerHeight - EN_FIT_SAFE_BOTTOM_MARGIN;
+            const deltaY = enRect.bottom - viewportBottom;
+            if (deltaY <= 2) {
+                resetEnFitBtnToInactive();
+                return;
+            }
+
+            scrollContainer.scrollTo({
+                top: Math.max(0, scrollContainer.scrollTop + deltaY),
+                behavior: 'smooth'
+            });
+            setEnFitButtonVisual(true);
+            updateEnFitBtnAvailability();
+        }
+
+        function clampEnFitBtnPosition() {
+            if (!enFitFloatBtn || enFitFloatBtn.classList.contains('hidden')) return;
+            if (enFitFloatBtn.style.left === '' && enFitFloatBtn.style.top === '') return;
+            const rect = enFitFloatBtn.getBoundingClientRect();
+            const maxX = Math.max(6, window.innerWidth - rect.width - 6);
+            const maxY = Math.max(6, window.innerHeight - rect.height - 6);
+            enFitFloatBtn.style.left = `${Math.min(Math.max(6, rect.left), maxX)}px`;
+            enFitFloatBtn.style.top = `${Math.min(Math.max(6, rect.top), maxY)}px`;
+        }
+
+        function restoreEnFitBtnPosition() {
+            if (!enFitFloatBtn) return;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.EN_FIT_BTN_POS);
+                if (!raw) return;
+                const pos = JSON.parse(raw);
+                enFitFloatBtn.style.left = `${pos.x}px`;
+                enFitFloatBtn.style.top = `${pos.y}px`;
+                enFitFloatBtn.style.right = 'auto';
+                enFitFloatBtn.style.bottom = 'auto';
+                clampEnFitBtnPosition();
+            } catch (e) {}
+        }
+
+        function setEnFitBtnMode(enabled, save = true) {
+            enFitBtnState.enabled = Boolean(enabled);
+            if (save) {
+                localStorage.setItem(STORAGE_KEYS.EN_FIT_BTN_ENABLED, String(enFitBtnState.enabled));
+            }
+            if (!enFitFloatBtn) return;
+            if (enFitBtnState.enabled) {
+                enFitFloatBtn.classList.remove('hidden');
+                restoreEnFitBtnPosition();
+                syncWordPickerEffectiveOpacity();
+                updateEnFitBtnAvailability();
+            } else {
+                resetEnFitBtnToInactive();
+                enFitFloatBtn.classList.add('hidden');
+            }
+        }
+
+        function initEnFitFloatBtn() {
+            if (!enFitFloatBtn) return;
+            let isDragging = false;
+            let moved = false;
+            let startX = 0, startY = 0;
+            let offsetX = 0, offsetY = 0;
+
+            const startDrag = (clientX, clientY) => {
+                const rect = enFitFloatBtn.getBoundingClientRect();
+                isDragging = true;
+                moved = false;
+                startX = clientX;
+                startY = clientY;
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+            };
+            const moveDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                if (Math.hypot(clientX - startX, clientY - startY) > 6) {
+                    moved = true;
+                    enFitFloatBtn.style.right = 'auto';
+                    enFitFloatBtn.style.bottom = 'auto';
+                    const maxX = Math.max(6, window.innerWidth - enFitFloatBtn.offsetWidth - 6);
+                    const maxY = Math.max(6, window.innerHeight - enFitFloatBtn.offsetHeight - 6);
+                    enFitFloatBtn.style.left = `${Math.min(Math.max(6, clientX - offsetX), maxX)}px`;
+                    enFitFloatBtn.style.top = `${Math.min(Math.max(6, clientY - offsetY), maxY)}px`;
+                }
+            };
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (moved) {
+                    const rect = enFitFloatBtn.getBoundingClientRect();
+                    localStorage.setItem(STORAGE_KEYS.EN_FIT_BTN_POS, JSON.stringify({ x: rect.left, y: rect.top }));
+                }
+            };
+
+            enFitFloatBtn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+            document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            document.addEventListener('mouseup', () => {
+                if (isDragging && !moved) handleEnFitButtonTap();
+                endDrag();
+            });
+
+            enFitFloatBtn.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                const t = e.touches[0];
+                startDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const t = e.touches[0];
+                moveDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', () => {
+                if (isDragging && !moved) handleEnFitButtonTap();
+                endDrag();
+            });
+
+            // ユーザーの手動スクロール（ホイール／指スワイプ）を検知したら即座に非活性化
+            const scrollContainer = document.querySelector('main');
+            if (scrollContainer) {
+                const onManualScroll = () => {
+                    if (enFitBtnState.alignedByTap || enFitBtnState.isFitted) {
+                        resetEnFitBtnToInactive();
+                    }
+                };
+                scrollContainer.addEventListener('wheel', onManualScroll, { passive: true });
+                scrollContainer.addEventListener('touchmove', onManualScroll, { passive: true });
+            }
+
+            document.querySelectorAll('input[name="en-fit-btn-mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    setEnFitBtnMode(e.target.value === 'on', true);
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                if (enFitBtnState.enabled) {
+                    clampEnFitBtnPosition();
+                    updateEnFitBtnAvailability();
+                }
+            });
+
+            const savedEnabled = localStorage.getItem(STORAGE_KEYS.EN_FIT_BTN_ENABLED) === 'true';
+            const radio = document.querySelector(`input[name="en-fit-btn-mode"][value="${savedEnabled ? 'on' : 'off'}"]`);
+            if (radio) radio.checked = true;
+            setEnFitBtnMode(savedEnabled, false);
+        }
+
+
+        // ==========================================
+        // マルチターン追撃リクエスト機能
+        // ==========================================
+        const followUpPanel = document.getElementById('followUpPanel');
+        const followUpTurnBadge = document.getElementById('followUpTurnBadge');
+        const followUpInput = document.getElementById('followUpInput');
+        const followUpFilesInput = document.getElementById('followUpFilesInput');
+        const clearFollowUpFilesBtn = document.getElementById('clearFollowUpFilesBtn');
+        const followUpFilesPreviewList = document.getElementById('followUpFilesPreviewList');
+        const followUpSendBtn = document.getElementById('followUpSendBtn');
+        const followUpSendBtnText = document.getElementById('followUpSendBtnText');
+
+        const attachmentSelectModal = document.getElementById('attachmentSelectModal');
+        const closeAttSelectModalBtn = document.getElementById('closeAttSelectModalBtn');
+        const cancelAttSelectBtn = document.getElementById('cancelAttSelectBtn');
+        const confirmAttSelectBtn = document.getElementById('confirmAttSelectBtn');
+        const attSelectModalStats = document.getElementById('attSelectModalStats');
+        const attSelectModalList = document.getElementById('attSelectModalList');
+
+        let pendingFollowUpAttachments = [];
+
+        function updateFollowUpFilesUI() {
+            followUpFilesPreviewList.innerHTML = '';
+            if (pendingFollowUpAttachments.length === 0) {
+                followUpFilesPreviewList.classList.add('hidden');
+                followUpFilesPreviewList.classList.remove('flex');
+                clearFollowUpFilesBtn.classList.add('hidden');
+                return;
+            }
+            followUpFilesPreviewList.classList.remove('hidden');
+            followUpFilesPreviewList.classList.add('flex');
+            clearFollowUpFilesBtn.classList.remove('hidden');
+
+            pendingFollowUpAttachments.forEach((att, idx) => {
+                const pill = document.createElement('div');
+                pill.className = 'flex items-center gap-1 bg-gray-100 dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded px-2 py-0.5 text-[11px]';
+                pill.textContent = `${att.isText ? '📝' : '📎'} ${att.name}`;
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'text-gray-400 hover:text-red-500 font-bold ml-1';
+                rm.textContent = '×';
+                rm.onclick = () => {
+                    pendingFollowUpAttachments.splice(idx, 1);
+                    updateFollowUpFilesUI();
+                };
+                pill.appendChild(rm);
+                followUpFilesPreviewList.appendChild(pill);
+            });
+        }
+
+        function updateFollowUpPanelState(session) {
+            if (!followUpPanel) return;
+            if (!session || !session.topics || session.topics.length === 0) {
+                followUpPanel.classList.add('hidden');
+                return;
+            }
+            followUpPanel.classList.remove('hidden');
+            const turnsCount = Array.isArray(session.turns) && session.turns.length > 0 ? session.turns.length : 1;
+            if (followUpTurnBadge) {
+                followUpTurnBadge.textContent = `次は Turn ${turnsCount + 1}`;
+            }
+        }
+
+        function openAttachmentSelectionModal(allItems) {
+            return new Promise((resolve) => {
+                const selectedFlags = allItems.map(() => true);
+
+                const renderStats = () => {
+                    const chosen = allItems.filter((_, i) => selectedFlags[i]);
+                    const parts = chosen.filter(it => !it.att.isText && it.att.base64Data).length;
+                    const totalBytes = chosen.reduce((s, it) => s + (it.att.byteSize || 0), 0);
+                    const mb = (totalBytes / (1024 * 1024)).toFixed(1);
+                    const over = parts > MAX_TOTAL_MULTIMODAL_PARTS || totalBytes > MAX_TOTAL_ATTACH_BYTES;
+                    attSelectModalStats.textContent = `選択中: ${parts}/${MAX_TOTAL_MULTIMODAL_PARTS}パーツ / ${mb}MB（上限25MB）${over ? ' ⚠️ まだ上限超過' : ' ✅ 送信可能'}`;
+                    confirmAttSelectBtn.disabled = over;
+                    confirmAttSelectBtn.classList.toggle('opacity-50', over);
+                };
+
+                attSelectModalList.innerHTML = '';
+                allItems.forEach((item, idx) => {
+                    const row = document.createElement('label');
+                    row.className = 'flex items-center gap-2 p-2 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#2C2C2E] text-[12px] cursor-pointer';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.checked = true;
+                    cb.className = 'rounded accent-[#007AFF]';
+                    cb.onchange = () => {
+                        selectedFlags[idx] = cb.checked;
+                        renderStats();
+                    };
+                    const meta = document.createElement('span');
+                    meta.className = 'truncate flex-1';
+                    const mb = ((item.att.byteSize || 0) / (1024 * 1024)).toFixed(2);
+                    meta.textContent = `[${item.sourceLabel}] ${item.att.name} (${mb}MB)`;
+                    row.appendChild(cb);
+                    row.appendChild(meta);
+                    attSelectModalList.appendChild(row);
+                });
+
+                renderStats();
+                attachmentSelectModal.classList.remove('hidden');
+                attachmentSelectModal.classList.add('flex');
+
+                const cleanup = (result) => {
+                    attachmentSelectModal.classList.add('hidden');
+                    attachmentSelectModal.classList.remove('flex');
+                    resolve(result);
+                };
+
+                closeAttSelectModalBtn.onclick = () => cleanup(null);
+                cancelAttSelectBtn.onclick = () => cleanup(null);
+                confirmAttSelectBtn.onclick = () => {
+                    const allowedSet = new Set(allItems.filter((_, i) => selectedFlags[i]).map(it => it.uid));
+                    cleanup(allowedSet);
+                };
+            });
+        }
+
+        function buildTurnUserParts(turnText, attachments, allowedUidSet, uidPrefix) {
+            const parts = [];
+            (attachments || []).forEach((att, idx) => {
+                const uid = `${uidPrefix}_${idx}`;
+                if (allowedUidSet && !allowedUidSet.has(uid)) {
+                    parts.push({ text: `（添付省略: ${att.name}）` });
+                    return;
+                }
+                if (att.isText) {
+                    parts.push({ text: `=== [添付テキスト: ${att.name}] ===\n${att.textContent}` });
+                } else if (att.base64Data) {
+                    parts.push({ text: `【添付資料: ${att.name}】` });
+                    parts.push({ inline_data: { mime_type: att.mimeType, data: att.base64Data } });
+                }
+            });
+            parts.push({ text: turnText });
+            return parts;
+        }
+
+        async function executeFollowUpRequest() {
+            const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+            if (!apiKey) {
+                showError('APIキーが設定されていません。');
+                return;
+            }
+            const session = getCurrentSession();
+            if (!session || !session.topics || session.topics.length === 0) return;
+
+            const userMemo = followUpInput.value.trim();
+            if (!userMemo && pendingFollowUpAttachments.length === 0) {
+                showToast('追撃メッセージを入力するかファイルを添付してください');
+                return;
+            }
+
+            if (!Array.isArray(session.turns) || session.turns.length === 0) {
+                const builtT1 = buildFinalRequestPayloadData(session.mood || '', null, session);
+                session.systemPromptSnapshot = session.systemPromptSnapshot || builtT1.assembledSystemInstruction;
+                session.turns = [{
+                    turnNumber: 1,
+                    userText: builtT1.defaultUserPrompt,
+                    attachments: [...getSessionAttachments(session)],
+                    rawModelText: JSON.stringify(session.topics.map((t, i) => ({
+                        slotNumber: i + 1,
+                        categoryBadge: t.categoryBadge,
+                        characterLabel: t.characterLabel,
+                        topicTitle: t.topicTitle,
+                        topicSummary: t.topicSummary,
+                        blocks: t.blocks.map(b => ({ speaker: b.speaker, jp: b.jp }))
+                    })))
+                }];
+            }
+
+            const nextTurnNum = session.turns.length + 1;
+            const newTurnAtts = [...pendingFollowUpAttachments];
+
+            const allAttachItems = [];
+            session.turns.forEach((t, ti) => {
+                (t.attachments || []).forEach((att, ai) => {
+                    if (!att.isText && att.base64Data) {
+                        allAttachItems.push({ uid: `turn${ti}_${ai}`, sourceLabel: `Turn ${t.turnNumber}`, att });
+                    }
+                });
+            });
+            newTurnAtts.forEach((att, ai) => {
+                if (!att.isText && att.base64Data) {
+                    allAttachItems.push({ uid: `next_${ai}`, sourceLabel: `Turn ${nextTurnNum}`, att });
+                }
+            });
+
+            const totalParts = allAttachItems.length;
+            const totalBytes = allAttachItems.reduce((s, it) => s + (it.att.byteSize || 0), 0);
+            let allowedUidSet = null;
+
+            if (totalParts > MAX_TOTAL_MULTIMODAL_PARTS || totalBytes > MAX_TOTAL_ATTACH_BYTES) {
+                allowedUidSet = await openAttachmentSelectionModal(allAttachItems);
+                if (!allowedUidSet) return;
+            }
+
+            followUpSendBtn.disabled = true;
+            followUpSendBtnText.textContent = `Turn ${nextTurnNum} 生成中...`;
+
+            try {
+                const followUpInstruction =
+                    `=== 【追撃リクエスト（Turn ${nextTurnNum}）】 ===\n` +
+                    `${userMemo || '添付資料を踏まえて続きを展開してください。'}\n\n` +
+                    `※ここまでの会話・設定・出力の文脈を引き継ぎ、続きとしてJSON配列（原則1件。指示があればその件数）のみを出力してください。英語訳は混ぜず100%日本語のみにしてください。`;
+
+                const contents = [];
+                session.turns.forEach((t, ti) => {
+                    contents.push({
+                        role: 'user',
+                        parts: buildTurnUserParts(t.userText, t.attachments, allowedUidSet, `turn${ti}`)
+                    });
+                    contents.push({
+                        role: 'model',
+                        parts: [{ text: t.rawModelText }]
+                    });
+                });
+                contents.push({
+                    role: 'user',
+                    parts: buildTurnUserParts(followUpInstruction, newTurnAtts, allowedUidSet, 'next')
+                });
+
+                const modelName = await resolveTargetModel(apiKey);
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents,
+                    systemInstruction: {
+                        parts: [{ text: session.systemPromptSnapshot || finalSystemPromptPreview.value }]
+                    },
+                    generationConfig: {
+                        temperature: 0.78,
+                        responseMimeType: 'application/json'
+                    }
+                };
+                if (isGoogleSearchEnabled) {
+                    payload.tools = [{ google_search: {} }];
+                }
+
+                const { data: result } = await fetchGeminiWithBackoff(apiUrl, payload, {
+                    maxRetries: 3,
+                    baseDelayMs: 2000,
+                    timeoutMs: 65000
+                });
+
+                const rawText = (result.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+                const parsedArray = extractJsonArray(rawText);
+                if (!Array.isArray(parsedArray) || parsedArray.length === 0) {
+                    throw new Error('追撃レスポンスのJSON解析に失敗しました。');
+                }
+
+                const addedTopics = parsedArray.map((item, idx) => ({
+                    id: `topic_${Date.now()}_t${nextTurnNum}_${idx}`,
+                    categoryBadge: `Turn ${nextTurnNum} / ${item.categoryBadge || '続き'}`,
+                    characterLabel: item.characterLabel || '',
+                    topicTitle: item.topicTitle || `続きの話題 ${idx + 1}`,
+                    topicSummary: item.topicSummary || item.topicTitle || '',
+                    liked: false,
+                    isTranslating: false,
+                    blocks: Array.isArray(item.blocks) ? item.blocks.map(b => ({
+                        speaker: b.speaker || '',
+                        jp: b.jp || '',
+                        en: ''
+                    })) : [{ speaker: '', jp: String(item), en: '' }]
+                }));
+
+                session.topics.push(...addedTopics);
+                session.turns.push({
+                    turnNumber: nextTurnNum,
+                    userText: followUpInstruction,
+                    attachments: newTurnAtts,
+                    rawModelText: rawText
+                });
+
+                followUpInput.value = '';
+                pendingFollowUpAttachments = [];
+                updateFollowUpFilesUI();
+                renderTopics(session);
+                updateFollowUpPanelState(session);
+                saveSessionsToStorage();
+                showToast(`Turn ${nextTurnNum} を追加しました`);
+            } catch (err) {
+                console.error(err);
+                showError(`追撃生成に失敗しました: ${err.message}`);
+            } finally {
+                followUpSendBtn.disabled = false;
+                followUpSendBtnText.textContent = '続きを生成する';
+            }
+        }
+
+        function initFollowUpFeature() {
+            if (followUpFilesInput) {
+                followUpFilesInput.addEventListener('change', async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    for (const f of files) {
+                        if (f.type && f.type.startsWith('image/')) {
+                            const sliced = await sliceLongImageIfNeeded(f);
+                            if (sliced && sliced.length > 0) {
+                                sliced.forEach(s => pendingFollowUpAttachments.push({
+                                    ...s,
+                                    byteSize: Math.round((s.base64Data?.length || 0) * 0.75)
+                                }));
+                                continue;
+                            }
+                        }
+                        const parsed = await readFileUnified(f);
+                        pendingFollowUpAttachments.push({ ...parsed, byteSize: f.size || 0 });
+                    }
+                    followUpFilesInput.value = '';
+                    updateFollowUpFilesUI();
+                });
+            }
+            if (clearFollowUpFilesBtn) {
+                clearFollowUpFilesBtn.addEventListener('click', () => {
+                    pendingFollowUpAttachments = [];
+                    updateFollowUpFilesUI();
+                });
+            }
+            if (followUpSendBtn) {
+                followUpSendBtn.addEventListener('click', executeFollowUpRequest);
+            }
+        }
+
+        // ==========================================
         // 初期化実行
         // ==========================================
         (async function init() {
             loadAllConfigs();
             initWordPickerModule();
             initScrollAnchorRuler();
+            initEnFitFloatBtn();
+            initFollowUpFeature();
 
             const cachedModelsStr = localStorage.getItem(STORAGE_KEYS.CACHED_MODELS);
             if (cachedModelsStr) {
